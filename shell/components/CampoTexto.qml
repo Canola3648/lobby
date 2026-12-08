@@ -40,7 +40,7 @@ AreaFocavel {
         width: parent.width
         height: campo.tamanhoFonte + 30
         color: Theme.painel
-        border { color: campo.selecionado || campo.editando ? Theme.destaque : "#5A5A62"; width: campo.selecionado ? 3 : 2 }
+        border { color: campo.selecionado || campo.editando ? Theme.destaque : Theme.textoDesativado; width: campo.selecionado ? 3 : 2 }
 
         TextInput {
             id: entrada
@@ -71,7 +71,7 @@ AreaFocavel {
             anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
             visible: campo.texto === "" && !campo.editando
             text: campo.placeholder
-            color: "#77777F"
+            color: Theme.textoDesativado
             font.pixelSize: campo.tamanhoFonte
         }
     }

@@ -14,7 +14,7 @@ Row {
         font { pixelSize: 18; weight: Font.Medium }
     }
 
-    Image {
+    Icone {
         objectName: "rede"
         anchors.verticalCenter: parent.verticalCenter
         width: 22; height: 18

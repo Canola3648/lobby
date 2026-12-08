@@ -18,7 +18,7 @@ Item {
 
     Rectangle { anchors { left: parent.left; right: parent.right; top: parent.top } height: 1; color: Theme.linha }
 
-    Image {
+    Icone {
         id: silhueta
         objectName: "silhueta"
         anchors { left: parent.left; verticalCenter: parent.verticalCenter }

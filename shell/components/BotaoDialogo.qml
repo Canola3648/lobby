@@ -13,7 +13,7 @@ AreaFocavel {
         anchors.fill: parent
         color: botao.principal || botao.selecionado ? Theme.painel : "transparent"
         border {
-            color: botao.selecionado ? Theme.destaque : (botao.principal ? Theme.destaque : "#6A6A72")
+            color: botao.selecionado ? Theme.destaque : (botao.principal ? Theme.destaque : Theme.textoDesativado)
             width: botao.selecionado ? 3 : 2
         }
     }

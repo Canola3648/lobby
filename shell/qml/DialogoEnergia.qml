@@ -7,7 +7,7 @@ Rectangle {
     id: dialogo
     objectName: "dialogoEnergia"
     anchors.fill: parent
-    color: Qt.rgba(20 / 255, 20 / 255, 24 / 255, 0.72)
+    color: Theme.veu
 
     signal fechar()
     signal modoRepouso()
@@ -19,7 +19,7 @@ Rectangle {
         escopoAnterior = MotorFoco.escopo
         selecaoAnterior = MotorFoco.atual
         MotorFoco.escopo = cartao
-        Qt.callLater(() => MotorFoco.selecionar(dialogo.botaoRepouso))
+        Qt.callLater(() => { if (MotorFoco.escopo === cartao) MotorFoco.selecionar(dialogo.botaoRepouso) })
     }
     Component.onDestruction: {
         MotorFoco.escopo = escopoAnterior
@@ -38,7 +38,7 @@ Rectangle {
         anchors.centerIn: parent
         width: 560
         height: coluna.height
-        color: Theme.painelClaro
+        color: Theme.cartao
         TapHandler {} // não deixa o clique atravessar
 
         Column {
@@ -60,14 +60,14 @@ Rectangle {
                     Text {
                         width: parent.width
                         text: "Para sair do modo repouso, aperte o botão Home. O modo repouso também pode ser ativado nas configurações rápidas (segure o botão Home)."
-                        color: "#C3C3CA"
+                        color: Theme.textoSuave
                         font.pixelSize: 14
                         lineHeight: 1.15
                         wrapMode: Text.WordWrap
                     }
                 }
             }
-            Rectangle { width: parent.width; height: 1; color: "#50505A" }
+            Rectangle { width: parent.width; height: 1; color: Theme.divisoria }
             Row {
                 width: parent.width
                 height: 62
@@ -85,7 +85,7 @@ Rectangle {
                         onConfirmado: modelData.id === "repouso" ? dialogo.modoRepouso() : dialogo.fechar()
                         Rectangle {
                             anchors.fill: parent
-                            color: opcao.selecionado ? "#2E2E33" : "transparent"
+                            color: opcao.selecionado ? Theme.selecionado : "transparent"
                             border { color: opcao.selecionado ? Theme.destaque : "transparent"; width: 3 }
                         }
                         Text {
@@ -97,13 +97,13 @@ Rectangle {
                     }
                 }
             }
-            Rectangle { width: parent.width; height: 1; color: "#50505A" }
+            Rectangle { width: parent.width; height: 1; color: Theme.divisoria }
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
                 height: 48
                 spacing: 32
-                Text { anchors.verticalCenter: parent.verticalCenter; text: "Reiniciar"; color: "#77777F"; font.pixelSize: 15 }
-                Text { anchors.verticalCenter: parent.verticalCenter; text: "Desligar"; color: "#77777F"; font.pixelSize: 15 }
+                Text { anchors.verticalCenter: parent.verticalCenter; text: "Reiniciar"; color: Theme.textoDesativado; font.pixelSize: 15 }
+                Text { anchors.verticalCenter: parent.verticalCenter; text: "Desligar"; color: Theme.textoDesativado; font.pixelSize: 15 }
             }
         }
     }

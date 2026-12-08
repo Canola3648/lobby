@@ -14,6 +14,9 @@ qt_add_qml_module(aspis_shell_ui
         backends/usuario.h backends/usuario.cpp
         backends/tela.h backends/tela.cpp
         backends/contas.h backends/contas.cpp
+        backends/configuracoes.h backends/configuracoes.cpp
+        backends/armazenamento.h backends/armazenamento.cpp
+        backends/internet.h backends/internet.cpp
     QML_FILES
         qml/Main.qml
         qml/TelaTeste.qml
@@ -23,6 +26,24 @@ qt_add_qml_module(aspis_shell_ui
         qml/DialogoEnergia.qml
         qml/TelaRepouso.qml
         qml/TelaPrimeiroBoot.qml
+        qml/TelaConfiguracoes.qml
+        qml/Subtela.qml
+        qml/secoes/SecaoAssistencia.qml
+        qml/secoes/SecaoAvatar.qml
+        qml/secoes/SecaoAviao.qml
+        qml/secoes/SecaoBloqueio.qml
+        qml/secoes/SecaoBluetooth.qml
+        qml/secoes/SecaoBrilho.qml
+        qml/secoes/SecaoControles.qml
+        qml/secoes/SecaoDados.qml
+        qml/secoes/SecaoInternet.qml
+        qml/secoes/SecaoNfc.qml
+        qml/secoes/SecaoNotificacoes.qml
+        qml/secoes/SecaoParental.qml
+        qml/secoes/SecaoRepouso.qml
+        qml/secoes/SecaoSistema.qml
+        qml/secoes/SecaoTemas.qml
+        qml/secoes/SecaoUsuarios.qml
         components/Theme.qml
         components/Rodape.qml
         components/Selecionavel.qml
@@ -33,7 +54,17 @@ qt_add_qml_module(aspis_shell_ui
         components/CampoTexto.qml
         components/TecladoVirtual.qml
         components/BotaoDialogo.qml
+        components/Icone.qml
+        components/LinhaConfiguracao.qml
+        components/LinhaInformacao.qml
+        components/LinhaSimNao.qml
+        components/LinhaPreferencia.qml
+        components/TituloGrupo.qml
+        components/Mensagem.qml
+        components/PainelEscolha.qml
+        components/DialogoConfirmacao.qml
 )
+target_compile_definitions(aspis_shell_ui PRIVATE ASPIS_VERSAO="${PROJECT_VERSION}")
 target_include_directories(aspis_shell_ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/input ${CMAKE_CURRENT_SOURCE_DIR}/backends)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(LIBDRM REQUIRED IMPORTED_TARGET libdrm)

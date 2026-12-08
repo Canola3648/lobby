@@ -129,7 +129,7 @@ Item {
                     required property int index
                     anchors.verticalCenter: parent.verticalCenter
                     width: 10; height: 10; radius: 5
-                    color: index <= Math.min(tela.passo, tela.totalPassos - 1) ? Theme.destaque : "#4A4A52"
+                    color: index <= Math.min(tela.passo, tela.totalPassos - 1) ? Theme.destaque : Theme.divisoria
                 }
             }
         }
@@ -156,7 +156,7 @@ Item {
                 Text {
                     width: 320
                     text: "Bem-vindo ao Aspis. Seu Linux já está configurado, então são só mais alguns passos."
-                    color: "#C9C9D0"
+                    color: Theme.textoSuave
                     font.pixelSize: 18
                     lineHeight: 1.3
                     wrapMode: Text.WordWrap
@@ -182,7 +182,7 @@ Item {
                         width: parent.width; height: 54
                         Text { x: 16; anchors.verticalCenter: parent.verticalCenter; text: parent.modelData.rotulo; color: Theme.texto; font.pixelSize: 18 }
                         Text { anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter } text: parent.modelData.valor; color: Theme.destaque; font.pixelSize: 16 }
-                        Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: "#3F3F45" }
+                        Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.linhaFraca }
                     }
                 }
                 Text {
@@ -202,7 +202,7 @@ Item {
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: 48; width: 600
                 height: colunaAdmin.height + 64
-                color: "#36363B"
+                color: Theme.selecionado
                 Column {
                     id: colunaAdmin
                     x: 40; y: 32; width: parent.width - 80
@@ -224,7 +224,7 @@ Item {
                         Text {
                             width: parent.width
                             text: "Seu usuário ainda não é administrador. Sem isso, o Aspis vai pedir a senha do root toda vez que for instalar atualizações e pacotes do sistema."
-                            color: "#D7D7DD"; font.pixelSize: 16; lineHeight: 1.25; wrapMode: Text.WordWrap
+                            color: Theme.textoSuave; font.pixelSize: 16; lineHeight: 1.25; wrapMode: Text.WordWrap
                             bottomPadding: 12
                         }
                         CampoTexto {
@@ -241,7 +241,7 @@ Item {
                         Text {
                             height: 20
                             text: Contas.ocupado ? "Verificando..." : tela.erroAdmin
-                            color: Contas.ocupado ? Theme.textoSecundario : "#FF9B8A"
+                            color: Contas.ocupado ? Theme.textoSecundario : Theme.erro
                             font.pixelSize: 14
                         }
                         Row {
@@ -272,14 +272,14 @@ Item {
                         Text {
                             width: parent.width; wrapMode: Text.WordWrap
                             text: "Daqui para frente, atualizações e pacotes pedem a sua própria senha. Vale a partir do próximo login."
-                            color: "#C9C9D0"; font.pixelSize: 15
+                            color: Theme.textoSuave; font.pixelSize: 15
                         }
                     }
                     Text {
                         width: parent.width; wrapMode: Text.WordWrap
                         visible: tela.estadoAdmin === "pulado"
                         text: "Tudo bem. Você pode fazer isso depois em Configurações do sistema, em Usuários."
-                        color: "#D7D7DD"; font.pixelSize: 16
+                        color: Theme.textoSuave; font.pixelSize: 16
                     }
                 }
             }
@@ -360,8 +360,8 @@ Item {
                     width: parent.width; height: 52
                     habilitado: tela.atual === "perfil" && !Contas.ocupado
                     onConfirmado: tela.trocarSenha = !tela.trocarSenha
-                    Rectangle { width: parent.width; height: 1; color: "#3F3F45" }
-                    Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: "#3F3F45" }
+                    Rectangle { width: parent.width; height: 1; color: Theme.linhaFraca }
+                    Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.linhaFraca }
                     Rectangle {
                         anchors.fill: parent
                         color: "transparent"
@@ -409,7 +409,7 @@ Item {
                     objectName: "erroPerfil"
                     height: 20
                     text: Contas.ocupado ? "Trocando a senha..." : tela.erroPerfil
-                    color: Contas.ocupado ? Theme.textoSecundario : "#FF9B8A"
+                    color: Contas.ocupado ? Theme.textoSecundario : Theme.erro
                     font.pixelSize: 14
                 }
             }
@@ -438,7 +438,7 @@ Item {
                 anchors.horizontalCenter: parent.horizontalCenter
                 topPadding: 12; bottomPadding: 32
                 text: "O Aspis está configurado. Seus jogos e apps vão aparecer na Home."
-                color: "#C9C9D0"
+                color: Theme.textoSuave
                 font.pixelSize: 18
             }
             BotaoDialogo {

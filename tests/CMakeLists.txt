@@ -28,3 +28,7 @@ add_test(NAME tst_estadosistema COMMAND tst_estadosistema)
 qt_add_executable(tst_contas tst_contas.cpp)
 target_link_libraries(tst_contas PRIVATE Qt6::Test aspis_shell_ui)
 add_test(NAME tst_contas COMMAND tst_contas)
+
+qt_add_executable(tst_internet tst_internet.cpp)
+target_link_libraries(tst_internet PRIVATE Qt6::Test aspis_shell_ui)
+add_test(NAME tst_internet COMMAND tst_internet)

@@ -118,7 +118,7 @@ Item {
             anchors.fill: parent
             radius: width / 2
             color: "transparent"
-            border { color: botaoUsuario.selecionado ? Theme.destaque : "#3D3D43"; width: 3 }
+            border { color: botaoUsuario.selecionado ? Theme.destaque : Theme.linhaFraca; width: 3 }
         }
         Avatar { anchors.centerIn: parent; tamanho: 48 }
     }
@@ -174,8 +174,8 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     visible: !tile.temJogo
-                    color: "#323237"
-                    border { color: "#3C3C42"; width: 1 }
+                    color: Theme.claro ? "#DCDCE0" : "#323237"
+                    border { color: Theme.claro ? "#C8C8CE" : "#3C3C42"; width: 1 }
                 }
                 Rectangle {
                     anchors.fill: parent
@@ -245,7 +245,7 @@ Item {
                     radius: width / 2
                     color: Theme.painelClaro
                     border { color: atalho.selecionado ? Theme.destaque : Theme.painelClaro; width: 3 }
-                    Image {
+                    Icone {
                         anchors.centerIn: parent
                         width: 28; height: 28
                         sourceSize: Qt.size(56, 56)

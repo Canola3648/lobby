@@ -37,19 +37,23 @@ Window {
         Qt.callLater(() => { janela.tela = nome })
     }
 
-    // Depois de desbloquear, o bloqueio só volta por Energia > Modo repouso
-    // ou por inatividade. "--bloqueio-apos=<segundos>" muda o tempo (0 desliga).
-    property int segundosAteBloquear: {
+    // Modo repouso automático: depois do tempo escolhido em Configurações >
+    // Modo repouso (padrão 10 min), a tela apaga. Ao acordar com o Home, vai
+    // para o bloqueio (ou direto para a Home, se "Bloquear no modo repouso"
+    // estiver desligado). Assim, depois de desbloquear, o bloqueio só volta
+    // por Energia > Modo repouso ou por inatividade.
+    // "--repouso-apos=<segundos>" muda o tempo (0 desliga), para testes.
+    property int segundosAteRepouso: {
         for (const arg of Qt.application.arguments)
-            if (arg.startsWith("--bloqueio-apos=")) return parseInt(arg.slice(16))
-        return 5 * 60
+            if (arg.startsWith("--repouso-apos=")) return parseInt(arg.slice(15))
+        return Configuracoes.repousoAutomatico * 60
     }
     Timer {
         id: inatividade
-        interval: Math.max(1, janela.segundosAteBloquear) * 1000
-        running: janela.segundosAteBloquear > 0 && janela.tela !== "bloqueio" && janela.tela !== "repouso"
-                 && janela.tela !== "primeiroBoot"
-        onTriggered: janela.irPara("bloqueio")
+        interval: Math.max(1, janela.segundosAteRepouso) * 1000
+        running: janela.segundosAteRepouso > 0 && janela.tela !== "repouso" && janela.tela !== "primeiroBoot"
+                 && janela.tela !== ""
+        onTriggered: janela.irPara("repouso")
     }
 
     // Botão Home de qualquer tela desbloqueada volta para a Home.
@@ -79,7 +83,8 @@ Window {
             objectName: "carregador"
             anchors.fill: parent
             sourceComponent: ({
-                primeiroBoot: telaPrimeiroBoot, bloqueio: telaBloqueio, repouso: telaRepouso, home: telaHome, provisoria: telaProvisoria, teste: telaTeste
+                primeiroBoot: telaPrimeiroBoot, bloqueio: telaBloqueio, repouso: telaRepouso, home: telaHome, provisoria: telaProvisoria, teste: telaTeste,
+                configuracoes: telaConfiguracoes
             })[janela.tela] ?? telaHome
         }
 
@@ -113,7 +118,7 @@ Window {
     }
     Component {
         id: telaRepouso
-        TelaRepouso { onAcordar: janela.irPara("bloqueio") }
+        TelaRepouso { onAcordar: janela.irPara(Configuracoes.bloquearNoRepouso ? "bloqueio" : "home") }
     }
     Component {
         id: telaHome
@@ -127,6 +132,7 @@ Window {
             }
             onAbrirAtalho: (id, nome) => {
                 if (id === "energia") { janela.energiaAberta = true; return }
+                if (id === "configuracoes") { janela.irPara("configuracoes"); return }
                 janela.tituloProvisorio = nome
                 janela.irPara("provisoria")
             }
@@ -141,4 +147,18 @@ Window {
         }
     }
     Component { id: telaTeste; TelaTeste {} }
+    Component {
+        id: telaConfiguracoes
+        TelaConfiguracoes {
+            onVoltar: janela.irPara("home")
+            onTestarEntrada: janela.irPara("teste")
+        }
+    }
+
+    // Posição do botão de confirmar forçada em Configurações > Controles.
+    Binding {
+        target: Entrada
+        property: "layoutForcado"
+        value: Configuracoes.valor("controles/layout", Configuracoes.revisao)
+    }
 }

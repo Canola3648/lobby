@@ -114,13 +114,15 @@ TestCase {
         tryCompare(janela, "tela", "home")
     }
 
-    function test_bloqueiaPorInatividade() {
-        const janela = createTemporaryObject(componenteMain, null, { tela: "home", segundosAteBloquear: 1 })
+    function test_repousoPorInatividade() {
+        const janela = createTemporaryObject(componenteMain, null, { tela: "home", segundosAteRepouso: 1 })
         wait(600)
         Entrada.acionar(Entrada.Direita) // atividade reinicia a contagem
         wait(600)
         tryCompare(janela, "tela", "home")
-        tryCompare(janela, "tela", "bloqueio", 2000)
+        tryCompare(janela, "tela", "repouso", 2000)
+        Entrada.acionar(Entrada.Home)
+        tryCompare(janela, "tela", "bloqueio")
     }
 
     function test_repousoFechaDialogo() {
