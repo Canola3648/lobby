@@ -52,6 +52,30 @@ Item {
             compare(spy.count, 0)
         }
 
+        // Toque: tocar no tile abre o jogo; arrastar a fileira rola sem abrir.
+        function test_toqueTocaEArrasta() {
+            const home = criar(14)
+            const fileira = filho(home, "fileira")
+            const spy = createTemporaryQmlObject('import QtTest; SignalSpy { signalName: "iniciarJogo" }', raiz)
+            spy.target = home
+            const tile1 = filho(home, "tile1")
+            const centro = tile1.mapToItem(raiz, tile1.width / 2, tile1.height / 2)
+            touchEvent(raiz).press(0, raiz, centro.x, centro.y).commit()
+            touchEvent(raiz).release(0, raiz, centro.x, centro.y).commit()
+            tryCompare(spy, "count", 1)
+            compare(spy.signalArguments[0][0], 1)
+            compare(MotorFoco.atual, tile1)
+            // Arrastar para a esquerda: a fileira anda e nenhum jogo abre.
+            const y = centro.y
+            let ev = touchEvent(raiz)
+            ev.press(0, raiz, 900, y).commit()
+            for (let x = 880; x >= 300; x -= 40) { wait(16); touchEvent(raiz).move(0, raiz, x, y).commit() }
+            touchEvent(raiz).release(0, raiz, 300, y).commit()
+            tryVerify(() => fileira.contentX > 200)
+            compare(spy.count, 1)
+            verify(!Entrada.cursorVisivel)
+        }
+
         function test_fileiraCresceComMaisDe12Jogos() {
             compare(criar(0).totalTiles, 12)
             compare(criar(12).totalTiles, 12)

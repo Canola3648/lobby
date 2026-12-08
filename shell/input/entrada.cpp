@@ -513,11 +513,25 @@ bool Entrada::eventFilter(QObject *obj, QEvent *evento)
         return true;
     }
 
+    // Toque na tela: vira clique (o Qt sintetiza o mouse), mas sem cursor.
+    if (evento->type() == QEvent::TouchBegin || evento->type() == QEvent::TouchUpdate) {
+        definirCursorVisivel(false);
+        emit atividade();
+        return false;
+    }
+
     if (evento->type() == QEvent::MouseMove) {
-        const QPointF pos = static_cast<QMouseEvent *>(evento)->globalPosition();
+        const auto *mouse = static_cast<QMouseEvent *>(evento);
+        const QPointF pos = mouse->globalPosition();
+        const bool doToque = mouse->source() != Qt::MouseEventNotSynthesized
+            || (mouse->device() && mouse->device()->type() == QInputDevice::DeviceType::TouchScreen);
         if (pos != m_posMouse) {
             m_posMouse = pos;
             ++m_movimentosMouse;
+            if (doToque) {
+                emit atividade();
+                return false;
+            }
             definirCursorVisivel(true);
             m_esconderCursor.start();
             emit atividade();

@@ -147,7 +147,11 @@ Item {
         height: tela.ladoTile
         contentWidth: tela.margemFileira * 2 + tela.totalTiles * tela.ladoTile + (tela.totalTiles - 1) * tela.espacoTile
         contentHeight: height
-        interactive: false
+        // Arrastar com o dedo (ou com o mouse) rola a fileira; o toque num
+        // tile continua sendo um clique.
+        interactive: true
+        flickableDirection: Flickable.HorizontalFlick
+        boundsBehavior: Flickable.StopAtBounds
         clip: true
         Behavior on contentX { enabled: tela.animarRolagem; NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
 
