@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Aspis - ícone de usuário</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="{{box}}">
+  <sc-if value="{{isLetter}}" hint-placeholder-val="{{ true }}"><span>{{letter}}</span></sc-if>
+  <sc-if value="{{isShield}}"><svg width="{{g}}" height="{{g}}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="#fff"/></svg></sc-if>
+  <sc-if value="{{isStar}}"><svg width="{{g}}" height="{{g}}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 7 7 .5-5.5 4.5 2 7-6.5-4-6.5 4 2-7L2 9.5 9 9z" fill="#fff"/></svg></sc-if>
+  <sc-if value="{{isBolt}}"><svg width="{{g}}" height="{{g}}" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="#fff"/></svg></sc-if>
+  <sc-if value="{{isHeart}}"><svg width="{{g}}" height="{{g}}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z" fill="#fff"/></svg></sc-if>
+  <sc-if value="{{isPad}}"><svg width="{{g}}" height="{{g}}" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="16" cy="11.5" r="1" fill="#fff"/><circle cx="18" cy="13.5" r="1" fill="#fff"/></svg></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"int","default":120,"min":16,"max":400},"bg":{"editor":"color","default":"#E0683A"},"glyph":{"editor":"enum","options":["letra","escudo","estrela","raio","coracao","controle"],"default":"letra"},"letter":{"editor":"text","default":"M"},"round":{"editor":"boolean","default":false},"admin":{"editor":"boolean","default":false},"$preview":{"width":120,"height":120}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const size = this.props.size ?? 120;
+    const bg = this.props.bg ?? '#E0683A';
+    const glyph = this.props.glyph ?? 'letra';
+    const round = this.props.round ?? false;
+    const admin = this.props.admin ?? false;
+    const ring = Math.max(2, Math.round(size * 0.06));
+    return {
+      box: 'width: ' + size + 'px; height: ' + size + 'px; flex-shrink: 0; background: ' + bg + '; border-radius: ' + (round ? '50%' : '0') + '; display: flex; align-items: center; justify-content: center; color: #fff; font-family: Inter, system-ui, sans-serif; font-weight: 700; font-size: ' + Math.round(size * 0.45) + 'px; line-height: 1; box-shadow: ' + (admin ? 'inset 0 0 0 ' + ring + 'px #F2C14E, inset 0 0 0 ' + (ring + 2) + 'px rgba(0,0,0,.35)' : 'none'),
+      g: Math.round(size * 0.58),
+      letter: (this.props.letter ?? 'M').slice(0, 1).toUpperCase(),
+      isLetter: glyph === 'letra', isShield: glyph === 'escudo', isStar: glyph === 'estrela', isBolt: glyph === 'raio', isHeart: glyph === 'coracao', isPad: glyph === 'controle'
+    };
+  }
+}
+</script>
+</body>
+</html>

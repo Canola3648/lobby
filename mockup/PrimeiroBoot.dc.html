@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Aspis - primeiro boot</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#2B2B2F}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+a{color:#EDEDF0;text-decoration:none}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background: #2B2B2F; color: #EDEDF0; font-family: Inter, system-ui, sans-serif">
+
+  <div style="height: 72px; margin: 0 28px; border-bottom: 1px solid #47474E; display: flex; align-items: center; justify-content: space-between; padding: 0 16px">
+    <h1 style="margin: 0; font-size: 22px; font-weight: 500">{{stepTitle}}</h1>
+    <div style="display: flex; align-items: center; gap: 10px">
+      <span style="font-size: 14px; color: #A5A5AD; margin-right: 6px">Passo {{stepNum}} de {{stepTotal}}</span>
+      <sc-for list="{{progress}}" as="p" hint-placeholder-count="3"><span style="{{p.style}}"></span></sc-for>
+    </div>
+  </div>
+
+  <div style="position: absolute; top: 73px; left: 0; right: 0; bottom: 65px">
+
+    <sc-if value="{{isWelcome}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; height: 100%">
+        <div style="width: 460px; padding: 72px 0 0 80px; box-sizing: border-box">
+          <div style="font-size: 60px; font-weight: 700; letter-spacing: -1px">Olá, {{sysName}}.</div>
+          <p style="font-size: 18px; color: #C9C9D0; line-height: 1.5; margin: 16px 0 0; max-width: 320px">Bem-vindo ao Aspis. Seu Linux já está configurado, então são só mais alguns passos.</p>
+        </div>
+        <div style="flex: 1; padding: 56px 120px 0 0">
+          <div style="font-size: 14px; color: #A5A5AD; margin: 0 0 10px 16px">Encontramos estas configurações no seu sistema</div>
+          <sc-for list="{{detected}}" as="d" hint-placeholder-count="4">
+            <div style="display: flex; justify-content: space-between; padding: 15px 16px; font-size: 18px; box-shadow: inset 0 -1px 0 #3F3F45"><span>{{d.label}}</span><span style="color: {{accent}}; font-size: 16px">{{d.value}}</span></div>
+          </sc-for>
+          <p style="font-size: 14px; color: #A5A5AD; margin: 16px 16px 0">Você pode mudar tudo isso depois em Configurações do sistema.</p>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isAdmin}}" hint-placeholder-val="{{ false }}">
+      <div style="height: 100%; display: flex; flex-direction: column; align-items: center; padding-top: 48px; box-sizing: border-box">
+        <div style="width: 600px; background: #36363B; padding: 32px 40px; box-sizing: border-box">
+          <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 16px">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="{{accent}}" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M8.5 12l2.5 2.5 4.5-5" stroke-linecap="round"/></svg>
+            <span style="font-size: 24px; font-weight: 600">Tornar {{sysName}} administrador?</span>
+          </div>
+          <sc-if value="{{adminPending}}">
+            <p style="font-size: 16px; line-height: 1.55; color: #D7D7DD; margin: 0 0 20px">Seu usuário ainda não é administrador. Sem isso, o Aspis vai pedir a senha do root toda vez que for instalar atualizações e pacotes do sistema.</p>
+            <label style="display: block; font-size: 13px; color: #A5A5AD">Senha do root
+              <input type="password" value="{{rootPass}}" onChange="{{setRootPass}}" placeholder="Digite a senha do root" style="display: block; width: 100%; box-sizing: border-box; margin-top: 6px; background: #232327; border: 2px solid #5A5A62; color: #EDEDF0; font-size: 18px; padding: 12px 14px">
+            </label>
+            <div style="font-size: 14px; color: #FF9B8A; min-height: 20px; margin-top: 8px">{{rootError}}</div>
+            <div style="display: flex; gap: 14px; margin-top: 8px">
+              <button onClick="{{skipAdmin}}" style="flex: 1; background: none; border: 2px solid #6A6A72; color: #EDEDF0; font-size: 17px; padding: 13px">Agora não</button>
+              <button onClick="{{makeAdmin}}" style="flex: 1; background: #232327; border: 3px solid {{accent}}; color: {{accent}}; font-size: 17px; padding: 12px">Tornar administrador</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{adminDone}}">
+            <p style="font-size: 18px; color: {{accent}}; margin: 0">{{sysName}} agora é administrador.</p>
+            <p style="font-size: 15px; color: #C9C9D0; line-height: 1.5; margin: 10px 0 0">Daqui para frente, atualizações e pacotes pedem a sua própria senha.</p>
+          </sc-if>
+          <sc-if value="{{adminSkipped}}">
+            <p style="font-size: 16px; color: #D7D7DD; line-height: 1.5; margin: 0">Tudo bem. Você pode fazer isso depois em Configurações do sistema, em Usuários.</p>
+          </sc-if>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isProfile}}" hint-placeholder-val="{{ false }}">
+      <div style="height: 100%; display: flex; gap: 56px; padding: 32px 120px 24px; box-sizing: border-box">
+        <div style="width: 420px">
+          <div style="font-size: 14px; color: #A5A5AD; margin-bottom: 12px">Escolha um ícone</div>
+          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px">
+            <sc-for list="{{avatars}}" as="a" hint-placeholder-count="8">
+              <button onClick="{{a.pick}}" aria-label="{{a.aria}}" style="{{a.style}}">{{a.initial}}</button>
+            </sc-for>
+          </div>
+        </div>
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 14px">
+          <label style="font-size: 13px; color: #A5A5AD">Apelido
+            <input type="text" value="{{name}}" onChange="{{setName}}" maxLength="20" style="display: block; width: 100%; box-sizing: border-box; margin-top: 6px; background: #232327; border: 2px solid #5A5A62; color: #EDEDF0; font-size: 18px; padding: 12px 14px">
+          </label>
+          <div style="font-size: 13px; color: #A5A5AD">Já veio do seu usuário do Linux. Mude só se quiser.</div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding: 14px 0; box-shadow: inset 0 -1px 0 #3F3F45, inset 0 1px 0 #3F3F45">
+            <span style="font-size: 17px">Senha</span>
+            <button onClick="{{togglePass}}" style="background: none; border: none; color: {{accent}}; font-size: 16px; padding: 0">{{passToggleLabel}}</button>
+          </div>
+          <sc-if value="{{showPass}}">
+            <label style="font-size: 13px; color: #A5A5AD">Senha atual
+              <input type="password" value="{{passOld}}" onChange="{{setPassOld}}" style="display: block; width: 100%; box-sizing: border-box; margin-top: 6px; background: #232327; border: 2px solid #5A5A62; color: #EDEDF0; font-size: 17px; padding: 10px 14px">
+            </label>
+            <div style="display: flex; gap: 14px">
+              <label style="flex: 1; font-size: 13px; color: #A5A5AD">Nova senha
+                <input type="password" value="{{passNew}}" onChange="{{setPassNew}}" style="display: block; width: 100%; box-sizing: border-box; margin-top: 6px; background: #232327; border: 2px solid #5A5A62; color: #EDEDF0; font-size: 17px; padding: 10px 14px">
+              </label>
+              <label style="flex: 1; font-size: 13px; color: #A5A5AD">Confirmar
+                <input type="password" value="{{passNew2}}" onChange="{{setPassNew2}}" style="display: block; width: 100%; box-sizing: border-box; margin-top: 6px; background: #232327; border: 2px solid #5A5A62; color: #EDEDF0; font-size: 17px; padding: 10px 14px">
+              </label>
+            </div>
+          </sc-if>
+          <div style="font-size: 14px; color: #FF9B8A; min-height: 20px">{{profileError}}</div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}">
+      <div style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center">
+        <div style="{{doneAvatar}}">{{doneInitial}}</div>
+        <div style="font-size: 40px; font-weight: 700; margin-top: 24px">Tudo pronto, {{doneName}}!</div>
+        <p style="font-size: 18px; color: #C9C9D0; margin: 12px 0 32px">O Aspis está configurado. Seus jogos e apps vão aparecer na Home.</p>
+        <a href="Main.dc.html" onClick="{{goStart}}" style="border: 3px solid {{accent}}; color: {{accent}}; font-size: 19px; padding: 14px 56px; background: #232327">Começar</a>
+      </div>
+    </sc-if>
+  </div>
+
+  <div style="position: absolute; left: 28px; right: 28px; bottom: 0; height: 64px; border-top: 1px solid #47474E; display: flex; align-items: center; justify-content: space-between">
+    <svg width="42" height="22" viewBox="0 0 42 22" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="39" height="19" rx="8" stroke="#D6D6DC" stroke-width="2"/><rect x="11" y="5" width="20" height="12" rx="1.5" fill="#D6D6DC"/></svg>
+    <div style="display: flex; gap: 24px">
+      <sc-if value="{{canBack}}"><button onClick="{{back}}" style="background: none; border: none; color: #EDEDF0; font-size: 16px; display: flex; align-items: center; gap: 8px; padding: 6px 0"><span style="width: 22px; height: 22px; border-radius: 50%; background: #EDEDF0; color: #2B2B2F; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">B</span>Voltar</button></sc-if>
+      <sc-if value="{{canNext}}"><button onClick="{{next}}" style="{{nextStyle}}"><span style="width: 22px; height: 22px; border-radius: 50%; background: #EDEDF0; color: #2B2B2F; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">A</span>{{nextLabel}}</button></sc-if>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#58D8A4","options":["#58D8A4","#FFB547","#7AA7FF","#FF7A8A"]},"jaAdmin":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { step: 0, admin: 'pending', rootPass: '', rootTried: false, avatar: 0, name: 'Maou', showPass: false, passOld: '', passNew: '', passNew2: '', tried: false };
+  }
+  renderVals() {
+    const s = this.state;
+    const A = this.props.accent ?? '#58D8A4';
+    const jaAdmin = this.props.jaAdmin ?? false;
+    const STEPS = jaAdmin ? ['welcome', 'profile', 'done'] : ['welcome', 'admin', 'profile', 'done'];
+    const cur = STEPS[Math.min(s.step, STEPS.length - 1)];
+    const TITLES = { welcome: 'Boas-vindas', admin: 'Administrador', profile: 'Seu perfil', done: 'Configuração concluída' };
+    const total = STEPS.length - 1;
+    const progress = STEPS.slice(0, total).map((_, i) => ({ style: 'width: 10px; height: 10px; border-radius: 50%; background: ' + (i <= Math.min(s.step, total - 1) ? A : '#4A4A52') }));
+    const COLORS = ['#E0683A', '#2F5FD0', '#7A44C9', '#1C7F72', '#B83A3A', '#9A6A12', '#3E6B3A', '#8A3B5C'];
+    const initial = (s.name.trim().charAt(0) || 'M').toUpperCase();
+    const avatars = COLORS.map((c, i) => ({
+      initial: initial, aria: 'Ícone ' + (i + 1),
+      style: 'aspect-ratio: 1 / 1; width: 100%; border-radius: 50%; background: ' + c + '; color: #fff; font-size: 32px; font-weight: 700; padding: 0; border: 4px solid ' + (s.avatar === i ? A : 'transparent') + '; box-shadow: ' + (s.avatar === i ? '0 0 0 3px #2B2B2F inset' : 'none'),
+      pick: () => this.setState({ avatar: i })
+    }));
+    const passTouched = s.showPass && (s.passOld || s.passNew || s.passNew2);
+    let profileError = '';
+    if (s.tried) {
+      if (!s.name.trim()) profileError = 'Digite um apelido.';
+      else if (passTouched && !s.passOld) profileError = 'Digite a senha atual.';
+      else if (passTouched && s.passNew.length < 4) profileError = 'A nova senha precisa ter pelo menos 4 caracteres.';
+      else if (passTouched && s.passNew !== s.passNew2) profileError = 'As senhas novas não são iguais.';
+    }
+    const profileOk = !!s.name.trim() && (!passTouched || (s.passOld && s.passNew.length >= 4 && s.passNew === s.passNew2));
+    const adminBlocked = cur === 'admin' && s.admin === 'pending';
+    const next = () => {
+      if (adminBlocked) return;
+      if (cur === 'profile' && !profileOk) { this.setState({ tried: true }); return; }
+      this.setState({ step: Math.min(STEPS.length - 1, s.step + 1), tried: false });
+    };
+    return {
+      accent: A, sysName: 'Maou',
+      goStart: () => { try { window.localStorage.setItem('aspis-skip-lock', '1'); } catch (e) {} },
+      stepTitle: TITLES[cur], stepNum: Math.min(s.step + 1, total), stepTotal: total, progress: progress,
+      isWelcome: cur === 'welcome', isAdmin: cur === 'admin', isProfile: cur === 'profile', isDone: cur === 'done',
+      detected: [{ label: 'Idioma', value: 'Português (Brasil)' }, { label: 'Fuso horário', value: '(UTC-03:00) Brasília' }, { label: 'Rede', value: '[Rede Wi-Fi 1]' }, { label: 'Usuário', value: 'maou' }],
+      adminPending: s.admin === 'pending', adminDone: s.admin === 'done', adminSkipped: s.admin === 'skipped',
+      rootPass: s.rootPass, rootError: s.rootTried && !s.rootPass ? 'Digite a senha do root.' : '',
+      setRootPass: (e) => this.setState({ rootPass: e.target.value }),
+      makeAdmin: () => { if (!s.rootPass) { this.setState({ rootTried: true }); return; } this.setState({ admin: 'done', rootPass: '' }); },
+      skipAdmin: () => this.setState({ admin: 'skipped', rootPass: '' }),
+      avatars: avatars, name: s.name, setName: (e) => this.setState({ name: e.target.value }),
+      showPass: s.showPass, passToggleLabel: s.showPass ? 'Manter a senha atual' : 'Trocar senha',
+      togglePass: () => this.setState({ showPass: !s.showPass, passOld: '', passNew: '', passNew2: '' }),
+      passOld: s.passOld, passNew: s.passNew, passNew2: s.passNew2,
+      setPassOld: (e) => this.setState({ passOld: e.target.value }),
+      setPassNew: (e) => this.setState({ passNew: e.target.value }),
+      setPassNew2: (e) => this.setState({ passNew2: e.target.value }),
+      profileError: profileError,
+      doneName: s.name.trim() || 'Maou', doneInitial: initial,
+      doneAvatar: 'width: 140px; height: 140px; border-radius: 50%; background: ' + COLORS[s.avatar] + '; color: #fff; font-size: 64px; font-weight: 700; display: flex; align-items: center; justify-content: center',
+      canBack: s.step > 0 && cur !== 'done', back: () => this.setState({ step: Math.max(0, s.step - 1), tried: false }),
+      canNext: cur !== 'done', next: next,
+      nextLabel: cur === 'profile' ? 'Salvar' : 'OK',
+      nextStyle: 'background: none; border: none; color: ' + (adminBlocked ? '#6E6E76' : '#EDEDF0') + '; font-size: 16px; display: flex; align-items: center; gap: 8px; padding: 6px 0'
+    };
+  }
+}
+</script>
+</body>
+</html>

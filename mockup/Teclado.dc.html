@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Aspis - teclado virtual</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#26262A}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background: #26262A; color: #EDEDF0; font-family: Inter, system-ui, sans-serif">
+
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: #2B2B2F">
+    <div style="height: 72px; margin: 0 28px; border-bottom: 1px solid #47474E; display: flex; align-items: center; gap: 14px; padding-left: 16px">
+      <span style="width: 36px; height: 36px; border-radius: 50%; background: #E0683A"></span>
+      <span style="font-size: 22px; font-weight: 500">Página de Maou</span>
+    </div>
+    <div style="display: flex">
+      <div style="width: 290px; padding: 20px 0 0 52px; box-sizing: border-box; font-size: 16px; color: #EDEDF0; display: flex; flex-direction: column; gap: 22px">
+        <span>Perfil</span><span>Lista de amigos</span><span>Populares</span><span>Adicionar amigo</span><span style="color: {{accent}}">Configurações de usuário</span>
+      </div>
+      <div style="flex: 1; display: flex; gap: 28px; padding: 28px 56px 0 40px">
+        <span style="width: 170px; height: 170px; background: #E0683A; flex-shrink: 0"></span>
+        <div style="flex: 1">
+          <div style="border: 3px solid {{accent}}; padding: 14px 18px; font-size: 26px">Maou</div>
+          <div style="padding: 16px 18px; color: #C9C9D0; border-bottom: 1px solid #47474E">Editar ícone</div>
+          <div style="padding: 16px 18px; color: #C9C9D0">Configurações do histórico de jogo</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="position: absolute; left: 0; right: 0; top: 0; height: 300px; background: rgba(24,24,28,.74); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px)">
+    <div style="position: absolute; left: 64px; top: 34px; display: flex; align-items: center; gap: 14px; font-size: 20px">
+      <span style="width: 34px; height: 34px; border-radius: 50%; background: #E0683A; color: #fff; font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">M</span>
+      <span>{{prompt}}</span>
+    </div>
+    <div style="position: absolute; left: 380px; width: 520px; top: 130px">
+      <div style="display: flex; align-items: flex-end; height: 62px; font-size: 44px; font-weight: 500; padding: 0 4px">
+        <span style="white-space: pre">{{beforeCaret}}</span><span style="width: 3px; height: 46px; background: {{accent}}; margin: 0 1px 6px"></span><span style="white-space: pre">{{afterCaret}}</span>
+      </div>
+      <div style="height: 3px; background: #EDEDF0; margin-top: 6px"></div>
+      <div style="text-align: right; font-size: 17px; color: #C9C9D0; margin-top: 8px">{{counter}}</div>
+      <div style="font-size: 15px; color: {{accent}}; margin-top: 4px; height: 18px">{{hint}}</div>
+    </div>
+  </div>
+
+  <div style="position: absolute; left: 0; right: 0; top: 300px; bottom: 0; background: rgba(94,94,100,.97); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px)">
+    <div style="display: grid; grid-template-columns: repeat(11, 80px) 128px; grid-template-rows: repeat(5, 64px); gap: 4px; padding: 14px 0 0 114px">
+      <sc-for list="{{keys}}" as="k" hint-placeholder-count="60">
+        <button onClick="{{k.act}}" aria-label="{{k.aria}}" style="{{k.style}}">
+          <span style="{{k.labelStyle}}">{{k.label}}</span>
+          <sc-if value="{{k.hasBadge}}"><span style="position: absolute; right: 6px; top: 6px; width: 20px; height: 20px; border-radius: 50%; background: #2B2B2F; color: #EDEDF0; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">{{k.badge}}</span></sc-if>
+        </button>
+      </sc-for>
+    </div>
+    <div style="position: absolute; left: 40px; right: 40px; bottom: 0; height: 58px; display: flex; align-items: center; justify-content: space-between">
+      <svg width="42" height="22" viewBox="0 0 42 22" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="39" height="19" rx="8" stroke="#EDEDF0" stroke-width="2"/><rect x="11" y="5" width="20" height="12" rx="1.5" fill="#EDEDF0"/></svg>
+      <div style="display: flex; align-items: center; gap: 26px; font-size: 18px">
+        <span style="display: flex; align-items: center; gap: 8px"><span style="padding: 1px 6px; background: #EDEDF0; color: #2B2B2F; font-size: 12px; font-weight: 700; border-radius: 3px">L</span>←</span>
+        <span style="display: flex; align-items: center; gap: 8px"><span style="padding: 1px 6px; background: #EDEDF0; color: #2B2B2F; font-size: 12px; font-weight: 700; border-radius: 3px">R</span>→</span>
+        <span style="display: flex; align-items: center; gap: 8px"><span style="width: 22px; height: 22px; border-radius: 50%; border: 2px solid #EDEDF0; box-sizing: border-box; font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">LS</span>Maiúscula</span>
+        <button onClick="{{cancel}}" style="background: none; border: none; color: #EDEDF0; font-size: 18px; display: flex; align-items: center; gap: 8px; padding: 0"><span style="width: 22px; height: 22px; border-radius: 50%; background: #EDEDF0; color: #2B2B2F; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">X</span>Cancelar</button>
+        <span style="display: flex; align-items: center; gap: 8px"><span style="width: 22px; height: 22px; border-radius: 50%; background: #EDEDF0; color: #2B2B2F; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">A</span>Selecionar</span>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#58D8A4","options":["#58D8A4","#FFB547","#7AA7FF","#FF7A8A"]},"modoSenha":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { text: 'Maou', caret: 4, shift: false, layout: 'abc', focus: 'k-2-0', msg: '' };
+  }
+  renderVals() {
+    const s = this.state;
+    const A = this.props.accent ?? '#58D8A4';
+    const senha = this.props.modoSenha ?? false;
+    const MAX = senha ? 32 : 10;
+    const R1 = '1234567890=', R4 = 'zxcvbnm,.-+';
+    const LAYOUTS = {
+      abc: [R1, 'qwertyuiop°', 'asdfghjklçª', R4],
+      sym: [R1, '@#$%&*()_/\\', '"\';:!?[]{}|', '~^`<>€£¥§•…'],
+      acc: [R1, 'àáâãäåèéêëì', 'íîïòóôõöùúû', R4],
+      ext: [R1, 'ñńņňçćčšśžź', 'ýÿłđßæœøþðü', R4]
+    };
+    const rows = LAYOUTS[s.layout];
+    const insert = (ch) => {
+      if (s.text.length >= MAX) { this.setState({ msg: 'Limite de ' + MAX + ' caracteres.' }); return; }
+      this.setState({ text: s.text.slice(0, s.caret) + ch + s.text.slice(s.caret), caret: s.caret + ch.length, shift: false, msg: '' });
+    };
+    const focusBorder = (id) => s.focus === id ? 'border: 4px solid ' + A + ';' : 'border: 4px solid transparent;';
+    const place = (col, row, w, h) => ' grid-column: ' + col + ' / span ' + w + '; grid-row: ' + row + ' / span ' + h + ';';
+    const base = 'position: relative; padding: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box;';
+    const keys = [];
+    rows.forEach((row, r) => {
+      Array.from(row).forEach((ch, c) => {
+        const id = 'k-' + r + '-' + c;
+        const shown = s.shift ? ch.toUpperCase() : ch;
+        keys.push({ label: shown, aria: shown, hasBadge: false, badge: '', labelStyle: 'font-size: 30px; color: #FFFFFF',
+          style: base + place(c + 1, r + 1, 1, 1) + ' background: #77777D;' + focusBorder(id),
+          act: () => { this.setState({ focus: id }); insert(shown); } });
+      });
+    });
+    const add = (id, label, aria, col, row, w, h, opts) => {
+      const o = opts || {};
+      keys.push({ label: label, aria: aria, hasBadge: !!o.badge, badge: o.badge || '',
+        labelStyle: o.labelStyle || 'font-size: 20px; color: #FFFFFF',
+        style: base + place(col, row, w, h) + ' background: ' + (o.bg || '#6A6A70') + ';' + focusBorder(id),
+        act: () => { this.setState({ focus: id }); if (o.fn) o.fn(); } });
+    };
+    const tab = (id, label, aria, col, lay) => add(id, label, aria, col, 5, 1, 1, {
+      labelStyle: 'font-size: 19px; color: ' + (s.layout === lay ? A : '#FFFFFF') + '; border-bottom: 3px solid ' + (s.layout === lay ? A : 'transparent') + '; padding-bottom: 2px',
+      fn: () => this.setState({ layout: lay })
+    });
+    add('lang', 'PT', 'Idioma do teclado', 1, 5, 1, 1, { labelStyle: 'font-size: 20px; font-weight: 600; color: #FFFFFF', fn: () => this.setState({ msg: 'Idioma do teclado: Português (Brasil)' }) });
+    add('shift', '⇧', 'Maiúscula', 2, 5, 1, 1, { labelStyle: 'font-size: 28px; color: ' + (s.shift ? A : '#FFFFFF'), fn: () => this.setState({ shift: !s.shift }) });
+    tab('t-abc', 'ABC', 'Letras', 3, 'abc');
+    tab('t-sym', '#+=', 'Símbolos', 4, 'sym');
+    tab('t-acc', 'ÀÁÂ', 'Acentos', 5, 'acc');
+    tab('t-ext', 'ÑŃŅ', 'Outras letras', 6, 'ext');
+    add('space', 'Espaço', 'Espaço', 7, 5, 5, 1, { badge: 'Y', bg: '#8A8A90', labelStyle: 'font-size: 21px; color: #FFFFFF', fn: () => insert(' ') });
+    add('back', '⌫', 'Apagar', 12, 1, 1, 1, { badge: 'B', bg: '#EDEDF0', labelStyle: 'font-size: 30px; color: #3A3A40', fn: () => { if (s.caret > 0) this.setState({ text: s.text.slice(0, s.caret - 1) + s.text.slice(s.caret), caret: s.caret - 1, msg: '' }); } });
+    add('enter', 'Enter', 'Enter, indisponível neste campo', 12, 2, 1, 2, { bg: '#6A6A70', labelStyle: 'font-size: 20px; color: #9A9AA0', fn: () => this.setState({ msg: 'Este campo tem uma linha só.' }) });
+    add('ok', 'OK', 'Confirmar', 12, 4, 1, 2, { badge: '+', bg: A, labelStyle: 'font-size: 24px; font-weight: 600; color: #1E1E22', fn: () => this.setState({ msg: senha ? 'Senha confirmada.' : 'Apelido salvo: ' + s.text }) });
+    const shownText = senha ? '•'.repeat(s.text.length) : s.text;
+    return {
+      accent: A, keys: keys,
+      prompt: senha ? 'Insira a senha.' : 'Insira um apelido.',
+      beforeCaret: shownText.slice(0, s.caret), afterCaret: shownText.slice(s.caret),
+      counter: s.text.length + '/' + MAX, hint: s.msg,
+      cancel: () => this.setState({ text: 'Maou', caret: 4, msg: 'Edição cancelada.' })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+# Aspis — contexto para o Claude Code
+
+Aspis é um ambiente gráfico Linux no estilo console, inspirado na interface (HOME Menu) do Nintendo Switch. Roda em PC comum e em handhelds, x64 e ARM64. É um produto independente: não reaproveita nada do SpartanOS.
+
+Leia também:
+- `docs/especificacao-ui.md` — todas as telas e regras de interface já decididas.
+- `docs/plano-de-desenvolvimento.md` — fases, critérios de pronto, metas e riscos.
+- `mockup/*.dc.html` — mockup navegável de referência (HTML). É a base oficial da UI; o código QML deve reproduzir o que está nele.
+- Mockup online: https://claude.ai/artifact/LA7Bc2t5TSjdMHYvfk3GTX
+- Plano online: https://claude.ai/artifact/5gaCQU228izv4tFSEPieWQ
+
+## Stack (decidida)
+
+| Camada | Escolha |
+|---|---|
+| Base | Debian (amd64 e arm64) |
+| Interface | Qt 6 + QML, lógica em C++20 |
+| Build | CMake |
+| Camada gráfica | gamescope por padrão; cage em PCs fracos/sem Vulkan (detecção automática no boot) |
+| Controles | SDL2 (tipo/família do controle, rótulos dos botões) |
+| Serviços | NetworkManager, PipeWire, BlueZ, UPower e logind, via QtDBus |
+| Permissões | polkit; o shell é o agente de autenticação (polkit-qt) |
+| Navegador | QtWebEngine, em processo separado (`aspis-browser`) |
+| Pacotes | .deb (debhelper); `aspis-shell` e `aspis-session` por arquitetura, `aspis-data` (QML, ícones, sons) como `all` |
+| CI | Sem GitHub: script local `scripts/build-e-testar.sh` (configura, compila e roda os testes). ARM64 testado depois, em aparelho ou chroot |
+
+## Regras que não podem ser quebradas
+
+1. **Leve:** shell parado abaixo de 150–200 MB de RAM; sistema ocioso abaixo de 400 MB; 60 fps no PC fraco; GPU mínima Intel HD 4000 via cage.
+2. **x64 e ARM64:** toda opção existe nas duas arquiteturas. Recurso que depende de software só x64 (ex.: Steam) aparece só onde funciona e some sem erro na outra.
+3. **Controle primeiro:** tudo navegável com controle; teclado e mouse totalmente suportados como apoio.
+4. **Sem ISO própria:** o Aspis é instalado sobre uma Debian já configurada (sessão "Aspis" na tela de login da distro).
+5. **Pastas padrão XDG** (via `QStandardPaths`): capturas em Imagens, vídeos em Vídeos, downloads em Downloads. Nada de pastas próprias.
+6. **Nada da Nintendo:** layout e comportamento inspirados no Switch, mas ícones, sons, fontes, glifos de botões, nomes e cor de destaque próprios. Nenhum asset, logo ou personagem da Nintendo ou de outras marcas.
+7. **Idioma da interface e dos comentários do projeto:** português do Brasil.
+
+## Entrada
+
+- Teclado: Enter = confirmar, Esc = voltar, Super = Home, setas = navegar, Page Up/Down = L/R, F1/F2 = ações extras.
+- Mouse: passar por cima seleciona, clique confirma, botão direito volta, roda rola listas.
+- Confirmar automático pela família do controle: controles Nintendo confirmam no botão da direita (A); Xbox, PlayStation e genéricos no de baixo. Cada controle segue o próprio padrão. Opção escondida em Controles e sensores para forçar o layout.
+- Rodapé: o desenho no canto esquerdo é a silhueta do dispositivo em uso (só o desenho, sem nome) e as dicas trocam o botão pela posição. **O controle tem prioridade:** com qualquer controle conectado, mostra o controle (com vários, o que fez o último comando, como no Switch); teclado e mouse (um ícone só, juntos) só aparecem quando não há controle. Com controle conectado, digitar no teclado físico não abre o teclado virtual nem troca o rodapé.
+
+## Estrutura do repositório (planejada)
+
+```
+aspis/
+├── shell/        # aspis-shell: C++ + QML
+│   ├── qml/        # telas
+│   ├── components/ # tiles, botões redondos, rodapé, linhas de configuração, diálogos, ícone de usuário
+│   ├── input/      # motor de foco, SDL2, teclado, mouse, glifos por dispositivo
+│   └── backends/   # NetworkManager, BlueZ, PipeWire, UPower, logind, polkit
+├── session/      # aspis-session: escolhe gamescope ou cage e inicia o shell
+├── launcher/     # lista e abre jogos e apps
+├── browser/      # aspis-browser (QtWebEngine)
+├── assets/       # ícones, sons, fontes, glifos próprios
+├── packaging/    # .deb e repositório apt
+├── tests/        # Qt Quick Test
+├── scripts/      # build e testes locais
+├── spikes/       # testes de viabilidade descartáveis (ex.: compositor)
+└── docs/
+```
+
+## Próximo passo
+
+Fase 0: repositório, build com CMake e o `aspis-shell` vazio abrindo numa janela 1280×720; build e testes pelo script local `scripts/build-e-testar.sh`. Depois, fase 1: motor de foco, entrada (controle, teclado, mouse) e o rodapé que troca de dispositivo.
+
+## Repositório e build
+
+- Git só local (sem GitHub, sem CI na nuvem). Antes de cada commit: `scripts/build-e-testar.sh`.
+- Máquina de desenvolvimento: desktop Debian 13 sem interface gráfica, Intel Core i5-4590 com Intel HD 4600 (Haswell). É o "PC fraco" do plano: caminho cage/OpenGL ES, sem gamescope.
