@@ -49,6 +49,8 @@ public:
     QString fusoHorario() const;
 
     Q_INVOKABLE void atualizar();
+    // Relê a hora (também depois de mudar o fuso).
+    void atualizarHora();
 
 signals:
     void horaChanged();
@@ -56,7 +58,6 @@ signals:
     void bateriaChanged();
 
 private:
-    void atualizarHora();
     void definirRede(Rede rede, int sinal, const QString &nome = {});
     void definirBateria(bool presente, int percentual, bool carregando);
 

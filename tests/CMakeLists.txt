@@ -8,7 +8,7 @@ target_compile_definitions(tst_aspis_shell PRIVATE
 add_test(NAME tst_aspis_shell COMMAND tst_aspis_shell)
 # Sem tela: roda com a plataforma offscreen e o renderizador por software.
 set_tests_properties(tst_aspis_shell PROPERTIES
-    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/config-teste")
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;ASPIS_SEM_POLKIT=1;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/config-teste")
 # Configuração limpa a cada execução (primeiro boot, perfil).
 add_test(NAME limpar_config COMMAND ${CMAKE_COMMAND} -E rm -rf ${CMAKE_CURRENT_BINARY_DIR}/config-teste)
 set_tests_properties(limpar_config PROPERTIES FIXTURES_SETUP config)

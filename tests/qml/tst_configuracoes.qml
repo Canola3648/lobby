@@ -190,5 +190,62 @@ Item {
             verify(["Cabo", "Rede Wi-Fi", "Sem conexão"].indexOf(info.valor) >= 0)
             capturar(t, "internet")
         }
+
+        function test_avatar() {
+            const corAntes = String(Usuario.corIcone)
+            const t = criar()
+            irParaSecao(t, "avatar")
+            Entrada.acionar(Entrada.Direita)
+            compare(MotorFoco.atual.objectName, "linha_corIcone")
+            Entrada.acionar(Entrada.Confirmar)
+            tryVerify(() => findChild(t, "painelEscolha") !== null)
+            tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName.startsWith("opcao_"))
+            const antes = parseInt(MotorFoco.atual.objectName.slice(6))
+            Entrada.acionar(antes === 0 ? Entrada.Baixo : Entrada.Cima)
+            Entrada.acionar(Entrada.Confirmar)
+            tryVerify(() => findChild(t, "painelEscolha") === null)
+            verify(!Qt.colorEqual(Usuario.corIcone, corAntes))
+            Usuario.corIcone = corAntes
+        }
+
+        function test_dataEHoraManual() {
+            const t = criar()
+            irParaSecao(t, "sistema")
+            Entrada.acionar(Entrada.Direita)
+            while (MotorFoco.atual.objectName !== "linha_dataHora") Entrada.acionar(Entrada.Baixo)
+            Entrada.acionar(Entrada.Confirmar)
+            tryVerify(() => findChild(t, "subtela") !== null)
+            tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "linha_horaAutomatica")
+            capturar(t, "data-hora")
+            Entrada.acionar(Entrada.Voltar)
+            tryVerify(() => findChild(t, "subtela") === null)
+            compare(MotorFoco.atual.objectName, "linha_dataHora")
+        }
+
+        function test_novoUsuarioValida() {
+            const t = criar()
+            irParaSecao(t, "usuarios")
+            Entrada.acionar(Entrada.Direita)
+            while (MotorFoco.atual.objectName !== "linha_adicionarUsuario") Entrada.acionar(Entrada.Baixo)
+            if (!Usuarios.disponivel) return
+            Entrada.acionar(Entrada.Confirmar)
+            tryVerify(() => findChild(t, "subtela") !== null)
+            capturar(t, "novo-usuario")
+            Entrada.acionar(Entrada.Voltar)
+            tryVerify(() => findChild(t, "subtela") === null)
+        }
+
+        function test_linhaDeslizante() {
+            const t = createTemporaryQmlObject('import QtQuick; import Aspis.Shell; Column { width: 600; LinhaDeslizante { property int ultimo: -1; valor: 50; onMudar: (v) => { ultimo = v; valor = v } } }', raiz)
+            const l = t.children[0]
+            MotorFoco.escopo = t
+            MotorFoco.selecionar(l)
+            Entrada.acionar(Entrada.Direita)
+            compare(l.valor, 55)
+            Entrada.acionar(Entrada.Esquerda)
+            Entrada.acionar(Entrada.Esquerda)
+            compare(l.valor, 45)
+            compare(MotorFoco.atual, l) // não saiu da linha
+        }
     }
 }

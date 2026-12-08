@@ -53,6 +53,16 @@ export XDG_SESSION_DESKTOP=aspis
 export XDG_SESSION_TYPE=wayland
 export QT_QPA_PLATFORM=wayland
 export QT_WAYLAND_DISABLE_WINDOWDECORATION=1
+# Layout do teclado físico escolhido em Configurações > Sistema > Teclado USB
+# (o localed grava em /etc/default/keyboard); o cage lê das variáveis XKB.
+if [ -r /etc/default/keyboard ]; then
+    XKBLAYOUT= XKBVARIANT= XKBMODEL= XKBOPTIONS=
+    . /etc/default/keyboard
+    [ -n "$XKBLAYOUT" ] && export XKB_DEFAULT_LAYOUT="$XKBLAYOUT"
+    [ -n "$XKBVARIANT" ] && export XKB_DEFAULT_VARIANT="$XKBVARIANT"
+    [ -n "$XKBMODEL" ] && export XKB_DEFAULT_MODEL="$XKBMODEL"
+    [ -n "$XKBOPTIONS" ] && export XKB_DEFAULT_OPTIONS="$XKBOPTIONS"
+fi
 # O shell confere o controle pelo SDL; deixe o SDL ver os controles em segundo plano.
 export SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1
 

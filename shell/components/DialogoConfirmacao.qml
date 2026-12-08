@@ -31,6 +31,7 @@ Rectangle {
     }
     Connections {
         target: Entrada
+        enabled: !AgentePolkit.pedindo
         function onAcionada(acao) { if (acao === Entrada.Voltar) dialogo.cancelar() }
     }
     MouseArea { anchors.fill: parent; hoverEnabled: true }

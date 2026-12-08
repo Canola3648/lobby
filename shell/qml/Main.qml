@@ -64,7 +64,7 @@ Window {
     Connections {
         target: Entrada
         function onAcionada(acao) {
-            if (acao === Entrada.Home && !Teclado.aberto && janela.tela !== "bloqueio"
+            if (acao === Entrada.Home && !Teclado.aberto && !AgentePolkit.pedindo && janela.tela !== "bloqueio"
                     && janela.tela !== "repouso" && janela.tela !== "primeiroBoot")
                 janela.irPara("home")
         }
@@ -90,6 +90,14 @@ Window {
                 primeiroBoot: telaPrimeiroBoot, bloqueio: telaBloqueio, repouso: telaRepouso, home: telaHome, provisoria: telaProvisoria, teste: telaTeste,
                 configuracoes: telaConfiguracoes
             })[janela.tela] ?? telaHome
+        }
+
+        // Pedido de senha do polkit, por cima de tudo (menos do teclado).
+        Loader {
+            anchors.fill: parent
+            active: AgentePolkit.pedindo
+            z: 9
+            sourceComponent: CartaoSenha {}
         }
 
         Loader {

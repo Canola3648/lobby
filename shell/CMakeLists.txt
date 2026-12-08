@@ -21,6 +21,9 @@ qt_add_qml_module(aspis_shell_ui
         backends/brilho.h backends/brilho.cpp
         backends/redes.h backends/redes.cpp
         backends/bluetooth.h backends/bluetooth.cpp
+        backends/agentepolkit.h backends/agentepolkit.cpp
+        backends/sistema.h backends/sistema.cpp
+        backends/usuarios.h backends/usuarios.cpp
     QML_FILES
         qml/Main.qml
         qml/TelaTeste.qml
@@ -59,8 +62,10 @@ qt_add_qml_module(aspis_shell_ui
         components/TecladoVirtual.qml
         components/BotaoDialogo.qml
         components/Icone.qml
+        components/CartaoSenha.qml
         components/LinhaConfiguracao.qml
         components/LinhaDeslizante.qml
+        components/LinhaAjuste.qml
         components/LinhaInformacao.qml
         components/LinhaSimNao.qml
         components/LinhaPreferencia.qml
@@ -72,8 +77,9 @@ qt_add_qml_module(aspis_shell_ui
 target_compile_definitions(aspis_shell_ui PRIVATE ASPIS_VERSAO="${PROJECT_VERSION}")
 target_include_directories(aspis_shell_ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/input ${CMAKE_CURRENT_SOURCE_DIR}/backends)
 find_package(PkgConfig REQUIRED)
+find_package(PolkitQt6-1 REQUIRED)
 pkg_check_modules(LIBDRM REQUIRED IMPORTED_TARGET libdrm)
-target_link_libraries(aspis_shell_ui PUBLIC Qt6::Quick Qt6::DBus PkgConfig::LIBDRM util)
+target_link_libraries(aspis_shell_ui PUBLIC Qt6::Quick Qt6::DBus PkgConfig::LIBDRM PolkitQt6-1::Agent util crypt)
 
 # Ícones e desenhos próprios do Aspis (assets/), em qrc:/aspis/...
 file(GLOB aspis_svgs CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/assets/*/*.svg")

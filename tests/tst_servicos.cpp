@@ -8,6 +8,7 @@
 #include "bluetooth.h"
 #include "brilho.h"
 #include "redes.h"
+#include "sistema.h"
 
 class TstServicos : public QObject
 {
@@ -60,6 +61,16 @@ private slots:
         QCOMPARE(Bluetooth::tipoDoDispositivo(QString(), 0x240404), QStringLiteral("audio"));   // fone
         QCOMPARE(Bluetooth::tipoDoDispositivo(QString(), 0x002508), QStringLiteral("controle")); // gamepad
         QCOMPARE(Bluetooth::tipoDoDispositivo(QStringLiteral("phone"), 0x5a020c), QStringLiteral("outro"));
+    }
+    void sistemaLeDoTimedated()
+    {
+        // Só onde o systemd-timedated existe (máquina de desenvolvimento).
+        Sistema s(nullptr);
+        if (s.fuso().isEmpty())
+            QSKIP("sem timedated");
+        QVERIFY(s.fuso().contains(QLatin1Char('/')));
+        QVERIFY(!s.apelidoAparelho().isEmpty());
+        QCOMPARE(Sistema::descreverFuso(QStringLiteral("America/Sao_Paulo")), QStringLiteral("(UTC-03:00) Sao Paulo"));
     }
     void brilho()
     {

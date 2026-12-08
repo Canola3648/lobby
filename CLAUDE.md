@@ -63,7 +63,7 @@ aspis/
 
 ## Próximo passo
 
-Fases 0 a 3 concluídas no código (fase 3: primeiro boot, teclado virtual, `aspis-session`, `aspis-autologin`, `debian/`). Ficam para o final, a pedido do usuário: gerar os .deb (precisa de debhelper), instalar e testar a entrada direta pelo tty1. Fase 4: Configurações (16 seções ligadas aos serviços reais). `aspis-shell --tela=home` pula o bloqueio. Rodar no monitor: `scripts/rodar-no-monitor.sh`.
+Fases 0 a 3 concluídas no código. Ficam para o final, a pedido do usuário: gerar os .deb (precisa de debhelper). Fase 4 (Configurações) em andamento: `shell/qml/TelaConfiguracoes.qml` + `shell/qml/secoes/Secao*.qml` (uma por seção); backends em `shell/backends/` (Configuracoes, Armazenamento, Internet, Redes/NM, Bluetooth/BlueZ, Audio/wpctl, Brilho/logind, Sistema/timedated-hostnamed-localed, Usuarios/AccountsService, AgentePolkit = cartão de senha). D-Bus: nunca QDBusInterface (introspecção bloqueia); use QDBusMessage com timeout e confira se o serviço está registrado. Chamadas que passam pelo polkit têm de ser assíncronas (o agente está no mesmo processo). Testes: `ASPIS_SEM_POLKIT=1`; `ASPIS_CAPTURAS=<pasta>` salva imagens dos testes de Configurações. `aspis-shell --tela=home` pula o bloqueio. Rodar no monitor: `scripts/rodar-no-monitor.sh`. Instalar e entrar direto pelo tty1: `scripts/instalar-local.sh`.
 
 ## Repositório e build
 
