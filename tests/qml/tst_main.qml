@@ -48,6 +48,19 @@ TestCase {
         tryCompare(janela, "tela", "bloqueio")
     }
 
+    // "Começar" no fim do primeiro boot vai direto para a Home, não para o bloqueio.
+    function test_primeiroBootVaiParaHome() {
+        Usuario.primeiroBootConcluido = false
+        const janela = createTemporaryObject(componenteMain, null)
+        tryCompare(janela, "tela", "primeiroBoot")
+        const pb = findChild(janela.contentItem, "telaPrimeiroBoot")
+        verify(pb)
+        pb.terminar()
+        verify(Usuario.primeiroBootConcluido)
+        wait(50)
+        compare(janela.tela, "home")
+    }
+
     function test_atalhoProvisorioEVoltar() {
         const janela = createTemporaryObject(componenteMain, null)
         janela.tela = "home"

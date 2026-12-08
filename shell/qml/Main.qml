@@ -13,11 +13,16 @@ Window {
     color: Theme.fundo
 
     // Tela atual: primeiroBoot, bloqueio, repouso, home, provisoria ou teste. "--tela=home" pula o bloqueio.
-    property string tela: {
+    // Decidida uma vez só, na abertura: não pode ser binding, senão marcar o
+    // primeiro boot como concluído trocaria a tela para o bloqueio no meio do
+    // "Começar", em vez de ir para a Home.
+    property string tela: ""
+    function telaInicial() {
         for (const arg of Qt.application.arguments)
             if (arg.startsWith("--tela=")) return arg.slice(7)
         return Usuario.primeiroBootConcluido ? "bloqueio" : "primeiroBoot"
     }
+    Component.onCompleted: if (tela === "") tela = telaInicial()
     property string tituloProvisorio: ""
     property bool energiaAberta: false
     // Onde a seleção estava na Home, para voltar ao mesmo lugar.
