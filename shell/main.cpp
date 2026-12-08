@@ -1,4 +1,5 @@
 // aspis-shell: ponto de entrada da interface.
+#include <QFont>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQuickWindow>
@@ -15,6 +16,8 @@ int main(int argc, char *argv[])
     QGuiApplication app(argc, argv);
     QGuiApplication::setApplicationName(QStringLiteral("aspis-shell"));
     QGuiApplication::setOrganizationName(QStringLiteral("Aspis"));
+    // Fonte de referência do mockup (pacote fonts-inter); sem ela, a padrão do sistema.
+    QGuiApplication::setFont(QFont(QStringLiteral("Inter")));
 
     // Entrada antes do QML: o filtro de eventos e os controles já ficam ativos.
     Entrada *entrada = Entrada::instancia();

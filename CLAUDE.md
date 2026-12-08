@@ -63,7 +63,7 @@ aspis/
 
 ## Próximo passo
 
-Fase 0 concluída. Fase 1 (entrada e foco): `shell/input/` tem a Entrada (ações, dispositivo, glifos), o MotorFoco (navegação pela posição) e o backend SDL2; tela de teste em `shell/qml/TelaTeste.qml`. Rodar no monitor: `scripts/rodar-no-monitor.sh`. Depois, fase 2: tela de bloqueio e Home.
+Fases 0 e 1 concluídas. Fase 2: `TelaBloqueio`, `TelaHome`, `DialogoEnergia` e backends em `shell/backends/` (EstadoSistema: hora/rede/bateria via NetworkManager e UPower, com /sys de reserva; Usuario). `aspis-shell --tela=home` pula o bloqueio. Fase 1 (entrada e foco): `shell/input/` tem a Entrada (ações, dispositivo, glifos), o MotorFoco (navegação pela posição) e o backend SDL2; tela de teste em `shell/qml/TelaTeste.qml`. Rodar no monitor: `scripts/rodar-no-monitor.sh`. Depois, fase 3: sessão do sistema e primeiro boot.
 
 ## Repositório e build
 

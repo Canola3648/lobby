@@ -16,3 +16,7 @@ qt_add_executable(tst_entrada tst_entrada.cpp)
 target_link_libraries(tst_entrada PRIVATE Qt6::Test aspis_shell_ui)
 add_test(NAME tst_entrada COMMAND tst_entrada)
 set_tests_properties(tst_entrada PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+qt_add_executable(tst_estadosistema tst_estadosistema.cpp)
+target_link_libraries(tst_estadosistema PRIVATE Qt6::Test aspis_shell_ui)
+add_test(NAME tst_estadosistema COMMAND tst_estadosistema)

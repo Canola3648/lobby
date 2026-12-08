@@ -64,9 +64,18 @@ Item {
             verify(MotorFoco.mover(Entrada.Baixo)); compare(MotorFoco.atual, a(6))
         }
 
-        function test_prefereAlinhado() {
-            MotorFoco.selecionar(a(5)) // linha do meio, coluna da direita
+        function test_ladosSoNaMesmaFaixa() {
+            MotorFoco.selecionar(a(5)) // linha do meio: "distante" está fora da faixa
+            verify(!MotorFoco.mover(Entrada.Direita))
+            MotorFoco.selecionar(a(8)) // última linha: mesma faixa
             verify(MotorFoco.mover(Entrada.Direita)); compare(MotorFoco.atual, distante)
+        }
+
+        function test_vizinhoFixo() {
+            a(4).cima = a(8)
+            MotorFoco.selecionar(a(4))
+            verify(MotorFoco.mover(Entrada.Cima)); compare(MotorFoco.atual, a(8))
+            a(4).cima = null
         }
 
         function test_escopo() {

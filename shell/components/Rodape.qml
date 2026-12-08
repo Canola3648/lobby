@@ -37,27 +37,16 @@ Item {
             delegate: Item {
                 id: dica
                 required property var modelData
-                readonly property string glifo: Entrada.glifos[modelData.botao] ?? modelData.botao
                 objectName: "dica_" + modelData.botao
                 width: linha.width; height: 34
                 Row {
                     id: linha
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 8
-                    Rectangle {
+                    Glifo {
                         objectName: "glifo"
-                        readonly property bool largo: dica.glifo.length > 1
                         anchors.verticalCenter: parent.verticalCenter
-                        height: 22; radius: 11
-                        width: Math.max(22, textoGlifo.implicitWidth + (largo ? 14 : 0))
-                        color: Theme.texto
-                        Text {
-                            id: textoGlifo
-                            anchors.centerIn: parent
-                            text: dica.glifo
-                            color: Theme.fundo
-                            font { pixelSize: parent.largo ? 11 : 13; weight: Font.Bold }
-                        }
+                        botao: dica.modelData.botao
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter

@@ -10,26 +10,31 @@ qt_add_qml_module(aspis_shell_ui
         input/entrada.h input/entrada.cpp
         input/motorfoco.h input/motorfoco.cpp
         input/areafocavel.h input/areafocavel.cpp
+        backends/estadosistema.h backends/estadosistema.cpp
+        backends/usuario.h backends/usuario.cpp
     QML_FILES
         qml/Main.qml
         qml/TelaTeste.qml
+        qml/TelaBloqueio.qml
+        qml/TelaHome.qml
+        qml/TelaProvisoria.qml
+        qml/DialogoEnergia.qml
         components/Theme.qml
         components/Rodape.qml
         components/Selecionavel.qml
+        components/Glifo.qml
+        components/BarraStatus.qml
+        components/Avatar.qml
 )
-target_include_directories(aspis_shell_ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/input)
-target_link_libraries(aspis_shell_ui PUBLIC Qt6::Quick)
+target_include_directories(aspis_shell_ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/input ${CMAKE_CURRENT_SOURCE_DIR}/backends)
+target_link_libraries(aspis_shell_ui PUBLIC Qt6::Quick Qt6::DBus)
 
 # Ícones e desenhos próprios do Aspis (assets/), em qrc:/aspis/...
+file(GLOB aspis_svgs CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/assets/*/*.svg")
 qt_add_resources(aspis_shell_ui "aspis_assets"
     PREFIX "/aspis"
     BASE "${PROJECT_SOURCE_DIR}/assets"
-    FILES
-        ${PROJECT_SOURCE_DIR}/assets/dispositivos/teclado.svg
-        ${PROJECT_SOURCE_DIR}/assets/dispositivos/xbox.svg
-        ${PROJECT_SOURCE_DIR}/assets/dispositivos/playstation.svg
-        ${PROJECT_SOURCE_DIR}/assets/dispositivos/nintendo.svg
-        ${PROJECT_SOURCE_DIR}/assets/dispositivos/portatil.svg
+    FILES ${aspis_svgs}
 )
 
 find_package(SDL2 REQUIRED CONFIG)

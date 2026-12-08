@@ -1,0 +1,243 @@
+// Home: usuário e status no topo, fileira fixa de 12 tiles com rolagem
+// estilo Netflix, 9 atalhos redondos e o rodapé.
+import QtQuick
+import Aspis.Shell
+
+Item {
+    id: tela
+    objectName: "telaHome"
+    width: Theme.larguraReferencia
+    height: Theme.alturaReferencia
+
+    signal abrirAtalho(string id, string nome)
+    signal abrirUsuario()
+    signal iniciarJogo(int indice)
+    signal abrirOpcoes()
+
+    // Jogos de exemplo até a biblioteca real (fase 5).
+    property var jogos: [
+        { nome: "Jogo 1", cor: "#C2552B" },
+        { nome: "Jogo 2", cor: "#2F5FD0" },
+        { nome: "Jogo 3", cor: "#7A44C9" }
+    ]
+
+    readonly property var atalhos: [
+        { id: "navegador", nome: "Navegador" },
+        { id: "novidades", nome: "Novidades" },
+        { id: "loja", nome: "Loja Aspis" },
+        { id: "galeria", nome: "Galeria" },
+        { id: "cartuchos", nome: "Cartuchos digitais" },
+        { id: "controles", nome: "Controles" },
+        { id: "compartilhado", nome: "Jogo compartilhado" },
+        { id: "configuracoes", nome: "Configurações do sistema" },
+        { id: "energia", nome: "Energia" }
+    ]
+
+    // Medidas da fileira (iguais ao mockup).
+    readonly property int totalTiles: 12
+    readonly property int ladoTile: 270
+    readonly property int espacoTile: 14
+    readonly property int margemFileira: 60
+    readonly property int passo: ladoTile + espacoTile
+    readonly property int tilesInteiros: 4
+
+    property AreaFocavel ultimoTile: null
+    property bool ativa: true
+
+    readonly property AreaFocavel atual: MotorFoco.atual
+    readonly property bool tileSelecionado: atual !== null && atual.objectName.startsWith("tile")
+    readonly property bool atalhoSelecionado: atual !== null && atual.objectName.startsWith("atalho")
+
+    Component.onCompleted: {
+        MotorFoco.escopo = tela
+        MotorFoco.selecionar(fileira.itemAt(0) ?? null)
+    }
+
+    // Rola o mínimo para o tile caber entre a margem esquerda e o 4º espaço.
+    function garantirVisivel(tile) {
+        const limiteDireito = margemFileira + tilesInteiros * ladoTile + (tilesInteiros - 1) * espacoTile
+        let x = flick.contentX
+        if (tile.x - x < margemFileira) x = tile.x - margemFileira
+        else if (tile.x + ladoTile - x > limiteDireito) x = tile.x + ladoTile - limiteDireito
+        flick.contentX = Math.max(0, Math.min(flick.contentWidth - flick.width, x))
+    }
+
+    function rolar(direcao) {
+        flick.contentX = Math.max(0, Math.min(flick.contentWidth - flick.width, flick.contentX + direcao * passo))
+    }
+
+    Connections {
+        target: Entrada
+        enabled: tela.ativa
+        function onAcionada(acao) {
+            if (acao === Entrada.Mais) tela.abrirOpcoes()
+        }
+    }
+
+    // Topo
+    AreaFocavel {
+        id: botaoUsuario
+        objectName: "usuario"
+        x: 48; y: (88 - height) / 2
+        width: 54; height: 54
+        baixo: tela.ultimoTile
+        onConfirmado: tela.abrirUsuario()
+        Rectangle {
+            anchors.fill: parent
+            radius: width / 2
+            color: "transparent"
+            border { color: botaoUsuario.selecionado ? Theme.destaque : "#3D3D43"; width: 3 }
+        }
+        Avatar { anchors.centerIn: parent; tamanho: 48 }
+    }
+    BarraStatus {
+        anchors { right: parent.right; rightMargin: 48 }
+        y: (88 - height) / 2
+    }
+
+    // Nome do jogo selecionado
+    Text {
+        objectName: "nomeJogo"
+        x: 64; y: 96
+        height: 32
+        verticalAlignment: Text.AlignVCenter
+        text: tela.tileSelecionado ? tela.jogos[tela.atual.indice].nome : ""
+        color: Theme.destaque
+        font { pixelSize: 20; weight: Font.Medium }
+    }
+
+    // Fileira de tiles
+    Flickable {
+        id: flick
+        objectName: "fileira"
+        y: 134
+        width: parent.width
+        height: tela.ladoTile
+        contentWidth: tela.margemFileira * 2 + tela.totalTiles * tela.ladoTile + (tela.totalTiles - 1) * tela.espacoTile
+        contentHeight: height
+        interactive: false
+        clip: true
+        Behavior on contentX { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+
+        WheelHandler {
+            onWheel: (evento) => tela.rolar(evento.angleDelta.y > 0 || evento.angleDelta.x > 0 ? -1 : 1)
+        }
+
+        Repeater {
+            id: fileira
+            model: tela.jogos.length
+            AreaFocavel {
+                id: tile
+                required property int index
+                readonly property int indice: index
+                objectName: "tile" + index
+                inicial: index === 0
+                x: tela.margemFileira + index * tela.passo
+                width: tela.ladoTile; height: tela.ladoTile
+                onSelecionadoChanged: if (selecionado) { tela.ultimoTile = tile; tela.garantirVisivel(tile) }
+                onConfirmado: tela.iniciarJogo(index)
+
+                Rectangle {
+                    anchors.fill: parent
+                    color: tela.jogos[tile.index].cor
+                    Column {
+                        anchors.centerIn: parent
+                        spacing: 6
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: tela.jogos[tile.index].nome
+                            color: "white"
+                            font { pixelSize: 26; weight: Font.Bold }
+                        }
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: "[capa do jogo]"
+                            color: Qt.rgba(1, 1, 1, 0.8)
+                            font.pixelSize: 13
+                        }
+                    }
+                }
+                // Seleção: borda de destaque com um contorno escuro por dentro.
+                Rectangle {
+                    anchors.fill: parent
+                    visible: tile.selecionado
+                    color: "transparent"
+                    border { color: Theme.destaque; width: 4 }
+                    Rectangle {
+                        anchors { fill: parent; margins: 4 }
+                        color: "transparent"
+                        border { color: Theme.fundo; width: 3 }
+                    }
+                }
+            }
+        }
+        // Espaços vazios (não selecionáveis).
+        Repeater {
+            model: tela.totalTiles - tela.jogos.length
+            Rectangle {
+                required property int index
+                x: tela.margemFileira + (tela.jogos.length + index) * tela.passo
+                width: tela.ladoTile; height: tela.ladoTile
+                color: "#323237"
+                border { color: "#3C3C42"; width: 1 }
+            }
+        }
+    }
+
+    // Atalhos
+    Row {
+        id: linhaAtalhos
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: 448
+        spacing: 18
+        Repeater {
+            model: tela.atalhos
+            AreaFocavel {
+                id: atalho
+                required property var modelData
+                required property int index
+                objectName: "atalho_" + modelData.id
+                width: 60; height: 60
+                cima: tela.ultimoTile
+                onConfirmado: tela.abrirAtalho(modelData.id, modelData.nome)
+
+                // Anel externo de seleção (com uma folga da cor do fundo).
+                Rectangle {
+                    anchors { fill: parent; margins: -6 }
+                    radius: width / 2
+                    visible: atalho.selecionado
+                    color: "transparent"
+                    border { color: Theme.destaque; width: 3 }
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    radius: width / 2
+                    color: Theme.painelClaro
+                    border { color: atalho.selecionado ? Theme.destaque : Theme.painelClaro; width: 3 }
+                    Image {
+                        anchors.centerIn: parent
+                        width: 28; height: 28
+                        sourceSize: Qt.size(56, 56)
+                        source: "qrc:/aspis/icones/" + atalho.modelData.id + ".svg"
+                    }
+                }
+            }
+        }
+    }
+    Text {
+        objectName: "nomeAtalho"
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: 522
+        height: 24
+        text: tela.atalhoSelecionado ? tela.atual.modelData.nome : ""
+        color: Theme.destaque
+        font.pixelSize: 17
+    }
+
+    Rodape {
+        dicas: [
+            { botao: "+", texto: "Opções" },
+            { botao: "A", texto: "Iniciar" }
+        ]
+    }
+}

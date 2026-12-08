@@ -20,6 +20,35 @@ TestCase {
         compare(janela.title, "Aspis")
     }
 
+    function test_fluxoBloqueioHomeRepouso() {
+        const janela = createTemporaryObject(componenteMain, null)
+        compare(janela.tela, "bloqueio")
+        Entrada.acionar(Entrada.Confirmar)
+        for (let i = 0; i < 3; ++i) Entrada.acionar(Entrada.Confirmar)
+        compare(janela.tela, "home")
+        // Energia > Modo repouso volta para o bloqueio.
+        const home = findChild(janela.contentItem, "telaHome")
+        verify(home)
+        home.abrirAtalho("energia", "Energia")
+        verify(janela.energiaAberta)
+        tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "opcao_repouso")
+        Entrada.acionar(Entrada.Confirmar)
+        compare(janela.tela, "bloqueio")
+        verify(!janela.energiaAberta)
+    }
+
+    function test_atalhoProvisorioEVoltar() {
+        const janela = createTemporaryObject(componenteMain, null)
+        janela.tela = "home"
+        findChild(janela.contentItem, "telaHome").abrirAtalho("galeria", "Galeria")
+        compare(janela.tela, "provisoria")
+        Entrada.acionar(Entrada.Voltar)
+        compare(janela.tela, "home")
+        janela.tela = "provisoria"
+        Entrada.acionar(Entrada.Home)
+        compare(janela.tela, "home")
+    }
+
     function test_tema() {
         compare(Theme.fundo, Qt.color("#2B2B2F"))
         compare(Theme.destaque, Qt.color("#58D8A4"))

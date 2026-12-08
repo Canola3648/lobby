@@ -20,8 +20,9 @@ bool descendeDe(const QQuickItem *item, const QQuickItem *ancestral)
 }
 
 // Pontuação de um candidato na direção pedida; menor é melhor, <0 = fora.
-// Itens na mesma "faixa" (que se sobrepõem no eixo perpendicular) sempre
-// ganham dos de fora dela; dentro disso, distância no eixo principal +
+// Para os lados, só vale quem está na mesma "faixa"; para cima/baixo,
+// itens na mesma faixa (que se sobrepõem no eixo perpendicular) sempre
+// ganham dos de fora dela. Dentro disso, distância no eixo principal +
 // 2x o desalinhamento no eixo perpendicular.
 double pontuar(const QRectF &de, const QRectF &para, Entrada::Acao dir)
 {
@@ -54,6 +55,9 @@ double pontuar(const QRectF &de, const QRectF &para, Entrada::Acao dir)
     // Desempate pelo centro, para preferir o item mais alinhado.
     const bool horizontal = dir == Entrada::Direita || dir == Entrada::Esquerda;
     const double desvioCentro = horizontal ? std::abs(cPara.y() - cDe.y()) : std::abs(cPara.x() - cDe.x());
+    // Para os lados, só dentro da faixa (não pula para a linha de cima/baixo).
+    if (horizontal && perpendicular > 0)
+        return -1;
     const double foraDaFaixa = perpendicular > 0 ? 1e6 : 0;
     return foraDaFaixa + principal + 2.0 * perpendicular + 0.01 * desvioCentro;
 }
@@ -120,6 +124,10 @@ bool MotorFoco::mover(Entrada::Acao direcao)
     if (!m_atual || !m_atual->alcancavel()) {
         selecionarInicial();
         return m_atual != nullptr;
+    }
+    if (AreaFocavel *fixo = m_atual->vizinhoFixo(direcao); fixo && fixo->alcancavel()) {
+        selecionar(fixo);
+        return true;
     }
     const QRectF de = retanguloNaCena(m_atual);
     AreaFocavel *melhor = nullptr;

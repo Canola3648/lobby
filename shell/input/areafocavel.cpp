@@ -69,3 +69,14 @@ void AreaFocavel::mouseReleaseEvent(QMouseEvent *evento)
         emit confirmado();
     }
 }
+
+AreaFocavel *AreaFocavel::vizinhoFixo(int direcao) const
+{
+    switch (direcao) {
+    case Entrada::Cima: return m_cima;
+    case Entrada::Baixo: return m_baixo;
+    case Entrada::Esquerda: return m_esquerda;
+    case Entrada::Direita: return m_direita;
+    default: return nullptr;
+    }
+}

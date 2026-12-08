@@ -18,7 +18,7 @@ Item {
 
         function glifo(botao) {
             const dica = findChild(rodape, "dica_" + botao)
-            return findChild(dica, "glifo").children[0].text
+            return findChild(dica, "glifo").texto
         }
         function silhueta() { return String(findChild(rodape, "silhueta").source) }
 
