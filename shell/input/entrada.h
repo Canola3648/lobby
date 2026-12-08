@@ -34,6 +34,11 @@ class Entrada : public QObject
     // Com um jogo na frente, teclado, mouse e botões vão para o jogo; o shell
     // só escuta o Home (apertar ou segurar).
     Q_PROPERTY(bool modoJogo READ modoJogo WRITE setModoJogo NOTIFY modoJogoChanged)
+    // Controles conectados, na ordem dos jogadores:
+    // [{ id, familia ("xbox", "playstation"...), nome, jogador (1, 2...; 0 = sem número) }].
+    Q_PROPERTY(QVariantList controles READ controles NOTIFY controlesChanged)
+    // "Mudar ordem": cada controle aperta L + R para pegar o próximo número.
+    Q_PROPERTY(bool definindoOrdem READ definindoOrdem NOTIFY controlesChanged)
 
 public:
     enum Acao {
@@ -84,7 +89,7 @@ public:
     QVariantMap glifos() const;
 
     // Chamados pelo backend de controles (SDL) — e pelos testes/simulação.
-    Q_INVOKABLE void conectarControle(int id, Entrada::Dispositivo familia);
+    Q_INVOKABLE void conectarControle(int id, Entrada::Dispositivo familia, const QString &nome = QString());
     Q_INVOKABLE void desconectarControle(int id);
     Q_INVOKABLE void botaoControle(int id, Entrada::Botao botao, bool pressionado);
 
@@ -92,6 +97,16 @@ public:
     Q_INVOKABLE void acionar(Entrada::Acao acao);
 
     static Acao acaoDaTecla(int tecla);
+    static QString nomeFamilia(Dispositivo familia);
+
+    QVariantList controles() const;
+    bool definindoOrdem() const { return m_definindoOrdem; }
+    // Número do jogador (1, 2...) ou 0.
+    int jogador(int id) const;
+    Q_INVOKABLE void iniciarOrdem();
+    Q_INVOKABLE void finalizarOrdem();
+    // Faz o controle vibrar (id -1 = todos), para achar qual é qual.
+    Q_INVOKABLE void vibrar(int id = -1, int ms = 600);
 
     // Conta movimentos reais do mouse. O "passar por cima" só seleciona
     // quando o mouse mexeu de verdade (e não quando a tela rolou por baixo
@@ -116,6 +131,9 @@ signals:
     void glifosChanged();
     void cursorVisivelChanged();
     void modoJogoChanged();
+    // Para o backend de controles (SDL).
+    void vibracaoPedida(int id, int ms);
+    void ordemMudou();
 
 protected:
     bool eventFilter(QObject *obj, QEvent *evento) override;
@@ -148,4 +166,10 @@ private:
     bool m_homeUsado = false;
     // Controles com View/Select segurado (View + LB = captura, para quem não tem o botão).
     QSet<int> m_menosSegurado;
+    // Ordem dos jogadores (ids), nomes dos controles e o "Mudar ordem".
+    QList<int> m_ordem;
+    QHash<int, QString> m_nomes;
+    bool m_definindoOrdem = false;
+    QList<int> m_novaOrdem;
+    QHash<int, int> m_lr; // bits: 1 = L, 2 = R
 };

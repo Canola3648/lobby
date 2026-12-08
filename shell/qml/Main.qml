@@ -229,7 +229,7 @@ Window {
             layer.effect: MultiEffect { blurEnabled: true; blur: 0.7; blurMax: 40; brightness: -0.15 }
             sourceComponent: ({
                 primeiroBoot: telaPrimeiroBoot, bloqueio: telaBloqueio, repouso: telaRepouso, home: telaHome, provisoria: telaProvisoria, teste: telaTeste,
-                configuracoes: telaConfiguracoes, galeria: telaGaleria, usuario: telaUsuario
+                configuracoes: telaConfiguracoes, galeria: telaGaleria, usuario: telaUsuario, controles: telaControles
             })[janela.tela] ?? telaHome
         }
 
@@ -332,7 +332,7 @@ Window {
             onAbrirAtalho: (id, nome) => {
                 if (id === "energia") { janela.energiaAberta = true; return }
                 if (id === "configuracoes") { janela.irPara("configuracoes"); return }
-                if (id === "galeria") { janela.irPara("galeria"); return }
+                if (id === "galeria" || id === "controles") { janela.irPara(id); return }
                 janela.tituloProvisorio = nome
                 janela.irPara("provisoria")
             }
@@ -351,6 +351,10 @@ Window {
     }
     Component { id: telaTeste; TelaTeste {} }
     Component { id: telaGaleria; TelaGaleria { onVoltar: janela.irPara("home") } }
+    Component {
+        id: telaControles
+        TelaControles { onVoltar: janela.irPara("home") }
+    }
     Component {
         id: telaUsuario
         TelaUsuario { onVoltar: janela.irPara("home") }

@@ -67,6 +67,15 @@ ControlesSdl::ControlesSdl(Entrada *entrada, QObject *parent)
         return;
     }
     m_iniciado = true;
+    // Vibrar (Procurar controles) e número do jogador (luzes, onde houver).
+    connect(m_entrada, &Entrada::vibracaoPedida, this, [this](int id, int ms) {
+        if (auto it = m_controles.constFind(id); it != m_controles.cend())
+            SDL_GameControllerRumble(it->ponteiro, 0xC000, 0xC000, Uint32(ms));
+    });
+    connect(m_entrada, &Entrada::ordemMudou, this, [this] {
+        for (auto it = m_controles.cbegin(); it != m_controles.cend(); ++it)
+            SDL_GameControllerSetPlayerIndex(it->ponteiro, m_entrada->jogador(it.key()) - 1);
+    });
     // Controles já conectados chegam como SDL_CONTROLLERDEVICEADDED na primeira leitura.
     connect(&m_leitura, &QTimer::timeout, this, &ControlesSdl::ler);
     m_leitura.start(intervaloLeituraMs);
@@ -122,7 +131,7 @@ void ControlesSdl::abrir(int indice)
     m_controles.insert(instancia, Controle{c});
     const auto familia = familiaDe(c);
     qCInfo(lcControles) << "controle conectado:" << SDL_GameControllerName(c) << "família" << familia;
-    m_entrada->conectarControle(instancia, familia);
+    m_entrada->conectarControle(instancia, familia, QString::fromUtf8(SDL_GameControllerName(c)));
 }
 
 void ControlesSdl::fechar(int instancia)

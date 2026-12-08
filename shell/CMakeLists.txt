@@ -61,6 +61,7 @@ qt_add_qml_module(aspis_shell_ui
         qml/secoes/SecaoTemas.qml
         qml/secoes/SecaoUsuarios.qml
         qml/TelaUsuario.qml
+        qml/TelaControles.qml
         qml/perfil/EditarApelido.qml
         qml/perfil/PerfilPerfil.qml
         qml/perfil/PerfilAmigos.qml

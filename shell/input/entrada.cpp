@@ -166,7 +166,12 @@ QString Entrada::glifo(Dispositivo dispositivo, Acao acao, Layout layout)
 
 QString Entrada::nomeDispositivo() const
 {
-    switch (m_dispositivo) {
+    return nomeFamilia(m_dispositivo);
+}
+
+QString Entrada::nomeFamilia(Dispositivo familia)
+{
+    switch (familia) {
     case Teclado: return QStringLiteral("teclado");
     case Generico: return QStringLiteral("generico");
     case Xbox: return QStringLiteral("xbox");
@@ -200,11 +205,15 @@ QVariantMap Entrada::glifos() const
     };
 }
 
-void Entrada::conectarControle(int id, Dispositivo familia)
+void Entrada::conectarControle(int id, Dispositivo familia, const QString &nome)
 {
     if (familia == Teclado)
         familia = Generico;
     m_controles.insert(id, familia);
+    m_nomes.insert(id, nome);
+    if (!m_ordem.contains(id))
+        m_ordem.append(id);
+    emit ordemMudou();
     // Com vários controles, o rodapé mostra o que deu o último comando.
     // Conectar também conta como comando: quem acabou de pegar o controle quer usá-lo.
     m_ultimoControle = id;
@@ -215,6 +224,11 @@ void Entrada::conectarControle(int id, Dispositivo familia)
 void Entrada::desconectarControle(int id)
 {
     m_menosSegurado.remove(id);
+    m_lr.remove(id);
+    m_nomes.remove(id);
+    m_novaOrdem.removeAll(id);
+    if (m_ordem.removeAll(id) > 0)
+        emit ordemMudou();
     if (!m_controles.remove(id))
         return;
     if (m_controleSegurando == id) {
@@ -288,6 +302,18 @@ void Entrada::botaoControle(int id, Botao botao, bool pressionado)
         else
             m_menosSegurado.remove(id);
     }
+    // Mudar ordem: L + R juntos dão o próximo número de jogador.
+    if (botao == BotaoL || botao == BotaoR) {
+        const int bit = botao == BotaoL ? 1 : 2;
+        int &lr = m_lr[id];
+        lr = pressionado ? (lr | bit) : (lr & ~bit);
+        if (m_definindoOrdem && lr == 3 && !m_novaOrdem.contains(id)) {
+            m_novaOrdem.append(id);
+            emit controlesChanged();
+            emit vibracaoPedida(id, 250);
+            return;
+        }
+    }
     if (botao == BotaoL && pressionado && m_menosSegurado.contains(id)) {
         acionar(Captura);
         return;
@@ -316,6 +342,63 @@ void Entrada::botaoControle(int id, Botao botao, bool pressionado)
         m_repeticao.start(atrasoRepeticaoMs);
     }
     acionar(acao);
+}
+
+QVariantList Entrada::controles() const
+{
+    QVariantList lista;
+    // Na ordem dos jogadores; no "Mudar ordem", quem já apertou L + R primeiro.
+    QList<int> ids = m_definindoOrdem ? m_novaOrdem : m_ordem;
+    for (int id : m_ordem)
+        if (!ids.contains(id))
+            ids.append(id);
+    for (int id : std::as_const(ids)) {
+        const QString nome = m_nomes.value(id);
+        lista << QVariantMap{
+            { QStringLiteral("id"), id },
+            { QStringLiteral("familia"), nomeFamilia(m_controles.value(id)) },
+            { QStringLiteral("nome"), nome.isEmpty() ? QStringLiteral("Controle") : nome },
+            { QStringLiteral("jogador"), jogador(id) },
+        };
+    }
+    return lista;
+}
+
+int Entrada::jogador(int id) const
+{
+    return int((m_definindoOrdem ? m_novaOrdem : m_ordem).indexOf(id)) + 1;
+}
+
+void Entrada::iniciarOrdem()
+{
+    m_definindoOrdem = true;
+    m_novaOrdem.clear();
+    emit controlesChanged();
+}
+
+void Entrada::finalizarOrdem()
+{
+    if (!m_definindoOrdem)
+        return;
+    // Quem não apertou L + R vai para o fim, na ordem de antes.
+    for (int id : std::as_const(m_ordem))
+        if (!m_novaOrdem.contains(id))
+            m_novaOrdem.append(id);
+    m_ordem = m_novaOrdem;
+    m_novaOrdem.clear();
+    m_definindoOrdem = false;
+    emit controlesChanged();
+    emit ordemMudou();
+}
+
+void Entrada::vibrar(int id, int ms)
+{
+    if (id >= 0) {
+        emit vibracaoPedida(id, ms);
+        return;
+    }
+    for (int c : std::as_const(m_ordem))
+        emit vibracaoPedida(c, ms);
 }
 
 void Entrada::acionar(Acao acao)

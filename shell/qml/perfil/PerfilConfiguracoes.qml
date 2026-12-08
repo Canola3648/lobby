@@ -5,12 +5,11 @@ import Aspis.Shell
 Column {
     id: secao
     property var tela
-    readonly property var quemVe: ["Todos", "Amigos", "Somente eu"]
     readonly property string semServico: "O Aspis Online ainda não existe. Esta opção vai funcionar quando ele estiver disponível."
 
-    function opcaoQuemVe(chave, titulo) {
-        tela.escolher(titulo, quemVe, Math.max(0, quemVe.indexOf(Configuracoes.valor(chave))),
-                      (i) => Configuracoes.definir(chave, quemVe[i]))
+    function opcaoQuemVe(chave, titulo, opcoes) {
+        tela.escolher(titulo, opcoes, Math.max(0, opcoes.indexOf(Configuracoes.valor(chave))),
+                      (i) => Configuracoes.definir(chave, opcoes[i]))
     }
 
     TituloGrupo { texto: "Configurações de perfil" }
@@ -51,9 +50,10 @@ Column {
         Column {
             LinhaConfiguracao {
                 estilo: "subtela"
-                rotulo: "Quem pode ver o histórico de jogo"
+                rotulo: "Quem pode ver o seu histórico de jogo?"
                 valor: Configuracoes.valor("perfil/historicoVisivel", Configuracoes.revisao)
-                onConfirmado: secao.opcaoQuemVe("perfil/historicoVisivel", rotulo)
+                onConfirmado: secao.opcaoQuemVe("perfil/historicoVisivel", rotulo,
+                                                ["Todos os usuários", "Amigos", "Melhores amigos", "Nenhum"])
             }
             LinhaConfiguracao {
                 objectName: "linha_apagarHistorico"
@@ -62,6 +62,16 @@ Column {
                 onConfirmado: secao.tela.confirmar("Apagar o histórico de jogo?\nO tempo de jogo de todos os softwares será apagado.",
                                                    "Apagar", () => Biblioteca.apagarHistorico())
             }
+        }
+    }
+    Component {
+        id: notificacoes
+        Column {
+            LinhaSimNao { estilo: "subtela"; rotulo: "Solicitações de amizade"; chave: "perfil/notifSolicitacoes" }
+            LinhaSimNao { estilo: "subtela"; rotulo: "Usuários online"; chave: "perfil/notifOnline" }
+            LinhaSimNao { estilo: "subtela"; rotulo: "Notificar quando amigos estiverem online"; chave: "notificacoes/amigos" }
+            LinhaSimNao { estilo: "subtela"; rotulo: "Notificações de convites"; chave: "perfil/notifConvites" }
+            LinhaSimNao { estilo: "subtela"; rotulo: "Notificações de conversa por voz"; chave: "perfil/notifVoz" }
         }
     }
     Component {
@@ -77,12 +87,16 @@ Column {
             }
             LinhaConfiguracao {
                 estilo: "subtela"
-                rotulo: "Quem pode ver se você está online"
+                rotulo: "Quem pode ver se você está online?"
                 valor: Configuracoes.valor("perfil/onlineVisivel", Configuracoes.revisao)
-                onConfirmado: secao.opcaoQuemVe("perfil/onlineVisivel", rotulo)
+                onConfirmado: secao.opcaoQuemVe("perfil/onlineVisivel", rotulo, ["Todos os amigos", "Melhores amigos", "Nenhum"])
             }
             LinhaSimNao { rotulo: "Receber solicitações de amizade"; chave: "perfil/receberSolicitacoes" }
-            LinhaSimNao { rotulo: "Notificações de amigos"; chave: "notificacoes/amigos" }
+            LinhaConfiguracao {
+                estilo: "subtela"
+                rotulo: "Configurações das notificações de amigos"
+                onConfirmado: secao.tela.abrirSubtela("Notificações de amigos", notificacoes)
+            }
             LinhaConfiguracao {
                 objectName: "linha_novoId"
                 estilo: "subtela"

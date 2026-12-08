@@ -393,6 +393,41 @@ TestCase {
         tryCompare(janela, "tela", "home")
     }
 
+    function test_controles() {
+        const janela = createTemporaryObject(componenteMain, null)
+        janela.tela = "home"
+        waitForRendering(janela.contentItem)
+        findChild(janela.contentItem, "telaHome").abrirAtalho("controles", "Controles")
+        tryCompare(janela, "tela", "controles")
+        const tela = findChild(janela.contentItem, "telaControles")
+        verify(findChild(tela, "semControles").visible)
+        Entrada.conectarControle(901, Entrada.Xbox, "Controle A")
+        Entrada.conectarControle(902, Entrada.PlayStation, "Controle B")
+        compare(Entrada.controles.length, 2)
+        compare(Entrada.controles[0].jogador, 1)
+        compare(Entrada.controles[1].familia, "playstation")
+        // Mudar ordem: o segundo aperta L + R primeiro e vira o jogador 1.
+        findChild(tela, "botaoOrdem").confirmado()
+        verify(Entrada.definindoOrdem)
+        compare(Entrada.controles[0].jogador, 0)
+        Entrada.botaoControle(902, Entrada.BotaoL, true)
+        Entrada.botaoControle(902, Entrada.BotaoR, true)
+        Entrada.botaoControle(902, Entrada.BotaoL, false)
+        Entrada.botaoControle(902, Entrada.BotaoR, false)
+        compare(Entrada.controles[0].id, 902)
+        compare(Entrada.controles[0].jogador, 1)
+        Entrada.acionar(Entrada.Confirmar)
+        verify(!Entrada.definindoOrdem)
+        compare(Entrada.controles[0].id, 902)
+        compare(Entrada.controles[1].jogador, 2)
+        compare(janela.tela, "controles")
+        Entrada.desconectarControle(901)
+        Entrada.desconectarControle(902)
+        compare(Entrada.controles.length, 0)
+        Entrada.acionar(Entrada.Voltar)
+        tryCompare(janela, "tela", "home")
+    }
+
     function test_galeria() {
         const janela = createTemporaryObject(componenteMain, null)
         janela.tela = "home"
