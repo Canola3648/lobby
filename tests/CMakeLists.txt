@@ -9,3 +9,10 @@ add_test(NAME tst_aspis_shell COMMAND tst_aspis_shell)
 # Sem tela: roda com a plataforma offscreen e o renderizador por software.
 set_tests_properties(tst_aspis_shell PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
+
+# Regras de entrada em C++ (sem QML).
+find_package(Qt6 6.8 REQUIRED COMPONENTS Test)
+qt_add_executable(tst_entrada tst_entrada.cpp)
+target_link_libraries(tst_entrada PRIVATE Qt6::Test aspis_shell_ui)
+add_test(NAME tst_entrada COMMAND tst_entrada)
+set_tests_properties(tst_entrada PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

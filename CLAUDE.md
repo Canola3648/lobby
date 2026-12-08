@@ -63,7 +63,7 @@ aspis/
 
 ## Próximo passo
 
-Fase 0: repositório, build com CMake e o `aspis-shell` vazio abrindo numa janela 1280×720; build e testes pelo script local `scripts/build-e-testar.sh`. Depois, fase 1: motor de foco, entrada (controle, teclado, mouse) e o rodapé que troca de dispositivo.
+Fase 0 concluída. Fase 1 (entrada e foco): `shell/input/` tem a Entrada (ações, dispositivo, glifos), o MotorFoco (navegação pela posição) e o backend SDL2; tela de teste em `shell/qml/TelaTeste.qml`. Rodar no monitor: `scripts/rodar-no-monitor.sh`. Depois, fase 2: tela de bloqueio e Home.
 
 ## Repositório e build
 

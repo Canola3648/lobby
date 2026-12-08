@@ -1,7 +1,12 @@
 // aspis-shell: ponto de entrada da interface.
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
+#include <QQuickWindow>
+#include <QTimer>
 #include <QtQml/QQmlExtensionPlugin>
+
+#include "input/controlessdl.h"
+#include "input/entrada.h"
 
 Q_IMPORT_QML_PLUGIN(Aspis_ShellPlugin)
 
@@ -11,10 +16,22 @@ int main(int argc, char *argv[])
     QGuiApplication::setApplicationName(QStringLiteral("aspis-shell"));
     QGuiApplication::setOrganizationName(QStringLiteral("Aspis"));
 
+    // Entrada antes do QML: o filtro de eventos e os controles já ficam ativos.
+    Entrada *entrada = Entrada::instancia();
+    ControlesSdl controles(entrada);
+
     QQmlApplicationEngine engine;
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
                      [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
     engine.loadFromModule("Aspis.Shell", "Main");
+
+    // Desenvolvimento: ASPIS_CAPTURA=<arquivo.png> salva a tela após 3 s.
+    if (const QString captura = qEnvironmentVariable("ASPIS_CAPTURA"); !captura.isEmpty()) {
+        QTimer::singleShot(3000, &app, [&engine, captura] {
+            if (auto *janela = qobject_cast<QQuickWindow *>(engine.rootObjects().value(0)))
+                janela->grabWindow().save(captura);
+        });
+    }
 
     return app.exec();
 }

@@ -1,0 +1,108 @@
+// Entrada: junta teclado, mouse e controles num só fluxo de ações.
+//
+// Toda tela reage a ações (Confirmar, Voltar, direções...), nunca a teclas ou
+// botões específicos. Este objeto também decide qual dispositivo aparece no
+// rodapé e quais glifos as dicas mostram.
+#pragma once
+
+#include <QHash>
+#include <QObject>
+#include <QTimer>
+#include <QVariantMap>
+#include <QtQml/qqmlregistration.h>
+
+class QQmlEngine;
+class QJSEngine;
+
+class Entrada : public QObject
+{
+    Q_OBJECT
+    QML_ELEMENT
+    QML_SINGLETON
+
+    Q_PROPERTY(Dispositivo dispositivo READ dispositivo NOTIFY dispositivoChanged)
+    Q_PROPERTY(QString nomeDispositivo READ nomeDispositivo NOTIFY dispositivoChanged)
+    Q_PROPERTY(bool controleConectado READ controleConectado NOTIFY controlesChanged)
+    Q_PROPERTY(int totalControles READ totalControles NOTIFY controlesChanged)
+    Q_PROPERTY(Layout layoutForcado READ layoutForcado WRITE setLayoutForcado NOTIFY layoutForcadoChanged)
+    // Glifos das dicas do rodapé, pelas chaves do mockup: A, B, X, Y, +, L, R.
+    Q_PROPERTY(QVariantMap glifos READ glifos NOTIFY glifosChanged)
+
+public:
+    enum Acao {
+        Nenhuma,
+        Cima, Baixo, Esquerda, Direita,
+        Confirmar, Voltar,
+        AcaoX,   // botão de cima (X no padrão Nintendo)
+        AcaoY,   // botão da esquerda (Y no padrão Nintendo)
+        Mais, Menos, L, R, Home
+    };
+    Q_ENUM(Acao)
+
+    enum Dispositivo { Teclado, Generico, Xbox, PlayStation, Nintendo, Portatil };
+    Q_ENUM(Dispositivo)
+
+    // Botões do controle pela POSIÇÃO física, não pelo rótulo.
+    enum Botao {
+        FaceBaixo, FaceDireita, FaceEsquerda, FaceCima,
+        DirCima, DirBaixo, DirEsquerda, DirDireita,
+        BotaoL, BotaoR, BotaoMais, BotaoMenos, BotaoHome
+    };
+    Q_ENUM(Botao)
+
+    // Onde fica o confirmar. Auto: Nintendo à direita, os demais embaixo.
+    enum Layout { LayoutAuto, ConfirmaEmBaixo, ConfirmaADireita };
+    Q_ENUM(Layout)
+
+    // Sem construtor padrão: assim o QML usa create() e compartilha a instância do C++.
+    explicit Entrada(QObject *parent);
+
+    static Entrada *instancia();
+    static Entrada *create(QQmlEngine *, QJSEngine *);
+
+    // Regras puras (testáveis sem hardware).
+    static Acao acaoDoBotao(Dispositivo familia, Botao botao, Layout layout);
+    static QString glifo(Dispositivo dispositivo, Acao acao, Layout layout);
+
+    Dispositivo dispositivo() const { return m_dispositivo; }
+    QString nomeDispositivo() const;
+    bool controleConectado() const { return !m_controles.isEmpty(); }
+    int totalControles() const { return int(m_controles.size()); }
+    Layout layoutForcado() const { return m_layout; }
+    void setLayoutForcado(Layout layout);
+    QVariantMap glifos() const;
+
+    // Chamados pelo backend de controles (SDL) — e pelos testes/simulação.
+    Q_INVOKABLE void conectarControle(int id, Entrada::Dispositivo familia);
+    Q_INVOKABLE void desconectarControle(int id);
+    Q_INVOKABLE void botaoControle(int id, Entrada::Botao botao, bool pressionado);
+
+    // Dispara uma ação como se viesse de um dispositivo.
+    Q_INVOKABLE void acionar(Entrada::Acao acao);
+
+    static Acao acaoDaTecla(int tecla);
+
+signals:
+    void acionada(Entrada::Acao acao);
+    void dispositivoChanged();
+    void controlesChanged();
+    void layoutForcadoChanged();
+    void glifosChanged();
+
+protected:
+    bool eventFilter(QObject *obj, QEvent *evento) override;
+
+private:
+    void atualizarDispositivo();
+    void repetirDirecao();
+
+    QHash<int, Dispositivo> m_controles;
+    int m_ultimoControle = -1;
+    Dispositivo m_dispositivo = Teclado;
+    Layout m_layout = LayoutAuto;
+
+    // Repetição ao segurar direcional/analógico do controle.
+    QTimer m_repeticao;
+    Acao m_direcaoSegurada = Nenhuma;
+    int m_controleSegurando = -1;
+};
