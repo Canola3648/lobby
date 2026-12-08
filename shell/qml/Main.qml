@@ -149,6 +149,17 @@ Window {
     }
     onMenuRapidoAbertoChanged: if (!menuRapidoAberto && tela === "jogo" && compositor) Qt.callLater(compositor.focarJogo)
 
+    // Só o software na frente recebe o controle: com o Lobby na frente (Home,
+    // menus, teclado, senha), o software aberto fica suspenso, como no console.
+    // Retoma na hora; suspende só se o Lobby continuar na frente por 250 ms
+    // (ao abrir, a tela "jogo" chega um pouco depois do processo).
+    readonly property bool deveSuspender: Execucao.rodando && !Entrada.modoJogo
+    onDeveSuspenderChanged: {
+        if (deveSuspender) atrasoSuspensao.restart()
+        else { atrasoSuspensao.stop(); Execucao.suspenso = false }
+    }
+    Timer { id: atrasoSuspensao; interval: 250; onTriggered: Execucao.suspenso = janela.deveSuspender }
+
     // Com o jogo na frente, teclado e mouse vão para ele.
     Binding {
         target: Entrada

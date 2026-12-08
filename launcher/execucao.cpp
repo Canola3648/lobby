@@ -31,10 +31,39 @@ Execucao::Execucao(QObject *parent)
     // Saindo do shell: o jogo e o Xwayland dele não ficam órfãos.
     if (auto *app = QCoreApplication::instance())
         connect(app, &QCoreApplication::aboutToQuit, this, [this]() {
-            if (m_pgid > 0)
+            if (m_pgid > 0) {
                 ::kill(-static_cast<pid_t>(m_pgid), SIGTERM);
+                ::kill(-static_cast<pid_t>(m_pgid), SIGCONT);
+            }
             encerrarXwayland();
         });
+}
+
+void Execucao::sinalGrupo(int sinal) const
+{
+    if (m_pgid > 0)
+        ::kill(-static_cast<pid_t>(m_pgid), sinal);
+}
+
+void Execucao::setSuspenso(bool s)
+{
+    if (s && !rodando())
+        s = false;
+    if (s == m_suspenso)
+        return;
+    m_suspenso = s;
+    const qint64 agora = QDateTime::currentMSecsSinceEpoch();
+    if (s) {
+        m_suspensoDesde = agora;
+        sinalGrupo(SIGSTOP);
+    } else {
+        if (m_suspensoDesde > 0)
+            m_tempoSuspenso += agora - m_suspensoDesde;
+        m_suspensoDesde = 0;
+        sinalGrupo(SIGCONT);
+    }
+    qCInfo(logExec) << (s ? "suspenso" : "retomado") << m_id;
+    emit suspensoChanged();
 }
 
 Execucao::~Execucao()
@@ -280,6 +309,8 @@ void Execucao::abrirProcesso(int display)
     m_processo->start(m_comando.first(), m_comando.mid(1));
     m_pgid = m_processo->processId();
     m_inicio = QDateTime::currentMSecsSinceEpoch();
+    m_tempoSuspenso = 0;
+    m_suspensoDesde = 0;
     qCInfo(logExec) << "abrindo" << m_id << m_comando << "Xwayland" << display;
 }
 
@@ -314,6 +345,8 @@ void Execucao::fechar()
         return;
     if (m_pgid > 0) {
         ::kill(-static_cast<pid_t>(m_pgid), SIGTERM);
+        // Suspenso, o jogo só trata o SIGTERM depois de acordar.
+        ::kill(-static_cast<pid_t>(m_pgid), SIGCONT);
         const qint64 grupo = m_pgid;
         // Quem não sair em 5 s é encerrado à força.
         QTimer::singleShot(5000, QCoreApplication::instance(), [grupo]() { ::kill(-static_cast<pid_t>(grupo), SIGKILL); });
@@ -324,8 +357,11 @@ void Execucao::fechar()
 void Execucao::processoTerminou(int codigo)
 {
     const QString id = m_id;
+    const qint64 agora = QDateTime::currentMSecsSinceEpoch();
+    if (m_suspensoDesde > 0)
+        m_tempoSuspenso += agora - m_suspensoDesde;
     if (m_inicio > 0)
-        Biblioteca::instancia()->registrarTempo(id, (QDateTime::currentMSecsSinceEpoch() - m_inicio) / 1000);
+        Biblioteca::instancia()->registrarTempo(id, qMax<qint64>(0, agora - m_inicio - m_tempoSuspenso) / 1000);
     m_inicio = 0;
     qCInfo(logExec) << "terminou" << id << codigo;
     limpar();
@@ -339,6 +375,11 @@ void Execucao::limpar()
         m_processo->deleteLater();
     m_processo = nullptr;
     m_pgid = 0;
+    m_suspensoDesde = 0;
+    if (m_suspenso) {
+        m_suspenso = false;
+        emit suspensoChanged();
+    }
     if (!m_id.isEmpty()) {
         m_id.clear();
         m_nome.clear();

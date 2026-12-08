@@ -22,6 +22,10 @@ class Execucao : public QObject
     Q_PROPERTY(QString idAtivo READ idAtivo NOTIFY estadoChanged)
     Q_PROPERTY(QString nomeAtivo READ nomeAtivo NOTIFY estadoChanged)
     Q_PROPERTY(bool rodando READ rodando NOTIFY estadoChanged)
+    // Suspenso (SIGSTOP no grupo) enquanto o shell está na frente: o jogo
+    // para e não lê o controle em segundo plano (muitos leem o controle
+    // direto, como o SDL com eventos em segundo plano e o navegador).
+    Q_PROPERTY(bool suspenso READ suspenso WRITE setSuspenso NOTIFY suspensoChanged)
     // Socket do compositor do shell (o QML informa ao criar o compositor).
     Q_PROPERTY(QString socketWayland READ socketWayland WRITE setSocketWayland NOTIFY socketWaylandChanged)
     // false em testes e sem plataforma gráfica (offscreen): sem compositor.
@@ -36,6 +40,8 @@ public:
     QString idAtivo() const { return m_id; }
     QString nomeAtivo() const { return m_nome; }
     bool rodando() const { return !m_id.isEmpty(); }
+    bool suspenso() const { return m_suspenso; }
+    void setSuspenso(bool s);
     QString socketWayland() const { return m_socket; }
     void setSocketWayland(const QString &s);
     bool compositorDisponivel() const;
@@ -62,6 +68,7 @@ public:
 
 signals:
     void estadoChanged();
+    void suspensoChanged();
     void socketWaylandChanged();
     void terminou(const QString &id, int codigo);
     void falhou(const QString &mensagem);
@@ -86,6 +93,9 @@ private:
     int m_displayX = -1;
     qint64 m_pgid = 0;
     qint64 m_inicio = 0; // ms desde a época, para o histórico de jogo
+    bool m_suspenso = false;
+    qint64 m_suspensoDesde = 0, m_tempoSuspenso = 0; // fora do tempo de jogo
+    void sinalGrupo(int sinal) const;
 
 public:
     // Para os testes.
