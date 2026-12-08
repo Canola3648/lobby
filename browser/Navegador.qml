@@ -15,7 +15,7 @@ Window {
     title: pagina.title || "Navegador"
 
     property string enderecoInicial: ""
-    readonly property url paginaInicial: "qrc:/qt/qml/Aspis/Navegador/inicio.html"
+    readonly property url paginaInicial: "qrc:/qt/qml/Lobby/Navegador/inicio.html"
     property bool menuAberto: false
     property int itemMenu: 0
     // Campo da página esperando o texto do teclado do shell.
@@ -124,7 +124,7 @@ Window {
 
     WebEngineProfile {
         id: perfil
-        storageName: "aspis"
+        storageName: "lblaunch"
         offTheRecord: false
         httpAcceptLanguage: "pt-BR,pt;q=0.9,en;q=0.6"
         // Downloads vão para a pasta Downloads (XDG), que é o padrão do perfil.

@@ -1,4 +1,4 @@
-// Novidades: canais de notícias. O canal do Aspis vem junto com o sistema
+// Novidades: canais de notícias. O canal do Lobby vem junto com o sistema
 // (assets/novidades/canais.json); os outros são feeds RSS/Atom, baixados
 // em segundo plano no máximo uma vez por hora e guardados na pasta de
 // cache (XDG). Sem internet, aparece o que já estava guardado.

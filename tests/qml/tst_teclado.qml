@@ -1,7 +1,7 @@
 // Teclado virtual: abre com controle, digita, apaga, espaço, OK e cancelar.
 import QtQuick
 import QtTest
-import Aspis.Shell
+import Lobby.Shell
 
 Item {
     id: raiz

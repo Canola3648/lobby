@@ -1,6 +1,6 @@
 // Botão de diálogo (ex.: Agora não / Tornar administrador, Começar).
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 AreaFocavel {
     id: botao

@@ -10,7 +10,7 @@ Window {
     width: Theme.larguraReferencia
     height: Theme.alturaReferencia
     visible: true
-    title: "Aspis"
+    title: "Lobby"
     color: Theme.fundo
 
     // Tela atual: primeiroBoot, bloqueio, repouso, home, configuracoes, usuario, galeria, jogo, provisoria ou teste. "--tela=home" pula o bloqueio.
@@ -39,13 +39,13 @@ Window {
     }
     property QtObject compositor: null
     // Desenvolvimento: "--abrir=<id>" abre um jogo da biblioteca ao iniciar
-    // ("--abrir=aspis-browser" abre o Navegador).
+    // ("--abrir=lblaunch-browser" abre o Navegador).
     Timer {
         running: true; interval: 1000
         onTriggered: {
             for (const arg of Qt.application.arguments) {
                 if (!arg.startsWith("--abrir=")) continue
-                if (arg === "--abrir=aspis-browser") { janela.abrirNavegador(""); continue }
+                if (arg === "--abrir=lblaunch-browser") { janela.abrirNavegador(""); continue }
                 const i = Biblioteca.jogos.findIndex(j => j.id === arg.slice(8))
                 if (i >= 0) janela.abrirJogo(i)
             }
@@ -213,7 +213,7 @@ Window {
     }
     // Navegador (processo à parte): ocupa o lugar do jogo, como um software.
     function abrirNavegador(endereco) {
-        if (Execucao.idAtivo === "aspis-browser" && !endereco) { irPara("jogo"); return }
+        if (Execucao.idAtivo === "lblaunch-browser" && !endereco) { irPara("jogo"); return }
         trocarPara("o Navegador", () => { if (Execucao.iniciarNavegador(endereco ?? "")) irPara("jogo") })
     }
     // Abre na hora ou, com outro software aberto, pergunta antes de fechá-lo.

@@ -4,7 +4,7 @@
 // menu volta para a Home. A Página do usuário usa a mesma tela, com outras
 // seções (titulo, comAvatar, prefixo).
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 Item {
     id: tela
@@ -160,7 +160,7 @@ Item {
             x: 16; anchors.verticalCenter: parent.verticalCenter
             width: 30; height: 30
             sourceSize: Qt.size(60, 60)
-            source: "qrc:/aspis/icones/configuracoes.svg"
+            source: "qrc:/lblaunch/icones/configuracoes.svg"
         }
         Avatar {
             visible: tela.comAvatar

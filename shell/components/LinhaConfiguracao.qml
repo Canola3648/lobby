@@ -3,7 +3,7 @@
 // O que a linha faz (sim/não, escolha, link, diálogo) fica com quem a usa,
 // pelo sinal "confirmado".
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 AreaFocavel {
     id: linha

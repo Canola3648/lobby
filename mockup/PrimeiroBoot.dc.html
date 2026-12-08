@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Aspis - primeiro boot</title>
+<title>Lobby - primeiro boot</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -32,7 +32,7 @@ a{color:#EDEDF0;text-decoration:none}
       <div style="display: flex; height: 100%">
         <div style="width: 460px; padding: 72px 0 0 80px; box-sizing: border-box">
           <div style="font-size: 60px; font-weight: 700; letter-spacing: -1px">Olá, {{sysName}}.</div>
-          <p style="font-size: 18px; color: #C9C9D0; line-height: 1.5; margin: 16px 0 0; max-width: 320px">Bem-vindo ao Aspis. Seu Linux já está configurado, então são só mais alguns passos.</p>
+          <p style="font-size: 18px; color: #C9C9D0; line-height: 1.5; margin: 16px 0 0; max-width: 320px">Bem-vindo ao Lobby. Seu Linux já está configurado, então são só mais alguns passos.</p>
         </div>
         <div style="flex: 1; padding: 56px 120px 0 0">
           <div style="font-size: 14px; color: #A5A5AD; margin: 0 0 10px 16px">Encontramos estas configurações no seu sistema</div>
@@ -52,7 +52,7 @@ a{color:#EDEDF0;text-decoration:none}
             <span style="font-size: 24px; font-weight: 600">Tornar {{sysName}} administrador?</span>
           </div>
           <sc-if value="{{adminPending}}">
-            <p style="font-size: 16px; line-height: 1.55; color: #D7D7DD; margin: 0 0 20px">Seu usuário ainda não é administrador. Sem isso, o Aspis vai pedir a senha do root toda vez que for instalar atualizações e pacotes do sistema.</p>
+            <p style="font-size: 16px; line-height: 1.55; color: #D7D7DD; margin: 0 0 20px">Seu usuário ainda não é administrador. Sem isso, o Lobby vai pedir a senha do root toda vez que for instalar atualizações e pacotes do sistema.</p>
             <label style="display: block; font-size: 13px; color: #A5A5AD">Senha do root
               <input type="password" value="{{rootPass}}" onChange="{{setRootPass}}" placeholder="Digite a senha do root" style="display: block; width: 100%; box-sizing: border-box; margin-top: 6px; background: #232327; border: 2px solid #5A5A62; color: #EDEDF0; font-size: 18px; padding: 12px 14px">
             </label>
@@ -114,7 +114,7 @@ a{color:#EDEDF0;text-decoration:none}
       <div style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center">
         <div style="{{doneAvatar}}">{{doneInitial}}</div>
         <div style="font-size: 40px; font-weight: 700; margin-top: 24px">Tudo pronto, {{doneName}}!</div>
-        <p style="font-size: 18px; color: #C9C9D0; margin: 12px 0 32px">O Aspis está configurado. Seus jogos e apps vão aparecer na Home.</p>
+        <p style="font-size: 18px; color: #C9C9D0; margin: 12px 0 32px">O Lobby está configurado. Seus jogos e apps vão aparecer na Home.</p>
         <a href="Main.dc.html" onClick="{{goStart}}" style="border: 3px solid {{accent}}; color: {{accent}}; font-size: 19px; padding: 14px 56px; background: #232327">Começar</a>
       </div>
     </sc-if>
@@ -168,7 +168,7 @@ class Component extends DCLogic {
     };
     return {
       accent: A, sysName: 'Maou',
-      goStart: () => { try { window.localStorage.setItem('aspis-skip-lock', '1'); } catch (e) {} },
+      goStart: () => { try { window.localStorage.setItem('lobby-skip-lock', '1'); } catch (e) {} },
       stepTitle: TITLES[cur], stepNum: Math.min(s.step + 1, total), stepTotal: total, progress: progress,
       isWelcome: cur === 'welcome', isAdmin: cur === 'admin', isProfile: cur === 'profile', isDone: cur === 'done',
       detected: [{ label: 'Idioma', value: 'Português (Brasil)' }, { label: 'Fuso horário', value: '(UTC-03:00) Brasília' }, { label: 'Rede', value: '[Rede Wi-Fi 1]' }, { label: 'Usuário', value: 'maou' }],

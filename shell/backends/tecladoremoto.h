@@ -1,8 +1,8 @@
-// Teclado remoto: outros programas do Aspis (o navegador) pedem texto ao
+// Teclado remoto: outros programas do Lobby (o navegador) pedem texto ao
 // shell pelo D-Bus da sessão, e o shell mostra o próprio teclado virtual por
-// cima deles. Serviço org.aspis.Shell, objeto /Teclado, interface
-// org.aspis.Teclado, método PedirTexto(pergunta, texto, senha) -> texto.
-// Cancelar devolve o erro org.aspis.Teclado.Cancelado.
+// cima deles. Serviço org.lblaunch.Shell, objeto /Teclado, interface
+// org.lblaunch.Teclado, método PedirTexto(pergunta, texto, senha) -> texto.
+// Cancelar devolve o erro org.lblaunch.Teclado.Cancelado.
 #pragma once
 
 #include <QDBusContext>
@@ -18,7 +18,7 @@ class TecladoRemoto : public QObject, protected QDBusContext
     Q_OBJECT
     QML_ELEMENT
     QML_SINGLETON
-    Q_CLASSINFO("D-Bus Interface", "org.aspis.Teclado")
+    Q_CLASSINFO("D-Bus Interface", "org.lblaunch.Teclado")
 
     Q_PROPERTY(bool pedindo READ pedindo NOTIFY pedindoChanged)
 

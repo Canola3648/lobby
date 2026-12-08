@@ -3,7 +3,7 @@
 // um jogo), o ícone vai à esquerda com o avatar no canto e o texto à
 // direita, alinhado à esquerda (ex.: "Fechar o software?").
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 Rectangle {
     id: dialogo

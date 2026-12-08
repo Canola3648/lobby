@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build e testes locais do Aspis (substitui o CI na nuvem).
+# Build e testes locais do Lobby (substitui o CI na nuvem).
 # Uso: scripts/build-e-testar.sh [pasta-de-build]   (padrão: build)
 # Variáveis: TIPO=Debug|Release (padrão Debug), SPIKES=ON para compilar spikes/.
 set -euo pipefail
@@ -12,7 +12,7 @@ command -v ninja >/dev/null && gerador=(-G Ninja)
 
 cmake -S "$raiz" -B "$build" "${gerador[@]}" \
     -DCMAKE_BUILD_TYPE="$tipo" \
-    -DASPIS_BUILD_SPIKES="${SPIKES:-OFF}"
+    -DLBLAUNCH_BUILD_SPIKES="${SPIKES:-OFF}"
 cmake --build "$build" --parallel
 ctest --test-dir "$build" --output-on-failure
 

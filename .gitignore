@@ -2,7 +2,7 @@ build/
 build-*/
 *.user
 debian/.debhelper/
-debian/aspis-*/
+debian/lblaunch-*/
 debian/files
 debian/*.substvars
 debian/*.debhelper.log

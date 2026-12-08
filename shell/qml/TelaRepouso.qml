@@ -2,7 +2,7 @@
 // acorda (no teclado, a tecla Super, que é o Home dele). Ao acordar, vai
 // para a tela de bloqueio.
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 Rectangle {
     id: tela

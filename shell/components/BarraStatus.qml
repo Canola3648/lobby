@@ -1,6 +1,6 @@
 // Hora, rede e bateria (topo direito da Home e da tela de bloqueio).
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 Row {
     id: barra
@@ -20,7 +20,7 @@ Row {
         width: 22; height: 18
         sourceSize: Qt.size(44, 36)
         source: {
-            const base = "qrc:/aspis/icones/"
+            const base = "qrc:/lblaunch/icones/"
             if (EstadoSistema.rede === EstadoSistema.Cabo) return base + "cabo.svg"
             if (EstadoSistema.rede === EstadoSistema.SemRede) return base + "sem-rede.svg"
             const s = EstadoSistema.sinalWifi

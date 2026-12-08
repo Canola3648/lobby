@@ -1,6 +1,6 @@
 // Mensagem centralizada para seções sem linhas (mockup: "Lista de amigos").
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 Item {
     id: msg

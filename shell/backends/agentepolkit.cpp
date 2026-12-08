@@ -7,16 +7,16 @@
 #include <pwd.h>
 #include <unistd.h>
 
-Q_LOGGING_CATEGORY(logPolkit, "aspis.polkit")
+Q_LOGGING_CATEGORY(logPolkit, "lblaunch.polkit")
 
 AgentePolkit::AgentePolkit(QObject *parent)
     : PolkitQt1::Agent::Listener(parent)
 {
     // Só faz sentido numa sessão de login de verdade (tty ou tela de login).
-    if (qEnvironmentVariableIsSet("ASPIS_SEM_POLKIT"))
+    if (qEnvironmentVariableIsSet("LBLAUNCH_SEM_POLKIT"))
         return;
     PolkitQt1::UnixSessionSubject sessao(getpid());
-    m_registrado = registerListener(sessao, QStringLiteral("/org/aspis/AgentePolkit"));
+    m_registrado = registerListener(sessao, QStringLiteral("/org/lblaunch/AgentePolkit"));
     if (!m_registrado)
         qCWarning(logPolkit) << "não foi possível registrar o agente do polkit (outro agente ativo ou fora de uma sessão de login)";
 }

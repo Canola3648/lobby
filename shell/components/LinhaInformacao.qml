@@ -1,6 +1,6 @@
 // Linha só de leitura (ex.: Endereço IP): não recebe seleção.
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 Item {
     id: info

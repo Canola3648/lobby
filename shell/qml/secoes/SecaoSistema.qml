@@ -1,5 +1,5 @@
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 Column {
     id: secao
@@ -37,7 +37,7 @@ Column {
         function onConcluido(ok, mensagem) { secao.tela.avisar(mensagem) }
     }
 
-    LinhaInformacao { objectName: "info_versao"; rotulo: "Versão do Aspis"; valor: Configuracoes.versao }
+    LinhaInformacao { objectName: "info_versao"; rotulo: "Versão do Lobby"; valor: Configuracoes.versao }
     LinhaConfiguracao {
         objectName: "linha_apelidoAparelho"
         rotulo: "Apelido do aparelho"
@@ -90,7 +90,7 @@ Column {
         objectName: "linha_restaurar"
         rotulo: "Restaurar as configurações"
         nota: "Volta tema, bloqueio, modo repouso, notificações e controles ao padrão. Seu perfil continua igual."
-        onConfirmado: secao.tela.confirmar("As configurações do Aspis voltarão ao padrão.\nSeu perfil não será alterado.",
+        onConfirmado: secao.tela.confirmar("As configurações do Lobby voltarão ao padrão.\nSeu perfil não será alterado.",
                                            "Restaurar", () => Configuracoes.restaurarPadroes())
     }
 

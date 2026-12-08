@@ -16,7 +16,7 @@
 
 #include <algorithm>
 
-Q_LOGGING_CATEGORY(logBt, "aspis.bluetooth")
+Q_LOGGING_CATEGORY(logBt, "lblaunch.bluetooth")
 
 using Interfaces = QMap<QString, QVariantMap>;
 using Objetos = QMap<QDBusObjectPath, Interfaces>;
@@ -27,7 +27,7 @@ namespace {
 const QString bluez = QStringLiteral("org.bluez");
 const QString ifaceAdaptador = QStringLiteral("org.bluez.Adapter1");
 const QString ifaceDispositivo = QStringLiteral("org.bluez.Device1");
-const QString caminhoAgente = QStringLiteral("/aspis/agente");
+const QString caminhoAgente = QStringLiteral("/lblaunch/agente");
 
 QDBusConnection barramento() { return QDBusConnection::systemBus(); }
 

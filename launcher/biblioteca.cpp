@@ -20,7 +20,7 @@
 namespace {
 QSettings &config()
 {
-    static QSettings s(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("Aspis"), QStringLiteral("aspis"));
+    static QSettings s(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("lblaunch"), QStringLiteral("lblaunch"));
     return s;
 }
 

@@ -8,7 +8,7 @@
 #include <xf86drm.h>
 #include <xf86drmMode.h>
 
-Q_LOGGING_CATEGORY(lcTela, "aspis.tela")
+Q_LOGGING_CATEGORY(lcTela, "lblaunch.tela")
 
 namespace {
 // Descritores abertos por este processo que apontam para /dev/dri/card* e são master.

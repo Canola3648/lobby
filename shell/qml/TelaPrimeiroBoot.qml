@@ -1,7 +1,7 @@
 // Primeiro boot (mockup PrimeiroBoot.dc.html): boas-vindas, administrador
 // (só se ainda não for), perfil e "Tudo pronto". Começar vai direto à Home.
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 Item {
     id: tela
@@ -155,7 +155,7 @@ Item {
                 }
                 Text {
                     width: 320
-                    text: "Bem-vindo ao Aspis. Seu Linux já está configurado, então são só mais alguns passos."
+                    text: "Bem-vindo ao Lobby. Seu Linux já está configurado, então são só mais alguns passos."
                     color: Theme.textoSuave
                     font.pixelSize: 18
                     lineHeight: 1.3
@@ -209,7 +209,7 @@ Item {
                     spacing: 16
                     Row {
                         spacing: 16
-                        Image { width: 40; height: 40; sourceSize: Qt.size(80, 80); source: "qrc:/aspis/icones/administrador.svg" }
+                        Image { width: 40; height: 40; sourceSize: Qt.size(80, 80); source: "qrc:/lblaunch/icones/administrador.svg" }
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             text: "Tornar " + Usuario.nomeDoSistema + " administrador?"
@@ -223,7 +223,7 @@ Item {
                         visible: tela.estadoAdmin === "pendente"
                         Text {
                             width: parent.width
-                            text: "Seu usuário ainda não é administrador. Sem isso, o Aspis vai pedir a senha do root toda vez que for instalar atualizações e pacotes do sistema."
+                            text: "Seu usuário ainda não é administrador. Sem isso, o Lobby vai pedir a senha do root toda vez que for instalar atualizações e pacotes do sistema."
                             color: Theme.textoSuave; font.pixelSize: 16; lineHeight: 1.25; wrapMode: Text.WordWrap
                             bottomPadding: 12
                         }
@@ -437,7 +437,7 @@ Item {
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 topPadding: 12; bottomPadding: 32
-                text: "O Aspis está configurado. Seus jogos e apps vão aparecer na Home."
+                text: "O Lobby está configurado. Seus jogos e apps vão aparecer na Home."
                 color: Theme.textoSuave
                 font.pixelSize: 18
             }

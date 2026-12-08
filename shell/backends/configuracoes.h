@@ -1,6 +1,6 @@
-// Configuracoes: preferências do Aspis que não pertencem a um serviço do
+// Configuracoes: preferências do Lobby que não pertencem a um serviço do
 // sistema (tema, bloqueio, modo repouso, notificações, controles...).
-// Guardadas em ~/.config/Aspis/aspis.ini, junto com o perfil do Usuario.
+// Guardadas em ~/.config/Lobby/lblaunch.ini, junto com o perfil do Usuario.
 #pragma once
 
 #include <QHash>
@@ -43,7 +43,7 @@ public:
     Q_INVOKABLE QVariant valor(const QString &chave, int revisao = 0) const;
     Q_INVOKABLE void definir(const QString &chave, const QVariant &valor);
     Q_INVOKABLE QVariant padrao(const QString &chave) const { return m_padroes.value(chave); }
-    // Apaga as preferências do Aspis (o perfil e o primeiro boot ficam).
+    // Apaga as preferências do Lobby (o perfil e o primeiro boot ficam).
     Q_INVOKABLE void restaurarPadroes();
 
     QString versao() const;

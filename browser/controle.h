@@ -70,7 +70,7 @@ private:
     bool m_sintetico = false;
 };
 
-// Pede texto ao shell (teclado virtual do Aspis) pelo D-Bus da sessão.
+// Pede texto ao shell (teclado virtual do Lobby) pelo D-Bus da sessão.
 class TecladoShell : public QObject
 {
     Q_OBJECT
@@ -78,7 +78,7 @@ class TecladoShell : public QObject
 public:
     using QObject::QObject;
     bool aberto() const { return m_aberto; }
-    // false se o shell não estiver rodando (navegador aberto fora do Aspis).
+    // false se o shell não estiver rodando (navegador aberto fora do Lobby).
     Q_INVOKABLE bool pedir(const QString &pergunta, const QString &texto, bool senha);
 signals:
     void respondido(const QString &texto);

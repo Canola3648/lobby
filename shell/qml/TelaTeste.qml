@@ -1,7 +1,7 @@
 // Tela de teste da fase 1: menu lateral + grade de tiles + botões, para
 // navegar com controle, teclado e mouse e ver o rodapé trocar sozinho.
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 Item {
     id: tela

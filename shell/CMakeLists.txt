@@ -1,10 +1,10 @@
 # Interface QML do shell como biblioteca estática + plugin, para o
-# executável e os testes usarem o mesmo módulo Aspis.Shell.
-qt_add_library(aspis_shell_ui STATIC)
+# executável e os testes usarem o mesmo módulo Lobby.Shell.
+qt_add_library(lblaunch_ui STATIC)
 # Precisa vir antes do qt_add_qml_module.
 set_source_files_properties(components/Theme.qml components/Teclado.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
-qt_add_qml_module(aspis_shell_ui
-    URI Aspis.Shell
+qt_add_qml_module(lblaunch_ui
+    URI Lobby.Shell
     VERSION 1.0
     SOURCES
         input/entrada.h input/entrada.cpp
@@ -97,24 +97,24 @@ qt_add_qml_module(aspis_shell_ui
         components/PainelEscolha.qml
         components/DialogoConfirmacao.qml
 )
-target_compile_definitions(aspis_shell_ui PRIVATE ASPIS_VERSAO="${PROJECT_VERSION}")
-target_include_directories(aspis_shell_ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/input ${CMAKE_CURRENT_SOURCE_DIR}/backends ${CMAKE_CURRENT_SOURCE_DIR}/../launcher)
+target_compile_definitions(lblaunch_ui PRIVATE LBLAUNCH_VERSAO="${PROJECT_VERSION}")
+target_include_directories(lblaunch_ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/input ${CMAKE_CURRENT_SOURCE_DIR}/backends ${CMAKE_CURRENT_SOURCE_DIR}/../launcher)
 find_package(PkgConfig REQUIRED)
 find_package(PolkitQt6-1 REQUIRED)
 pkg_check_modules(LIBDRM REQUIRED IMPORTED_TARGET libdrm)
-target_link_libraries(aspis_shell_ui PUBLIC Qt6::Quick Qt6::DBus Qt6::Network PkgConfig::LIBDRM PolkitQt6-1::Agent util crypt)
+target_link_libraries(lblaunch_ui PUBLIC Qt6::Quick Qt6::DBus Qt6::Network PkgConfig::LIBDRM PolkitQt6-1::Agent util crypt)
 
-# Ícones e desenhos próprios do Aspis (assets/), em qrc:/aspis/...
-file(GLOB aspis_svgs CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/assets/*/*.svg" "${PROJECT_SOURCE_DIR}/assets/*/*.json")
-qt_add_resources(aspis_shell_ui "aspis_assets"
-    PREFIX "/aspis"
+# Ícones e desenhos próprios do Lobby (assets/), em qrc:/lblaunch/...
+file(GLOB lblaunch_svgs CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/assets/*/*.svg" "${PROJECT_SOURCE_DIR}/assets/*/*.json")
+qt_add_resources(lblaunch_ui "lblaunch_assets"
+    PREFIX "/lblaunch"
     BASE "${PROJECT_SOURCE_DIR}/assets"
-    FILES ${aspis_svgs}
+    FILES ${lblaunch_svgs}
 )
 
 find_package(SDL2 REQUIRED CONFIG)
 
-qt_add_executable(aspis-shell main.cpp input/controlessdl.h input/controlessdl.cpp)
-target_link_libraries(aspis-shell PRIVATE Qt6::Core Qt6::Gui Qt6::Quick aspis_shell_ui aspis_shell_uiplugin SDL2::SDL2)
+qt_add_executable(lblaunch main.cpp input/controlessdl.h input/controlessdl.cpp)
+target_link_libraries(lblaunch PRIVATE Qt6::Core Qt6::Gui Qt6::Quick lblaunch_ui lblaunch_uiplugin SDL2::SDL2)
 
-install(TARGETS aspis-shell RUNTIME DESTINATION bin)
+install(TARGETS lblaunch RUNTIME DESTINATION bin)

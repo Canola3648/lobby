@@ -7,11 +7,11 @@ import QtQuick
 import QtQml
 import QtWayland.Compositor
 import QtWayland.Compositor.XdgShell
-import Aspis.Shell
+import Lobby.Shell
 
 WaylandCompositor {
     id: compositor
-    socketName: "wayland-aspis"
+    socketName: "wayland-lblaunch"
 
     required property Window janela
     required property Item camada

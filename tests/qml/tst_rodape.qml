@@ -1,7 +1,7 @@
 // Rodapé: glifos e silhueta trocam com o dispositivo; controle tem prioridade.
 import QtQuick
 import QtTest
-import Aspis.Shell
+import Lobby.Shell
 
 Item {
     id: raiz

@@ -1,7 +1,7 @@
 // Tela de bloqueio: Continuar, três toques no mesmo botão e Voltar.
 import QtQuick
 import QtTest
-import Aspis.Shell
+import Lobby.Shell
 
 Item {
     id: raiz

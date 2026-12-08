@@ -1,11 +1,11 @@
 // Configurações de usuário: perfil, histórico de jogo, amigos e ajuda.
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 Column {
     id: secao
     property var tela
-    readonly property string semServico: "O Aspis Online ainda não existe. Esta opção vai funcionar quando ele estiver disponível."
+    readonly property string semServico: "O Serviço online ainda não existe. Esta opção vai funcionar quando ele estiver disponível."
 
     function opcaoQuemVe(chave, titulo, opcoes) {
         tela.escolher(titulo, opcoes, Math.max(0, opcoes.indexOf(Configuracoes.valor(chave))),
@@ -40,7 +40,7 @@ Column {
     TituloGrupo { texto: "Ajuda ao usuário" }
     LinhaConfiguracao {
         rotulo: "Código para o serviço de atendimento"
-        onConfirmado: secao.tela.avisar("Seu código: " + Usuario.idAspis.replace("AS-", "") + "\nInforme este código se pedir ajuda.")
+        onConfirmado: secao.tela.avisar("Seu código: " + Usuario.idUsuario.replace(/^[A-Z]+-/, "") + "\nInforme este código se pedir ajuda.")
     }
 
     Component { id: editarApelido; EditarApelido { tela: secao.tela } }
@@ -81,7 +81,7 @@ Column {
                 width: parent.width; height: 56
                 Text {
                     x: 18; anchors.verticalCenter: parent.verticalCenter
-                    text: "ID Aspis: " + Usuario.idAspis
+                    text: "ID do usuário: " + Usuario.idUsuario
                     color: Theme.texto; font.pixelSize: 19
                 }
             }
@@ -100,8 +100,8 @@ Column {
             LinhaConfiguracao {
                 objectName: "linha_novoId"
                 estilo: "subtela"
-                rotulo: "Emitir novo ID Aspis"
-                onConfirmado: secao.tela.confirmar("Emitir um novo ID Aspis?\nO ID atual deixará de funcionar e não será possível receber outro ID por 30 dias.",
+                rotulo: "Emitir novo ID do usuário"
+                onConfirmado: secao.tela.confirmar("Emitir um novo ID do usuário?\nO ID atual deixará de funcionar e não será possível receber outro ID por 30 dias.",
                                                    "Emitir", () => Usuario.emitirNovoId())
             }
         }

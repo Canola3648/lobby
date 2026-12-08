@@ -37,7 +37,7 @@ QDateTime lerData(const QString &texto)
 Novidades::Novidades(const QString &arquivoCanais, const QString &pastaCache, QObject *parent)
     : QObject(parent)
     , m_pastaCache(pastaCache)
-    , m_config(new QSettings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("Aspis"), QStringLiteral("aspis"), this))
+    , m_config(new QSettings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("lblaunch"), QStringLiteral("lblaunch"), this))
 {
     QFile f(arquivoCanais);
     if (!f.open(QIODevice::ReadOnly))
@@ -75,9 +75,9 @@ Novidades::Novidades(const QString &arquivoCanais, const QString &pastaCache, QO
 
 Novidades *Novidades::instancia()
 {
-    static Novidades *unica = new Novidades(QStringLiteral(":/aspis/novidades/canais.json"),
+    static Novidades *unica = new Novidades(QStringLiteral(":/lblaunch/novidades/canais.json"),
                                             QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation)
-                                                + QStringLiteral("/aspis/novidades"),
+                                                + QStringLiteral("/lblaunch/novidades"),
                                             nullptr);
     return unica;
 }
@@ -173,7 +173,7 @@ QVariantList Novidades::itens() const
 
 void Novidades::atualizar(bool forcar)
 {
-    if (qEnvironmentVariableIsSet("ASPIS_NOVIDADES_SEM_REDE"))
+    if (qEnvironmentVariableIsSet("LBLAUNCH_NOVIDADES_SEM_REDE"))
         return;
     const QDateTime agora = QDateTime::currentDateTime();
     for (Canal &c : m_canais) {
@@ -192,7 +192,7 @@ void Novidades::baixar(Canal &c)
         m_rede->setTransferTimeout(15000);
     }
     QNetworkRequest pedido{ QUrl(c.feed) };
-    pedido.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("Aspis"));
+    pedido.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("Lobby"));
     pedido.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
     QNetworkReply *resposta = m_rede->get(pedido);
     ++m_pendentes;

@@ -1,5 +1,5 @@
-// Usuario: quem está usando o Aspis (apelido, ícone, se é administrador)
-// e se o primeiro boot já foi feito. Guardado em ~/.config/Aspis/aspis.ini.
+// Usuario: quem está usando o Lobby (apelido, ícone, se é administrador)
+// e se o primeiro boot já foi feito. Guardado em ~/.config/Lobby/lblaunch.ini.
 #pragma once
 
 #include <QColor>
@@ -24,8 +24,8 @@ class Usuario : public QObject
     // Ícone: cor de fundo e desenho (letra, escudo, estrela, raio, coracao, controle).
     Q_PROPERTY(QColor corIcone READ corIcone WRITE setCorIcone NOTIFY perfilChanged)
     Q_PROPERTY(QString desenhoIcone READ desenhoIcone WRITE setDesenhoIcone NOTIFY perfilChanged)
-    // ID Aspis (AS-0000-0000-0000): criado na primeira vez, guardado no perfil.
-    Q_PROPERTY(QString idAspis READ idAspis NOTIFY perfilChanged)
+    // ID do usuário (LB-0000-0000-0000): criado na primeira vez, guardado no perfil.
+    Q_PROPERTY(QString idUsuario READ idUsuario NOTIFY perfilChanged)
     Q_PROPERTY(bool primeiroBootConcluido READ primeiroBootConcluido WRITE setPrimeiroBootConcluido NOTIFY primeiroBootConcluidoChanged)
 
 public:
@@ -46,8 +46,8 @@ public:
     bool primeiroBootConcluido() const;
     void setPrimeiroBootConcluido(bool concluido);
 
-    QString idAspis() const;
-    // Troca o ID Aspis por um novo.
+    QString idUsuario() const;
+    // Troca o ID do usuário por um novo.
     Q_INVOKABLE void emitirNovoId();
     static QString gerarId();
 

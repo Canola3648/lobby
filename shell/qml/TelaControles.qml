@@ -2,7 +2,7 @@
 // controles conectados com o número de cada jogador; à direita, Mudar ordem,
 // Procurar controles (vibra), Sincronizar novos controles (Bluetooth) e Fechar.
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 Item {
     id: tela
@@ -62,7 +62,7 @@ Item {
                 x: 12; anchors.verticalCenter: parent.verticalCenter
                 width: 28; height: 28
                 sourceSize: Qt.size(56, 56)
-                source: "qrc:/aspis/icones/controles.svg"
+                source: "qrc:/lblaunch/icones/controles.svg"
             }
             Text {
                 anchors { left: icone.right; leftMargin: 12; verticalCenter: parent.verticalCenter }
@@ -290,7 +290,7 @@ Item {
                         anchors.horizontalCenter: parent.horizontalCenter
                         width: 112; height: 64
                         sourceSize: Qt.size(224, 128)
-                        source: "qrc:/aspis/dispositivos/" + (modelData.familia === "generico" ? "xbox" : modelData.familia) + ".svg"
+                        source: "qrc:/lblaunch/dispositivos/" + (modelData.familia === "generico" ? "xbox" : modelData.familia) + ".svg"
                     }
                     Text {
                         width: parent.width
@@ -313,7 +313,7 @@ Item {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: 112; height: 64
                 sourceSize: Qt.size(224, 128)
-                source: "qrc:/aspis/dispositivos/teclado.svg"
+                source: "qrc:/lblaunch/dispositivos/teclado.svg"
             }
             Text {
                 objectName: "semControles"

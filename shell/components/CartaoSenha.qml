@@ -1,7 +1,7 @@
 // Cartão de senha do administrador (pedidos do polkit). Aparece por cima de
 // qualquer tela; senha errada faz o cartão balançar e limpa o campo.
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 Rectangle {
     id: cartaoSenha

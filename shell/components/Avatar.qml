@@ -1,7 +1,7 @@
 // Ícone de usuário: cor de fundo + desenho (ou a inicial do apelido).
 // Administrador: anel dourado por dentro da borda.
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 Rectangle {
     id: avatar
@@ -30,7 +30,7 @@ Rectangle {
         anchors.centerIn: parent
         width: Math.round(avatar.tamanho * 0.58); height: width
         sourceSize: Qt.size(width * 2, height * 2)
-        source: visible ? "qrc:/aspis/avatar/" + avatar.desenho + ".svg" : ""
+        source: visible ? "qrc:/lblaunch/avatar/" + avatar.desenho + ".svg" : ""
     }
     // Anel de administrador (dourado, com uma sombra fina por dentro).
     Rectangle {

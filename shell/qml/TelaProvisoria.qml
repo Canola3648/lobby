@@ -1,6 +1,6 @@
 // Tela provisória para atalhos que ainda não existem (fases 4 a 6).
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 Item {
     id: tela

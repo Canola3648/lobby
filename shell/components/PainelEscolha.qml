@@ -1,7 +1,7 @@
 // Painel de escolha que sobe de baixo (mockup: "Quem pode ver..."): lista de
 // opções com a atual marcada. A escolhe e fecha; B fecha sem mudar.
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 Rectangle {
     id: painel

@@ -1,7 +1,7 @@
 // Home: seleção inicial, rolagem estilo Netflix, atalhos e volta ao último jogo.
 import QtQuick
 import QtTest
-import Aspis.Shell
+import Lobby.Shell
 
 Item {
     id: raiz

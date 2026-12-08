@@ -2,7 +2,7 @@
 // "Em destaque" (as 3 mais novas) e "Mais recentes". A abre a notícia; Y ou
 // "Procurar canais" abre a lista de canais, onde A segue ou deixa de seguir.
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 Item {
     id: tela
@@ -92,7 +92,7 @@ Item {
                     x: 16; anchors.verticalCenter: parent.verticalCenter
                     width: 28; height: 28
                     sourceSize: Qt.size(56, 56)
-                    source: "qrc:/aspis/icones/novidades.svg"
+                    source: "qrc:/lblaunch/icones/novidades.svg"
                 }
                 Text {
                     anchors { left: icone.right; leftMargin: 14; verticalCenter: parent.verticalCenter }

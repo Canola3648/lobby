@@ -1,5 +1,5 @@
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 Column {
     id: secao

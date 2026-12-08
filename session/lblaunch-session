@@ -1,15 +1,15 @@
 #!/bin/sh
-# aspis-session: inicia a sessão Aspis.
+# lblaunch-session: inicia a sessão Lobby.
 #
 # O ambiente roda sempre no cage (leve, funciona em qualquer GPU com
 # OpenGL ES). O gamescope não existe no Debian 13; quando estiver instalado
 # e a GPU tiver Vulkan de verdade, ele é usado por jogo, pelo launcher, e
-# não pela sessão. ASPIS_CAMADA=gamescope ainda força a sessão inteira no
-# gamescope, para testes. "aspis-session --detectar" mostra a escolha, o
+# não pela sessão. LBLAUNCH_CAMADA=gamescope ainda força a sessão inteira no
+# gamescope, para testes. "lblaunch-session --detectar" mostra a escolha, o
 # motivo e se o gamescope por jogo está disponível.
 set -u
 
-SHELL_ASPIS="${ASPIS_SHELL:-$(command -v aspis-shell || echo /usr/bin/aspis-shell)}"
+SHELL_LOBBY="${LBLAUNCH_SHELL:-$(command -v lblaunch || echo /usr/bin/lblaunch)}"
 
 vulkan_de_verdade() {
     command -v vulkaninfo >/dev/null 2>&1 || return 1
@@ -21,8 +21,8 @@ vulkan_de_verdade() {
 }
 
 detectar() {
-    if [ -n "${ASPIS_CAMADA:-}" ]; then
-        echo "$ASPIS_CAMADA forçado por ASPIS_CAMADA"
+    if [ -n "${LBLAUNCH_CAMADA:-}" ]; then
+        echo "$LBLAUNCH_CAMADA forçado por LBLAUNCH_CAMADA"
     else
         echo "cage padrão do ambiente"
     fi
@@ -46,10 +46,10 @@ fi
 
 escolha=$(detectar)
 camada=${escolha%% *}
-echo "aspis-session: usando $camada (${escolha#* })" >&2
+echo "lblaunch-session: usando $camada (${escolha#* })" >&2
 
-export XDG_CURRENT_DESKTOP=Aspis
-export XDG_SESSION_DESKTOP=aspis
+export XDG_CURRENT_DESKTOP=Lobby
+export XDG_SESSION_DESKTOP=lblaunch
 export XDG_SESSION_TYPE=wayland
 # Pastas padrão XDG no idioma do sistema (Imagens, Vídeos, Downloads...):
 # entrando direto pelo tty1, nenhum ambiente gráfico cria elas antes.
@@ -73,10 +73,10 @@ export SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1
 case "$camada" in
     gamescope)
         # Tela cheia na resolução nativa; o shell escala o conteúdo de 1280x720.
-        exec gamescope -f -e -- "$SHELL_ASPIS"
+        exec gamescope -f -e -- "$SHELL_LOBBY"
         ;;
     *)
         # -s: permite trocar de terminal (Ctrl+Alt+F2...) para recuperação.
-        exec cage -s -d -- "$SHELL_ASPIS"
+        exec cage -s -d -- "$SHELL_LOBBY"
         ;;
 esac

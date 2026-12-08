@@ -82,8 +82,9 @@ void Galeria::atualizar()
             if (!video && !ehImagem(f.fileName()))
                 continue;
             const QString origem = origemDoArquivo(f.fileName());
-            QString nome = QStringLiteral("Aspis");
-            if (!origem.isEmpty() && origem != QLatin1String("Aspis")) {
+            QString nome = QStringLiteral("Lobby");
+            // "Aspis_..." são capturas do nome antigo do projeto.
+            if (!origem.isEmpty() && origem != QLatin1String("Lobby") && origem != QLatin1String("Aspis")) {
                 const QString n = Biblioteca::instancia()->nome(origem);
                 nome = n.isEmpty() ? origem : n;
             }
@@ -91,7 +92,7 @@ void Galeria::atualizar()
             lista.append({ { { QStringLiteral("caminho"), f.absoluteFilePath() },
                              { QStringLiteral("url"), QUrl::fromLocalFile(f.absoluteFilePath()).toString() },
                              { QStringLiteral("nome"), nome },
-                             { QStringLiteral("origem"), origem.isEmpty() ? QStringLiteral("Aspis") : origem },
+                             { QStringLiteral("origem"), origem.isEmpty() ? QStringLiteral("Lobby") : origem },
                              { QStringLiteral("data"), br.toString(quando, QStringLiteral("dd/MM/yyyy HH:mm")) },
                              { QStringLiteral("video"), video } },
                            quando });

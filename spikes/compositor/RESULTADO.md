@@ -4,14 +4,14 @@ Data: 2026-12-08. Máquina: i5-4590 + Intel HD 4600, Debian 13, Qt 6.8.2, Mesa 2
 
 ## Pergunta
 O cage é um compositor kiosk: mostra um app por vez em tela cheia e não deixa
-o shell desenhar a Home por cima de um jogo. Dá para o próprio aspis-shell ser
+o shell desenhar a Home por cima de um jogo. Dá para o próprio lblaunch ser
 o compositor no caminho "PC fraco"?
 
 ## Como foi testado
-1. `aspis-spike-compositor` rodando direto no KMS/DRM do tty (`QT_QPA_PLATFORM=eglfs`),
-   socket `wayland-aspis`, com xdg-shell.
-2. `aspis-shell` aberto como cliente Wayland (`QT_QPA_PLATFORM=wayland`), no papel do "jogo".
-3. Com `ASPIS_SPIKE_CAPTURA=<pasta>`, o spike salva capturas alternando a camada Home.
+1. `lblaunch-spike-compositor` rodando direto no KMS/DRM do tty (`QT_QPA_PLATFORM=eglfs`),
+   socket `wayland-lblaunch`, com xdg-shell.
+2. `lblaunch` aberto como cliente Wayland (`QT_QPA_PLATFORM=wayland`), no papel do "jogo".
+3. Com `LBLAUNCH_SPIKE_CAPTURA=<pasta>`, o spike salva capturas alternando a camada Home.
 
 ## Resultado
 - eglfs_kms sobe na HD 4600 com OpenGL ES 3.2 (Mesa crocus), 1920×1080 na HDMI, vsync 60 Hz.

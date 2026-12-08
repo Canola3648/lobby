@@ -1,7 +1,7 @@
 // Linha com valor ajustável por Esquerda/Direita (ex.: dia, hora). O valor
 // aparece entre setas; o mouse clica nas setas.
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 AreaFocavel {
     id: linha

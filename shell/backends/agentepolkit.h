@@ -1,4 +1,4 @@
-// AgentePolkit: o próprio Aspis é o agente de autenticação do polkit. Quando
+// AgentePolkit: o próprio Lobby é o agente de autenticação do polkit. Quando
 // algo protegido é pedido (fuso horário, apelido do aparelho, criar usuário,
 // atualizar o sistema...), o polkit chama este agente e o Main mostra o
 // cartão de senha (CartaoSenha). Senha errada: o cartão balança e pede de novo.

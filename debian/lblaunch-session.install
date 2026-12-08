@@ -1,0 +1,4 @@
+usr/bin/lblaunch-session
+usr/share/wayland-sessions/lblaunch.desktop
+usr/sbin/lblaunch-autologin
+etc/profile.d/lblaunch.sh

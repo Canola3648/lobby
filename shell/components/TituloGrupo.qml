@@ -1,6 +1,6 @@
 // Título de grupo numa lista de configurações (ex.: "Estado da conexão").
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 Item {
     id: grupo

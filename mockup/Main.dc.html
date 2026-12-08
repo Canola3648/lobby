@@ -82,7 +82,7 @@ a{color:#bbb}a:hover{color:#fff}
           <div style="flex: 1">
             <button onClick="{{openKb}}" aria-label="Editar apelido" style="display: flex; justify-content: space-between; align-items: center; width: 100%; background: #232327; border: 3px solid {{accent}}; color: #EDEDF0; padding: 14px 18px; font-size: 28px; font-weight: 500"><span>{{nick}}</span><svg width="20" height="20" viewBox="0 0 24 24" fill="#EDEDF0" aria-hidden="true"><path d="M4 20l1-5L15.5 4.5a2 2 0 0 1 3 3L8 18z"/></svg></button>
             <div style="display: flex; justify-content: space-between; align-items: center; padding: 16px 18px; border-bottom: 1px solid #47474E; color: #D7D7DD; font-size: 18px"><span>Offline</span><span style="width: 24px; height: 24px; border-radius: 50%; border: 2px solid #C9C9D0; box-sizing: border-box; font-size: 13px; display: inline-flex; align-items: center; justify-content: center">?</span></div>
-            <div style="padding: 14px 18px; font-size: 15px; color: #C9C9D0">ID Aspis: <span style="font-size: 18px; color: #EDEDF0">{{aspisId}}</span></div>
+            <div style="padding: 14px 18px; font-size: 15px; color: #C9C9D0">ID do usuário: <span style="font-size: 18px; color: #EDEDF0">{{idUsuario}}</span></div>
           </div>
         </div>
         <div style="display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: #A5A5AD; border-left: 3px solid #6a6a72; padding-left: 8px; margin-bottom: 8px"><span>Histórico de jogo</span><span style="width: 22px; height: 22px; border-radius: 50%; border: 2px solid #A5A5AD; box-sizing: border-box; font-size: 12px; display: inline-flex; align-items: center; justify-content: center">?</span></div>
@@ -508,7 +508,7 @@ class Component extends DCLogic {
   constructor(props) {
     super(props);
     let start = 'lock';
-    try { if (window.localStorage.getItem('aspis-skip-lock') === '1') { start = 'home'; window.localStorage.removeItem('aspis-skip-lock'); } } catch (e) {}
+    try { if (window.localStorage.getItem('lobby-skip-lock') === '1') { start = 'home'; window.localStorage.removeItem('lobby-skip-lock'); } } catch (e) {}
     this.state = { screen: start, lockStep: 0, game: 0, dock: -1, sec: 0, row: 0, cart: 0, presses: 0, power: false };
   }
   go(screen, extra) { this.setState(Object.assign({ screen: screen, sec: 0, row: 0, power: false }, extra || {})); }
@@ -516,7 +516,7 @@ class Component extends DCLogic {
     const s = this.state;
     const A = this.props.accent ?? '#58D8A4';
     const nick = s.nick || 'Maou';
-    const aspisId = s.aspisId || 'AS-0000-0000-0000';
+    const idUsuario = s.idUsuario || 'AS-0000-0000-0000';
     const avBg = s.avBg || '#E0683A';
     const avGlyph = s.avGlyph || 'letra';
     const GAMES = [['Jogo 1', '#C2552B'], ['Jogo 2', '#2F5FD0'], ['Jogo 3', '#7A44C9']];
@@ -526,7 +526,7 @@ class Component extends DCLogic {
       pick: () => this.setState({ game: i, dock: -1 })
     }));
     const DOCK = [
-      ['online', 'Navegador', 'Navegador'], ['news', 'Novidades', null], ['shop', 'Loja Aspis', 'Loja Aspis'],
+      ['online', 'Navegador', 'Navegador'], ['news', 'Novidades', null], ['shop', 'Loja', 'Loja'],
       ['gallery', 'Galeria', null], ['cards', 'Cartuchos digitais', null], ['pads', 'Controles', null],
       ['share', 'Jogo compartilhado', 'Jogo compartilhado'], ['settings', 'Configurações do sistema', null], ['power', 'Energia', null]
     ];
@@ -548,7 +548,7 @@ class Component extends DCLogic {
       { label: 'Populares', msg: 'Os jogos que seus amigos jogarem serão exibidos de acordo com o histórico de jogo.' },
       { label: 'Convites para jogar online', msg: 'Aqui você verá os convites de amigos que lhe convidarem para jogar partidas online em softwares compatíveis.' },
       { label: 'Sugestões de amizade', msg: 'Se você tiver amigos em jogos para celular que também usam o sistema, eles aparecerão aqui como sugestões de amizade.' },
-      { label: 'Adicionar amigo', rows: [['Solicitações de amizade recebidas'], ['Procurar usuários próximos'], ['Procurar usuários com quem jogou'], ['Procurar por ID Aspis', '', 'Seu ID Aspis: ' + aspisId], ['Solicitações de amizade enviadas']] },
+      { label: 'Adicionar amigo', rows: [['Solicitações de amizade recebidas'], ['Procurar usuários próximos'], ['Procurar usuários com quem jogou'], ['Procurar por ID do usuário', '', 'Seu ID do usuário: ' + idUsuario], ['Solicitações de amizade enviadas']] },
       { label: 'Configurações de usuário', rows: [['#Configurações de perfil'], ['Apelido', nick, '', 'kb'], ['Editar ícone', '', '', 'icon'], ['Configurações do histórico de jogo', '', '', 'history'], ['#Configurações de amigos'], ['Configurações de amigos', '', '', 'friends'], ['Gerenciar lista de usuários bloqueados'], ['#Galeria'], ['Publicações em redes sociais'], ['#Ajuda ao usuário'], ['Código para o serviço de atendimento']] }
     ];
     const SETTINGS = [
@@ -564,7 +564,7 @@ class Component extends DCLogic {
       { label: 'Avatar', rows: [['Criar ou editar um avatar', '', 'Crie seus próprios avatares para usar em softwares compatíveis.']] },
       { label: 'Figuras NFC', rows: [['Registrar proprietário e apelido'], ['Apagar dados de jogo'], ['Formatar figura']] },
       { label: 'Temas', rows: [['Claro'], ['Escuro', 'Ativo']] },
-      { label: 'Notificações', rows: [['Notificações de downloads concluídos', 'Sim'], ['Notificações de amigos'], ['Notificações do Aspis Online'], ['Notificações de alarme', '', 'Após configurar um alarme, você receberá uma notificação na data e hora escolhidas.'], ['Som das notificações', 'Sim']] },
+      { label: 'Notificações', rows: [['Notificações de downloads concluídos', 'Sim'], ['Notificações de amigos'], ['Notificações do Serviço online'], ['Notificações de alarme', '', 'Após configurar um alarme, você receberá uma notificação na data e hora escolhidas.'], ['Som das notificações', 'Sim']] },
       { label: 'Modo repouso', rows: [['Automático', '10 minutos'], ['Suspender ao reproduzir conteúdo', 'Não', 'Evita que o modo repouso automático seja ativado durante vídeos. O console entrará em repouso depois de quatro horas.'], ['Manter conexão à internet ativa no modo repouso', 'Sim'], ['Sair se o carregador for desconectado', 'Sim']] },
       { label: 'Controles e sensores', rows: [['Mudar ordem ou modo de segurar'], ['Mudar o mapeamento dos botões', '', 'Personalize o mapeamento dos botões de cada controle e salve para usar depois.'], ['Vibração dos controles', 'Sim'], ['Atualizar controles'], ['Calibrar botões analógicos'], ['Calibrar sensores de movimento'], ['Sensibilidade da tela tátil', 'Padrão'], ['Testar dispositivos de entrada'], ['Dessincronizar controles']] },
       { label: 'Sistema', rows: [['Atualização do sistema', '', 'Versão atual: 0.1.0'], ['Apelido do console', 'Console de Maou'], ['Idioma', 'Português'], ['Região', 'Américas'], ['Data e hora'], ['Bateria do console (%)', 'Sim'], ['Som', 'Estéreo'], ['Teclado USB', 'Português'], ['Mudar esquema de cores', 'Padrão'], ['Zoom', 'Não'], ['Atualizações automáticas de softwares', 'Sim'], ['Transferir para outro console'], ['Opções de formatação']] }
@@ -609,8 +609,8 @@ class Component extends DCLogic {
     const GAL = [
       ['Jogo 1', '#C2552B', 0, '07/12/2026 17:01'], ['Jogo 1', '#A8492A', 30, '07/12/2026 16:58'], ['Jogo 2', '#2F5FD0', 0, '06/12/2026 21:14'],
       ['Jogo 3', '#7A44C9', 0, '06/12/2026 20:40'], ['Jogo 3', '#6A3BB0', 0, '06/12/2026 20:39'], ['Jogo 2', '#2A52B5', 29, '05/12/2026 19:02'],
-      ['Aspis', '#3A3A40', 0, '05/12/2026 18:30'], ['Jogo 1', '#B9612F', 0, '04/12/2026 22:10'], ['Jogo 3', '#5E3699', 15, '03/12/2026 13:44'],
-      ['Jogo 2', '#3768DB', 0, '02/12/2026 10:05'], ['Aspis', '#44444B', 0, '01/12/2026 09:12'], ['Jogo 1', '#CF6A3B', 0, '30/11/2026 23:51'],
+      ['Lobby', '#3A3A40', 0, '05/12/2026 18:30'], ['Jogo 1', '#B9612F', 0, '04/12/2026 22:10'], ['Jogo 3', '#5E3699', 15, '03/12/2026 13:44'],
+      ['Jogo 2', '#3768DB', 0, '02/12/2026 10:05'], ['Lobby', '#44444B', 0, '01/12/2026 09:12'], ['Jogo 1', '#CF6A3B', 0, '30/11/2026 23:51'],
       ['Jogo 3', '#8452D3', 0, '29/11/2026 18:20'], ['Jogo 2', '#2B57C2', 0, '28/11/2026 15:33'], ['Jogo 1', '#B65028', 30, '27/11/2026 21:07'],
       ['Jogo 2', '#3463CC', 0, '26/11/2026 11:11']
     ];
@@ -626,20 +626,20 @@ class Component extends DCLogic {
     const toGallery = () => this.setState({ screen: 'gallery' });
     const viewHints = [{ btn: 'A', text: 'Editar e publicar', act: () => {} }, { btn: 'Y', text: 'Detalhes', act: () => {} }, { btn: 'B', text: 'Voltar', act: toGallery }];
     const CHANNELS = [
-      { name: 'Novidades do Aspis', pub: 'Aspis', color: A, ink: '#1E1E22', initial: 'A', isNew: false },
+      { name: 'Novidades do Lobby', pub: 'Lobby', color: A, ink: '#1E1E22', initial: 'A', isNew: false },
       { name: '[Jogo 2]', pub: '[Desenvolvedora]', color: '#2F5FD0', ink: '#fff', initial: 'J', isNew: true },
-      { name: 'Loja Aspis', pub: 'Aspis', color: '#FF9B4A', ink: '#1E1E22', initial: 'L', isNew: false },
+      { name: 'Loja', pub: 'Lobby', color: '#FF9B4A', ink: '#1E1E22', initial: 'L', isNew: false },
       { name: '[Jogo 3]', pub: '[Desenvolvedora]', color: '#7A44C9', ink: '#fff', initial: 'J', isNew: false },
       { name: '[Jogo 1]', pub: '[Desenvolvedora]', color: '#C2552B', ink: '#fff', initial: 'J', isNew: false }
     ];
     const follows = s.follows || [true, false, true, false, false];
     const chIcon = (c, size) => 'width: ' + size + 'px; height: ' + size + 'px; border-radius: 50%; flex-shrink: 0; background: ' + c.color + '; color: ' + c.ink + '; font-size: ' + Math.round(size * 0.42) + 'px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center';
     const NEWS = [
-      { art: 'Bem-vindo ao Aspis', title: 'Conheça a nova Home do Aspis e tudo o que dá para fazer só com o controle', color: '#2E5E54', ch: 0, badge: false },
-      { art: '[Jogo 2]', title: '[Jogo 2] já está disponível na Loja Aspis', color: '#2F5FD0', ch: 1, badge: true },
+      { art: 'Bem-vindo ao Lobby', title: 'Conheça a nova Home do Lobby e tudo o que dá para fazer só com o controle', color: '#2E5E54', ch: 0, badge: false },
+      { art: '[Jogo 2]', title: '[Jogo 2] já está disponível na Loja', color: '#2F5FD0', ch: 1, badge: true },
       { art: 'Atualização 0.1.1', title: 'Atualização do sistema traz o novo teclado virtual com acentos e cedilha', color: '#3E3E66', ch: 0, badge: false },
       { art: 'Dica', title: 'Use L e R para mover o cursor quando estiver digitando no teclado virtual', color: '#5A4A2A', ch: 0, badge: false },
-      { art: 'Promoção', title: '[Jogos em promoção na Loja Aspis esta semana]', color: '#B8782A', ch: 2, badge: false },
+      { art: 'Promoção', title: '[Jogos em promoção na Loja esta semana]', color: '#B8782A', ch: 2, badge: false },
       { art: '[Jogo 3]', title: '[Novidade sobre o Jogo 3]', color: '#7A44C9', ch: 3, badge: true }
     ];
     const nsel = s.newsSel || 0;
@@ -694,12 +694,12 @@ class Component extends DCLogic {
     const HISTORY = s.histCleared ? [] : [{ name: 'Jogo 1', hours: 20, color: '#C2552B' }, { name: 'Jogo 2', hours: 20, color: '#2F5FD0' }, { name: 'Jogo 3', hours: 10, color: '#7A44C9' }];
     const WHO = ['Todos os amigos', 'Melhores amigos', 'Nenhum'];
     const SUBS = {
-      friends: { title: 'Configurações de amigos', top: 'Seu ID Aspis: ' + aspisId, topLeft: false, back: () => this.setState({ screen: 'profile', sec: 6 }), rows: [
+      friends: { title: 'Configurações de amigos', top: 'Seu ID do usuário: ' + idUsuario, topLeft: false, back: () => this.setState({ screen: 'profile', sec: 6 }), rows: [
         { id: 'fOnline', label: 'Quem pode ver se você está online?', kind: 'choice', opts: WHO, sheetNote: 'Essas informações poderão ser vistas pelos usuários do grupo selecionado e por outros usuários que usam o mesmo console.', note: 'Você pode escolher se quer que seus amigos vejam ou não que você está online. No entanto, não é possível jogar partidas online com amigos que não possam ver que você está online.' },
         { id: 'fReq', label: 'Receber solicitações de amizade', kind: 'toggle' },
         { id: 'fNotif', label: 'Configurações das notificações de amigos', kind: 'link', to: 'friendNotif' },
         { gap: true },
-        { id: 'fNew', label: 'Emitir novo ID Aspis', kind: 'dialog', note: 'O seu ID Aspis será alterado.', dlg: 'O seu ID Aspis será emitido novamente.\nNão será possível receber outro ID por 30 dias.', okLabel: 'Novo ID' }
+        { id: 'fNew', label: 'Emitir novo ID do usuário', kind: 'dialog', note: 'O seu ID do usuário será alterado.', dlg: 'O seu ID do usuário será emitido novamente.\nNão será possível receber outro ID por 30 dias.', okLabel: 'Novo ID' }
       ] },
       friendNotif: { title: 'Notificações de amigos', top: 'Você apenas receberá notificações de amigos quando estiver online.', topLeft: true, back: () => this.setState({ subId: 'friends', subRow: 2 }), rows: [
         { id: 'nReq', label: 'Solicitações de amizade', kind: 'toggle' },
@@ -733,7 +733,7 @@ class Component extends DCLogic {
     const sheet = { title: sheetDef ? sheetDef.label : '', note: sheetDef ? (sheetDef.sheetNote || '') : '', hasNote: !!(sheetDef && sheetDef.sheetNote),
       opts: sheetDef ? sheetDef.opts.map((label, i) => ({ label: label, sel: sheetCur === i, style: 'display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left; background: ' + (sheetCur === i ? '#2B2B2F' : 'none') + '; color: ' + (sheetCur === i ? A : '#EDEDF0') + '; font-size: 19px; padding: 14px 18px; border: 3px solid ' + (sheetCur === i ? A : 'transparent') + '; box-shadow: ' + (sheetCur === i ? 'none' : 'inset 0 -1px 0 #4A4A52'), pick: () => setVal(sheetDef.id, i) })) : [] };
     const dlgDef = s.subDlg ? subDef.rows.find((r) => r.id === s.subDlg) : null;
-    const dlg = { text: dlgDef ? dlgDef.dlg : '', okLabel: dlgDef ? dlgDef.okLabel : '', ok: () => { const n = (s.idCount || 0) + 1; const d = String(1000 + n * 4271).slice(-4); this.setState({ aspisId: 'AS-' + d + '-' + String(5000 + n * 1373).slice(-4) + '-' + String(2000 + n * 3911).slice(-4), idCount: n, subDlg: null }); } };
+    const dlg = { text: dlgDef ? dlgDef.dlg : '', okLabel: dlgDef ? dlgDef.okLabel : '', ok: () => { const n = (s.idCount || 0) + 1; const d = String(1000 + n * 4271).slice(-4); this.setState({ idUsuario: 'AS-' + d + '-' + String(5000 + n * 1373).slice(-4) + '-' + String(2000 + n * 3911).slice(-4), idCount: n, subDlg: null }); } };
     const subRowDefs = subDef.rows.filter((r) => !r.gap);
     const back = () => this.go('home');
     let hints = [{ btn: 'B', text: 'Voltar', act: back }, { btn: 'A', text: 'OK', act: () => {} }];
@@ -769,7 +769,7 @@ class Component extends DCLogic {
     return {
       accent: A, userAdmin: this.props.admin ?? true, devLabel: DEVS[devIdx][1], devPortatil: devId === 'portatil', devXbox: devId === 'xbox', devPlay: devId === 'playstation', devNintendo: devId === 'nintendo', devTeclado: devId === 'teclado', cycleDev: () => this.setState({ dev: DEVS[(devIdx + 1) % DEVS.length][0] }),
       isHome: s.screen === 'home', isSplit: isProfile || isSettings, isProfile: isProfile, isSettings: isSettings,
-      isCards: s.screen === 'cards', isPads: s.screen === 'pads', isPlaceholder: s.screen === 'placeholder', isLock: s.screen === 'lock', isGallery: s.screen === 'gallery', aspisId: aspisId, isSub: s.screen === 'sub', sub: { title: subDef.title, top: subDef.top, topStyle: subDef.topLeft ? 'font-size: 16px; color: #D7D7DD; margin: 6px 18px 14px' : 'font-size: 14px; color: #C9C9D0; text-align: right; margin: 6px 18px 8px', rows: subRows }, showSubSheet: s.screen === 'sub' && !!s.subSheet, sheet: sheet, closeSubSheet: () => this.setState({ subSheet: null }), showSubDlg: s.screen === 'sub' && !!s.subDlg, dlg: dlg, closeSubDlg: () => this.setState({ subDlg: null }), nick: nick, avBg: avBg, avGlyph: avGlyph, isIconEdit: s.screen === 'iconEdit', goIconEdit: openIconFn, draftBg: draftBg, draftGlyph: draftGlyph, iconRow0: rowBtn(iconRow === 0), iconRow1: rowBtn(iconRow === 1), showGlyphs: iconRow === 0, showColors: iconRow === 1, pickGlyphRow: () => this.setState({ iconRow: 0 }), pickColorRow: () => this.setState({ iconRow: 1 }), glyphOpts: glyphOpts, colorOpts: colorOpts, saveIcon: saveIcon, kbOpen: !!s.kb, openKb: openKbFn, kbKeys: kbKeys, kbBefore: kbText.slice(0, kbCaret), kbAfter: kbText.slice(kbCaret), kbCounter: kbText.length + '/' + KB_MAX, kbHint: s.kbMsg || '', kbCancel: () => this.setState({ kb: false, kbText: null, kbCaret: null, kbMsg: '' }), isNews: s.screen === 'news', isChannels: s.screen === 'channels', isArticle: s.screen === 'article', featuredNews: newsCards.slice(0, 3), recentNews: newsCards.slice(3), art: art, channels: channels, chanFilters: chanFilters, goChannels: () => this.setState({ screen: 'channels' }), isViewer: s.screen === 'viewer', gallery: gallery, galCount: GAL.length, view: view, viewHints: viewHints,
+      isCards: s.screen === 'cards', isPads: s.screen === 'pads', isPlaceholder: s.screen === 'placeholder', isLock: s.screen === 'lock', isGallery: s.screen === 'gallery', idUsuario: idUsuario, isSub: s.screen === 'sub', sub: { title: subDef.title, top: subDef.top, topStyle: subDef.topLeft ? 'font-size: 16px; color: #D7D7DD; margin: 6px 18px 14px' : 'font-size: 14px; color: #C9C9D0; text-align: right; margin: 6px 18px 8px', rows: subRows }, showSubSheet: s.screen === 'sub' && !!s.subSheet, sheet: sheet, closeSubSheet: () => this.setState({ subSheet: null }), showSubDlg: s.screen === 'sub' && !!s.subDlg, dlg: dlg, closeSubDlg: () => this.setState({ subDlg: null }), nick: nick, avBg: avBg, avGlyph: avGlyph, isIconEdit: s.screen === 'iconEdit', goIconEdit: openIconFn, draftBg: draftBg, draftGlyph: draftGlyph, iconRow0: rowBtn(iconRow === 0), iconRow1: rowBtn(iconRow === 1), showGlyphs: iconRow === 0, showColors: iconRow === 1, pickGlyphRow: () => this.setState({ iconRow: 0 }), pickColorRow: () => this.setState({ iconRow: 1 }), glyphOpts: glyphOpts, colorOpts: colorOpts, saveIcon: saveIcon, kbOpen: !!s.kb, openKb: openKbFn, kbKeys: kbKeys, kbBefore: kbText.slice(0, kbCaret), kbAfter: kbText.slice(kbCaret), kbCounter: kbText.length + '/' + KB_MAX, kbHint: s.kbMsg || '', kbCancel: () => this.setState({ kb: false, kbText: null, kbCaret: null, kbMsg: '' }), isNews: s.screen === 'news', isChannels: s.screen === 'channels', isArticle: s.screen === 'article', featuredNews: newsCards.slice(0, 3), recentNews: newsCards.slice(3), art: art, channels: channels, chanFilters: chanFilters, goChannels: () => this.setState({ screen: 'channels' }), isViewer: s.screen === 'viewer', gallery: gallery, galCount: GAL.length, view: view, viewHints: viewHints,
       viewPrev: () => this.setState({ galSel: (gsel - 1 + GAL.length) % GAL.length }), viewNext: () => this.setState({ galSel: (gsel + 1) % GAL.length }),
       showFooter: s.screen !== 'lock' && s.screen !== 'viewer' && !s.kb, showPower: !!s.power,
       placeholderTitle: s.placeholderTitle || '',

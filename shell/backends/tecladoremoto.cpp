@@ -27,7 +27,7 @@ bool TecladoRemoto::registrar()
     if (!sessao.isConnected())
         return false;
     return sessao.registerObject(QStringLiteral("/Teclado"), this, QDBusConnection::ExportScriptableSlots)
-        && sessao.registerService(QStringLiteral("org.aspis.Shell"));
+        && sessao.registerService(QStringLiteral("org.lblaunch.Shell"));
 }
 
 QString TecladoRemoto::PedirTexto(const QString &pergunta, const QString &texto, bool senha)
@@ -35,7 +35,7 @@ QString TecladoRemoto::PedirTexto(const QString &pergunta, const QString &texto,
     if (!calledFromDBus())
         return {};
     if (m_pedindo) {
-        sendErrorReply(QStringLiteral("org.aspis.Teclado.Ocupado"), QStringLiteral("O teclado já está aberto."));
+        sendErrorReply(QStringLiteral("org.lblaunch.Teclado.Ocupado"), QStringLiteral("O teclado já está aberto."));
         return {};
     }
     setDelayedReply(true);
@@ -60,6 +60,6 @@ void TecladoRemoto::cancelar()
     if (!m_pedindo)
         return;
     m_pedindo = false;
-    QDBusConnection::sessionBus().send(m_pendente.createErrorReply(QStringLiteral("org.aspis.Teclado.Cancelado"), QStringLiteral("Cancelado.")));
+    QDBusConnection::sessionBus().send(m_pendente.createErrorReply(QStringLiteral("org.lblaunch.Teclado.Cancelado"), QStringLiteral("Cancelado.")));
     emit pedindoChanged();
 }

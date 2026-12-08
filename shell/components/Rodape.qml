@@ -1,7 +1,7 @@
 // Rodapé padrão: silhueta do dispositivo em uso à esquerda e dicas de botão
 // à direita. Os glifos trocam sozinhos com o dispositivo (controle tem prioridade).
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 Item {
     id: rodape
@@ -26,7 +26,7 @@ Item {
         sourceSize: Qt.size(112, 64)
         // Genérico usa o desenho do Xbox.
         readonly property string arquivo: Entrada.nomeDispositivo === "generico" ? "xbox" : Entrada.nomeDispositivo
-        source: "qrc:/aspis/dispositivos/" + arquivo + ".svg"
+        source: "qrc:/lblaunch/dispositivos/" + arquivo + ".svg"
     }
 
     Row {

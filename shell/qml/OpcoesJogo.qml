@@ -4,7 +4,7 @@
 // Linux: pacote e versão, atualização pelo sistema, gamescope por jogo,
 // apagar o software (os dados salvos ficam) e onde estão os dados salvos.
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 Item {
     id: opcoes

@@ -1,6 +1,6 @@
 // Subtela do apelido (Página do usuário).
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 Column {
     id: pagina

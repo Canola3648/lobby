@@ -1,7 +1,7 @@
 // Linha de escolha ligada a uma preferência (Configuracoes): A abre o painel
 // com as opções; o valor mostrado é o rótulo da opção atual.
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 LinhaConfiguracao {
     id: linha

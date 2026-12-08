@@ -1,8 +1,8 @@
 // Página do usuário (mockup: tela dividida, como as Configurações). Perfil,
 // histórico de jogo e as seções de amigos, que ficam prontas para quando
-// existir o Aspis Online.
+// existir o Serviço online.
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 TelaConfiguracoes {
     objectName: "telaUsuario"

@@ -1,7 +1,7 @@
 // Home: usuário e status no topo, fileira fixa de 12 tiles com rolagem
 // estilo Netflix, 9 atalhos redondos e o rodapé.
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 Item {
     id: tela
@@ -23,7 +23,7 @@ Item {
     readonly property var atalhos: [
         { id: "navegador", nome: "Navegador" },
         { id: "novidades", nome: "Novidades" },
-        { id: "loja", nome: "Loja Aspis" },
+        { id: "loja", nome: "Loja" },
         { id: "galeria", nome: "Galeria" },
         { id: "cartuchos", nome: "Cartuchos digitais" },
         { id: "controles", nome: "Controles" },
@@ -280,7 +280,7 @@ Item {
                         anchors.centerIn: parent
                         width: 28; height: 28
                         sourceSize: Qt.size(56, 56)
-                        source: "qrc:/aspis/icones/" + atalho.modelData.id + ".svg"
+                        source: "qrc:/lblaunch/icones/" + atalho.modelData.id + ".svg"
                     }
                 }
             }

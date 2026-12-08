@@ -3,7 +3,7 @@
 // visualizador em tela cheia; Y filtra; X entra na seleção múltipla para
 // apagar várias de uma vez. Apagar manda para a lixeira.
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 Item {
     id: tela
@@ -107,7 +107,7 @@ Item {
             x: 16; anchors.verticalCenter: parent.verticalCenter
             width: 28; height: 28
             sourceSize: Qt.size(56, 56)
-            source: "qrc:/aspis/icones/galeria.svg"
+            source: "qrc:/lblaunch/icones/galeria.svg"
         }
         Text {
             anchors { left: icone.right; leftMargin: 14; verticalCenter: parent.verticalCenter }

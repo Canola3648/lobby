@@ -1,7 +1,7 @@
 // Primeiro boot: passos, validação do perfil e conclusão.
 import QtQuick
 import QtTest
-import Aspis.Shell
+import Lobby.Shell
 
 Item {
     id: raiz

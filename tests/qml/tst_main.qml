@@ -1,7 +1,7 @@
 // Fase 0: a janela principal abre em 1280×720 com o fundo do tema.
 import QtQuick
 import QtTest
-import Aspis.Shell
+import Lobby.Shell
 
 TestCase {
     name: "JanelaPrincipal"
@@ -19,7 +19,7 @@ TestCase {
         compare(janela.width, 1280)
         compare(janela.height, 720)
         compare(janela.color, Qt.color("#2B2B2F"))
-        compare(janela.title, "Aspis")
+        compare(janela.title, "Lobby")
     }
 
     function test_fluxoBloqueioHomeRepouso() {
@@ -64,7 +64,7 @@ TestCase {
     function test_atalhoProvisorioEVoltar() {
         const janela = createTemporaryObject(componenteMain, null)
         janela.tela = "home"
-        findChild(janela.contentItem, "telaHome").abrirAtalho("loja", "Loja Aspis")
+        findChild(janela.contentItem, "telaHome").abrirAtalho("loja", "Loja")
         tryCompare(janela, "tela", "provisoria")
         Entrada.acionar(Entrada.Voltar)
         tryCompare(janela, "tela", "home")
@@ -342,7 +342,7 @@ TestCase {
         spy.wait(3000)
         const arquivo = spy.signalArguments[0][0]
         verify(arquivo.endsWith(".png"))
-        verify(arquivo.indexOf("/capturas/Aspis_") >= 0)
+        verify(arquivo.indexOf("/capturas/Lobby_") >= 0)
         const aviso = findChild(janela.contentItem, "avisoCaptura")
         verify(aviso.visible)
         compare(findChild(aviso, "textoAvisoCaptura").text, "Captura de tela salva em Imagens.")
@@ -361,11 +361,11 @@ TestCase {
         const pagina = findChild(janela.contentItem, "telaUsuario")
         verify(pagina)
         compare(findChild(pagina, "tituloTela").text, "Página de " + Usuario.apelido)
-        verify(/^AS-\d{4}-\d{4}-\d{4}$/.test(Usuario.idAspis))
-        tryVerify(() => findChild(pagina, "idAspis") !== null)
-        verify(findChild(pagina, "idAspis").text.indexOf(Usuario.idAspis) >= 0)
-        // Configurações de amigos > Emitir novo ID Aspis.
-        const antigo = Usuario.idAspis
+        verify(/^LB-\d{4}-\d{4}-\d{4}$/.test(Usuario.idUsuario))
+        tryVerify(() => findChild(pagina, "idUsuario") !== null)
+        verify(findChild(pagina, "idUsuario").text.indexOf(Usuario.idUsuario) >= 0)
+        // Configurações de amigos > Emitir novo ID do usuário.
+        const antigo = Usuario.idUsuario
         MotorFoco.selecionar(findChild(pagina, "secao_configuracoes"))
         compare(pagina.secaoId, "configuracoes")
         tryVerify(() => findChild(pagina, "linha_amigos") !== null)
@@ -374,8 +374,8 @@ TestCase {
         findChild(pagina, "linha_novoId").confirmado()
         verify(pagina.dialogo !== null)
         findChild(pagina, "dialogoConfirmacao").ok()
-        verify(Usuario.idAspis !== antigo)
-        verify(/^AS-\d{4}-\d{4}-\d{4}$/.test(Usuario.idAspis))
+        verify(Usuario.idUsuario !== antigo)
+        verify(/^LB-\d{4}-\d{4}-\d{4}$/.test(Usuario.idUsuario))
         pagina.fecharSubtela()
         // Apelido pela subtela.
         const apelido = Usuario.apelido
@@ -435,7 +435,7 @@ TestCase {
         findChild(janela.contentItem, "telaHome").abrirAtalho("novidades", "Novidades")
         tryCompare(janela, "tela", "novidades")
         const tela = findChild(janela.contentItem, "telaNovidades")
-        verify(tela.itens.length >= 4)   // o canal do Aspis vem junto
+        verify(tela.itens.length >= 4)   // o canal do Lobby vem junto
         tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "noticia0")
         Entrada.acionar(Entrada.Confirmar)
         compare(tela.modo, "noticia")
@@ -443,15 +443,15 @@ TestCase {
         Entrada.acionar(Entrada.Voltar)
         compare(tela.modo, "lista")
         tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "noticia0")
-        // Lista de canais: A deixa de seguir o canal do Aspis.
+        // Lista de canais: A deixa de seguir o canal do Lobby.
         Entrada.acionar(Entrada.AcaoY)
         compare(tela.modo, "canais")
-        tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "canal_aspis")
+        tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "canal_lblaunch")
         const antes = tela.itens.length
         Entrada.acionar(Entrada.Confirmar)
         verify(tela.itens.length < antes)
         // A lista se refaz; a seleção volta para o mesmo canal.
-        tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "canal_aspis" && MotorFoco.atual.modelData.seguindo === false)
+        tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "canal_lblaunch" && MotorFoco.atual.modelData.seguindo === false)
         Entrada.acionar(Entrada.Confirmar)
         compare(tela.itens.length, antes)
         Entrada.acionar(Entrada.Voltar)

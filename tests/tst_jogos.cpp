@@ -18,7 +18,7 @@ class TstJogos : public QObject
 private slots:
     void initTestCase()
     {
-        // Configuração descartável (ordem de uso fica no aspis.ini).
+        // Configuração descartável (ordem de uso fica no lblaunch.ini).
         QVERIFY(m_config.isValid());
         qputenv("XDG_CONFIG_HOME", m_config.path().toUtf8());
     }
@@ -79,8 +79,8 @@ private slots:
         QProcessEnvironment base;
         base.insert(QStringLiteral("DISPLAY"), QStringLiteral(":0"));
         base.insert(QStringLiteral("QT_QUICK_BACKEND"), QStringLiteral("software"));
-        const auto env = Execucao::ambiente(base, QStringLiteral("wayland-aspis"), QString());
-        QCOMPARE(env.value(QStringLiteral("WAYLAND_DISPLAY")), QStringLiteral("wayland-aspis"));
+        const auto env = Execucao::ambiente(base, QStringLiteral("wayland-lblaunch"), QString());
+        QCOMPARE(env.value(QStringLiteral("WAYLAND_DISPLAY")), QStringLiteral("wayland-lblaunch"));
         QVERIFY(!env.contains(QStringLiteral("DISPLAY")));   // sem Xwayland: sem X11
         QVERIFY(!env.contains(QStringLiteral("QT_QUICK_BACKEND")));
         QCOMPARE(env.value(QStringLiteral("SDL_VIDEODRIVER")), QStringLiteral("wayland,x11"));
@@ -177,7 +177,7 @@ private slots:
     void origemDaCaptura()
     {
         QCOMPARE(Galeria::origemDoArquivo(QStringLiteral("/x/supertux2_2026-12-08_15-46-28-707.png")), QStringLiteral("supertux2"));
-        QCOMPARE(Galeria::origemDoArquivo(QStringLiteral("Aspis_2026-12-08_15-46-28.png")), QStringLiteral("Aspis"));
+        QCOMPARE(Galeria::origemDoArquivo(QStringLiteral("Lobby_2026-12-08_15-46-28.png")), QStringLiteral("Lobby"));
         QVERIFY(Galeria::origemDoArquivo(QStringLiteral("ferias.jpg")).isEmpty());
         QVERIFY(Galeria::ehImagem(QStringLiteral("a.JPG")));
         QVERIFY(Galeria::ehVideo(QStringLiteral("a.mp4")));

@@ -1,7 +1,7 @@
 // Base visual de um item navegável: área focável + borda de seleção na cor
 // de destaque (a principal pista de navegação).
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 AreaFocavel {
     id: raiz

@@ -2,7 +2,7 @@
 // Painel embaixo, com a Home desfocada por cima. Cartão grande do usuário
 // e um "+" que leva para Configurações > Usuários.
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 Item {
     id: escolha

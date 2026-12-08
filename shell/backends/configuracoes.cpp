@@ -10,7 +10,7 @@
 
 Configuracoes::Configuracoes(QObject *parent)
     : QObject(parent)
-    , m_config(new QSettings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("Aspis"), QStringLiteral("aspis")))
+    , m_config(new QSettings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("lblaunch"), QStringLiteral("lblaunch")))
 {
     m_padroes = {
         { QStringLiteral("tema"), QStringLiteral("escuro") },
@@ -84,8 +84,8 @@ void Configuracoes::restaurarPadroes()
 
 QString Configuracoes::versao() const
 {
-#ifdef ASPIS_VERSAO
-    return QStringLiteral(ASPIS_VERSAO);
+#ifdef LBLAUNCH_VERSAO
+    return QStringLiteral(LBLAUNCH_VERSAO);
 #else
     return QStringLiteral("desenvolvimento");
 #endif
@@ -93,10 +93,10 @@ QString Configuracoes::versao() const
 
 QStringList Configuracoes::historicoDeErros(int maximo) const
 {
-    // Registro gravado pela entrada automática (/etc/profile.d/aspis.sh).
+    // Registro gravado pela entrada automática (/etc/profile.d/lblaunch.sh).
     const QString base = QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation);
     QFile f(QDir(base.isEmpty() ? QDir::homePath() + QStringLiteral("/.local/state") : base)
-                .filePath(QStringLiteral("aspis/sessao.log")));
+                .filePath(QStringLiteral("lblaunch/sessao.log")));
     QStringList linhas;
     if (!f.open(QIODevice::ReadOnly | QIODevice::Text))
         return linhas;

@@ -1,7 +1,7 @@
 // Galeria: capturas de tela e vídeos das pastas XDG Imagens e Vídeos, do
 // mais novo para o mais antigo. O nome do jogo sai do nome do arquivo
 // ("<id do jogo>_<data>.png", como a Captura grava); outras imagens da
-// pasta aparecem como "Aspis".
+// pasta aparecem como "Lobby".
 #pragma once
 
 #include <QDateTime>
@@ -37,7 +37,7 @@ public:
 
     static bool ehImagem(const QString &arquivo);
     static bool ehVideo(const QString &arquivo);
-    // "supertux2_2026-12-08_15-46-28-707.png" → "supertux2"; "" se não for do Aspis.
+    // "supertux2_2026-12-08_15-46-28-707.png" → "supertux2"; "" se não for do Lobby.
     static QString origemDoArquivo(const QString &arquivo);
 
 signals:

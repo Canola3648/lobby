@@ -1,7 +1,7 @@
-Source: aspis
+Source: lblaunch
 Section: x11
 Priority: optional
-Maintainer: Aspis <aspis@localhost>
+Maintainer: Lobby <lblaunch@localhost>
 Build-Depends: debhelper-compat (= 13),
                cmake, ninja-build, pkgconf,
                qt6-base-dev, qt6-declarative-dev, qt6-wayland-dev,
@@ -12,37 +12,37 @@ Build-Depends: debhelper-compat (= 13),
 Standards-Version: 4.7.0
 Rules-Requires-Root: no
 
-Package: aspis-shell
+Package: lblaunch
 Architecture: any
 Depends: ${shlibs:Depends}, ${misc:Depends},
          qml6-module-qtquick, qml6-module-qtquick-window, qml6-module-qtqml-workerscript,
          qml6-module-qtquick-effects, qml6-module-qtwayland-compositor, qml6-module-qtqml,
          qt6-svg-plugins, qt6-wayland, qt6-qpa-plugins,
-         aspis-data (= ${source:Version})
-Recommends: aspis-browser, network-manager, upower, fonts-inter, pipewire, pipewire-pulse, wireplumber,
+         lblaunch-data (= ${source:Version})
+Recommends: lblaunch-browser, network-manager, upower, fonts-inter, pipewire, pipewire-pulse, wireplumber,
             bluez, accountsservice, polkitd, xwayland, xdg-user-dirs
-Description: Aspis - interface no estilo console
- Interface do Aspis (Home, tela de bloqueio, primeiro boot), feita para
+Description: Lobby - interface no estilo console
+ Interface do Lobby (Home, tela de bloqueio, primeiro boot), feita para
  ser usada com controle, com teclado e mouse como apoio.
 
-Package: aspis-session
+Package: lblaunch-session
 Architecture: any
-Depends: ${misc:Depends}, aspis-shell (= ${binary:Version}), cage
+Depends: ${misc:Depends}, lblaunch (= ${binary:Version}), cage
 Recommends: vulkan-tools
 Suggests: gamescope
-Description: Aspis - sessão do sistema
- Sessão "Aspis" para a tela de login da distribuição, rodando no cage.
- Inclui aspis-autologin, que liga a entrada direta no Aspis pelo tty1.
+Description: Lobby - sessão do sistema
+ Sessão "Lobby" para a tela de login da distribuição, rodando no cage.
+ Inclui lblaunch-autologin, que liga a entrada direta no Lobby pelo tty1.
 
-Package: aspis-data
+Package: lblaunch-data
 Architecture: all
 Depends: ${misc:Depends}
-Description: Aspis - dados independentes de arquitetura
- Ícones e desenhos próprios do Aspis.
+Description: Lobby - dados independentes de arquitetura
+ Ícones e desenhos próprios do Lobby.
 
-Package: aspis-browser
+Package: lblaunch-browser
 Architecture: any
 Depends: ${shlibs:Depends}, ${misc:Depends}, qml6-module-qtwebengine, qml6-module-qtquick, qml6-module-qtquick-window
-Description: Aspis - navegador
- Navegador do Aspis (QtWebEngine), em processo próprio, usável com
+Description: Lobby - navegador
+ Navegador do Lobby (QtWebEngine), em processo próprio, usável com
  controle: cursor no analógico e teclado virtual do shell.

@@ -23,7 +23,7 @@
 #include <sys/types.h>
 #include <unistd.h>
 
-Q_LOGGING_CATEGORY(logExec, "aspis.execucao")
+Q_LOGGING_CATEGORY(logExec, "lblaunch.execucao")
 
 Execucao::Execucao(QObject *parent)
     : QObject(parent)
@@ -65,7 +65,7 @@ void Execucao::setSocketWayland(const QString &s)
 
 bool Execucao::compositorDisponivel() const
 {
-    if (qEnvironmentVariableIsSet("ASPIS_SEM_COMPOSITOR"))
+    if (qEnvironmentVariableIsSet("LBLAUNCH_SEM_COMPOSITOR"))
         return false;
     const QString p = QGuiApplication::platformName();
     return p != QLatin1String("offscreen") && p != QLatin1String("minimal");
@@ -88,7 +88,7 @@ QProcessEnvironment Execucao::ambiente(const QProcessEnvironment &base, const QS
     env.insert(QStringLiteral("ELECTRON_OZONE_PLATFORM_HINT"), QStringLiteral("auto"));
     // Variáveis do próprio shell que não valem para o jogo.
     for (const QString &k : env.keys())
-        if (k.startsWith(QLatin1String("ASPIS_")))
+        if (k.startsWith(QLatin1String("LBLAUNCH_")))
             env.remove(k);
     env.remove(QStringLiteral("QT_QUICK_BACKEND"));
     env.remove(QStringLiteral("QT_WAYLAND_DISABLE_WINDOWDECORATION"));
@@ -223,17 +223,17 @@ bool Execucao::iniciar(const QString &id)
 QString Execucao::programaNavegador() const
 {
     const QString aqui = QCoreApplication::applicationDirPath();
-    for (const QString &c : { aqui + QStringLiteral("/aspis-browser"), aqui + QStringLiteral("/../browser/aspis-browser") })
+    for (const QString &c : { aqui + QStringLiteral("/lblaunch-browser"), aqui + QStringLiteral("/../browser/lblaunch-browser") })
         if (QFileInfo(c).isExecutable())
             return QFileInfo(c).canonicalFilePath();
-    return QStandardPaths::findExecutable(QStringLiteral("aspis-browser"));
+    return QStandardPaths::findExecutable(QStringLiteral("lblaunch-browser"));
 }
 
 bool Execucao::iniciarNavegador(const QString &endereco)
 {
     const QString programa = programaNavegador();
     if (programa.isEmpty()) {
-        emit falhou(QStringLiteral("O navegador não está instalado (pacote aspis-browser)."));
+        emit falhou(QStringLiteral("O navegador não está instalado (pacote lblaunch-browser)."));
         return false;
     }
     QStringList cmd{ programa };
@@ -262,7 +262,7 @@ void Execucao::abrirProcesso(int display)
                                                display >= 0 ? QStringLiteral(":%1").arg(display) : QString()));
     m_processo->setWorkingDirectory(QDir::homePath());
     // Saída do jogo num arquivo, para depurar.
-    const QString pasta = QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation) + QStringLiteral("/aspis");
+    const QString pasta = QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation) + QStringLiteral("/lblaunch");
     QDir().mkpath(pasta);
     m_processo->setStandardOutputFile(pasta + QStringLiteral("/jogo.log"));
     m_processo->setProcessChannelMode(QProcess::MergedChannels);

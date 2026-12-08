@@ -1,7 +1,7 @@
 // Diálogo do atalho Energia: modo repouso (vai para a tela de bloqueio).
 // Reiniciar e Desligar chegam com a tela Energia (fase 6).
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 Rectangle {
     id: dialogo

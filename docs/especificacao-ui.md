@@ -1,4 +1,4 @@
-# Aspis — especificação da interface
+# Lobby — especificação da interface
 
 Referência: mockup em `mockup/` (abrir `Main.dc.html` no canvas) e online em https://claude.ai/artifact/LA7Bc2t5TSjdMHYvfk3GTX. Resolução de referência: 1280×720.
 
@@ -14,18 +14,18 @@ Referência: mockup em `mockup/` (abrir `Main.dc.html` no canvas) e online em ht
 - Diálogo de confirmação: cartão centralizado com duas opções lado a lado (ex.: Cancelar / Apagar).
 - Ícone do administrador: anel dourado (#F2C14E) por dentro da borda, em todas as telas. Diferente da cor de destaque para não parecer "selecionado".
 
-## Nomes (Switch → Aspis)
+## Nomes (Switch → Lobby)
 
-| Switch | Aspis |
+| Switch | Lobby |
 |---|---|
 | Notícias | Novidades |
-| Nintendo eShop | Loja Aspis |
+| Nintendo eShop | Loja |
 | Álbum | Galeria |
 | Cartões de jogo virtuais | Cartuchos digitais |
 | GameShare | Jogo compartilhado |
 | Mii | Avatar |
 | amiibo | Figuras NFC |
-| Código de amigo SW-… | ID Aspis AS-… |
+| Código de amigo SW-… | ID do usuário AS-… |
 | Configuração do console | Configurações do sistema |
 | Modo de descanso | Modo repouso |
 | Controle dos pais | Controle parental |
@@ -47,7 +47,7 @@ Referência: mockup em `mockup/` (abrir `Main.dc.html` no canvas) e online em ht
 - Topo: ícone do usuário (abre a Página do usuário); hora, Wi-Fi, bateria.
 - Nome do jogo selecionado acima da fileira.
 - Fileira fixa de 12 tiles (com jogo ou vazios), 4 inteiros visíveis + ~30% do 5º, rolagem estilo Netflix; última posição para com margem de 60 px. Sem setas no sistema final: controle/teclado rolam pela seleção; mouse rola com a roda ou clicando no tile cortado.
-- 9 atalhos redondos: Navegador, Novidades, Loja Aspis, Galeria, Cartuchos digitais, Controles, Jogo compartilhado, Configurações do sistema, Energia. Nome do atalho selecionado aparece embaixo.
+- 9 atalhos redondos: Navegador, Novidades, Loja, Galeria, Cartuchos digitais, Controles, Jogo compartilhado, Configurações do sistema, Energia. Nome do atalho selecionado aparece embaixo.
 - Rodapé: + Opções, A Iniciar.
 
 ### Novidades
@@ -64,11 +64,11 @@ Referência: mockup em `mockup/` (abrir `Main.dc.html` no canvas) e online em ht
 
 ### Página do usuário
 - Menu: Perfil | Lista de amigos, Populares, Convites para jogar online, Sugestões de amizade, Adicionar amigo | Configurações de usuário (divisórias depois de Perfil e antes de Configurações de usuário).
-- Perfil: ícone grande com lápis (abre Editar ícone); apelido com lápis (abre o teclado); "Offline" com "?"; ID Aspis; Histórico de jogo (com "?").
-- Configurações de usuário: Configurações de perfil (Apelido → teclado; Editar ícone → editor; Configurações do histórico de jogo), Configurações de amigos, Gerenciar lista de usuários bloqueados, Galeria (Publicações em redes sociais), Ajuda ao usuário. **Sem Conta, Aspis Online e Loja.**
+- Perfil: ícone grande com lápis (abre Editar ícone); apelido com lápis (abre o teclado); "Offline" com "?"; ID do usuário; Histórico de jogo (com "?").
+- Configurações de usuário: Configurações de perfil (Apelido → teclado; Editar ícone → editor; Configurações do histórico de jogo), Configurações de amigos, Gerenciar lista de usuários bloqueados, Galeria (Publicações em redes sociais), Ajuda ao usuário. **Sem Conta, Serviço online e Loja.**
 - Editar ícone: Personagem (inicial, escudo, estrela, raio, coração, controle) e Fundo (8 cores), prévia grande, OK / B Cancelar.
 - Histórico de jogo: "Quem pode ver o seu histórico de jogo?" (Todos os usuários, Amigos, Melhores amigos, Nenhum) e "Apagar histórico de jogo" com confirmação.
-- Configurações de amigos: "Seu ID Aspis" no topo; Quem pode ver se você está online? (Todos os amigos, Melhores amigos, Nenhum); Receber solicitações de amizade (Sim/Não); Configurações das notificações de amigos; Emitir novo ID Aspis (diálogo: "não será possível receber outro ID por 30 dias").
+- Configurações de amigos: "Seu ID do usuário" no topo; Quem pode ver se você está online? (Todos os amigos, Melhores amigos, Nenhum); Receber solicitações de amizade (Sim/Não); Configurações das notificações de amigos; Emitir novo ID do usuário (diálogo: "não será possível receber outro ID por 30 dias").
 - Notificações de amigos: Solicitações de amizade, Usuários online, Notificar quando amigos estiverem online, Notificações de convites, Notificações de conversa por voz.
 
 ### Configurações do sistema

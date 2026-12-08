@@ -25,7 +25,7 @@ public:
 
     bool salvando() const { return m_salvando; }
     // Tira a foto agora; o arquivo é gravado em outra thread e chega em salva().
-    // "origem" entra no nome (ex.: id do jogo); vazio = "Aspis".
+    // "origem" entra no nome (ex.: id do jogo); vazio = "Lobby".
     Q_INVOKABLE bool capturar(QQuickWindow *janela, const QString &origem = QString());
 
     // Pasta e nome do arquivo (para os testes).

@@ -167,5 +167,5 @@ void Sistema::definirTeclado(const QString &layout)
 {
     // layout, modelo, variante, opções, converter para o console, interativo.
     chamar(metodo(QStringLiteral("locale"), QStringLiteral("SetX11Keyboard"), { layout, QString(), QString(), QString(), true, true }),
-           QStringLiteral("Layout do teclado alterado. Vale a partir da próxima vez que o Aspis abrir."));
+           QStringLiteral("Layout do teclado alterado. Vale a partir da próxima vez que o Lobby abrir."));
 }

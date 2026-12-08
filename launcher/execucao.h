@@ -43,10 +43,10 @@ public:
     // Abre o jogo da Biblioteca. false se já houver um aberto ou não existir.
     Q_INVOKABLE bool iniciar(const QString &id);
     Q_INVOKABLE void fechar();
-    // Navegador (aspis-browser): abre como um jogo, no lugar do que estiver aberto.
-    static constexpr const char *idNavegador = "aspis-browser";
+    // Navegador (lblaunch-browser): abre como um jogo, no lugar do que estiver aberto.
+    static constexpr const char *idNavegador = "lblaunch-browser";
     Q_INVOKABLE bool iniciarNavegador(const QString &endereco = QString());
-    // Caminho do aspis-browser (ao lado do shell, na árvore de build ou no PATH); "" se não houver.
+    // Caminho do lblaunch-browser (ao lado do shell, na árvore de build ou no PATH); "" se não houver.
     Q_INVOKABLE QString programaNavegador() const;
     // Para os testes: abre um comando qualquer.
     bool iniciarComando(const QString &id, const QString &nome, const QStringList &comando);

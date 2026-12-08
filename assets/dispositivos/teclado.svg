@@ -1,4 +1,4 @@
-<!-- Silhueta do dispositivo para o rodapé (desenho próprio do Aspis). -->
+<!-- Silhueta do dispositivo para o rodapé (desenho próprio do Lobby). -->
 <svg xmlns="http://www.w3.org/2000/svg" width="56" height="32" viewBox="0 0 56 32">
 <rect x="1" y="10" width="37" height="16" rx="2.5" stroke="#D6D6DC" stroke-width="2" fill="none"/><path d="M6 15h2M11 15h2M16 15h2M21 15h2M26 15h2M31 15h2M9 21h20" stroke="#D6D6DC" stroke-width="1.8"/><rect x="42" y="7" width="13" height="21" rx="6.5" stroke="#D6D6DC" stroke-width="2" fill="none"/><path d="M48.5 7v7M42 14h13" stroke="#D6D6DC" stroke-width="1.8"/>
 </svg>

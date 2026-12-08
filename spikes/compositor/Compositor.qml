@@ -6,7 +6,7 @@ import QtWayland.Compositor.XdgShell
 
 WaylandCompositor {
     id: compositor
-    socketName: "wayland-aspis"
+    socketName: "wayland-lblaunch"
 
     property bool homeVisivel: true
     property string pastaCaptura: ""

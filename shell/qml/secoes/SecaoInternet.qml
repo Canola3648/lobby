@@ -1,5 +1,5 @@
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 Column {
     id: secao
@@ -9,7 +9,7 @@ Column {
     property string redeEscolhida: ""
 
     function escolherRede(r) {
-        if (!r.suportada) { tela.avisar("Redes " + r.seguranca + " ainda não são suportadas pelo Aspis."); return }
+        if (!r.suportada) { tela.avisar("Redes " + r.seguranca + " ainda não são suportadas pelo Lobby."); return }
         if (r.conectada) {
             tela.escolher(r.ssid, ["Desconectar", "Esquecer esta rede"], -1, (i) => {
                 if (i === 0) Redes.desconectar()

@@ -2,7 +2,7 @@
 // amigos"): título e uma lista de 920 px centralizada. B volta para a linha
 // de onde veio.
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 Rectangle {
     id: subtela

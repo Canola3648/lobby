@@ -1,7 +1,7 @@
 // Campo de texto navegável. Com controle conectado, A abre o teclado
 // virtual; sem controle, digita direto no teclado físico (Enter/Esc saem).
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 AreaFocavel {
     id: campo

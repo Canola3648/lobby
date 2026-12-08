@@ -1,6 +1,6 @@
-# Aspis — contexto para o Claude Code
+# Lobby — contexto para o Claude Code
 
-Aspis é um ambiente gráfico Linux no estilo console, inspirado na interface (HOME Menu) do Nintendo Switch. Roda em PC comum e em handhelds, x64 e ARM64. É um produto independente: não reaproveita nada do SpartanOS.
+Lobby é um ambiente gráfico Linux no estilo console, inspirado na interface (HOME Menu) do Nintendo Switch. Roda em PC comum e em handhelds, x64 e ARM64. É um produto independente: não reaproveita nada do SpartanOS.
 
 Leia também:
 - `docs/especificacao-ui.md` — todas as telas e regras de interface já decididas.
@@ -20,8 +20,8 @@ Leia também:
 | Controles | SDL2 (tipo/família do controle, rótulos dos botões) |
 | Serviços | NetworkManager, PipeWire, BlueZ, UPower e logind, via QtDBus |
 | Permissões | polkit; o shell é o agente de autenticação (polkit-qt) |
-| Navegador | QtWebEngine, em processo separado (`aspis-browser`) |
-| Pacotes | .deb (debhelper); `aspis-shell` e `aspis-session` por arquitetura, `aspis-data` (QML, ícones, sons) como `all` |
+| Navegador | QtWebEngine, em processo separado (`lblaunch-browser`) |
+| Pacotes | .deb (debhelper); `lblaunch` e `lblaunch-session` por arquitetura, `lblaunch-data` (QML, ícones, sons) como `all` |
 | CI | Sem GitHub: script local `scripts/build-e-testar.sh` (configura, compila e roda os testes). ARM64 testado depois, em aparelho ou chroot |
 
 ## Regras que não podem ser quebradas
@@ -29,7 +29,7 @@ Leia também:
 1. **Leve:** shell parado abaixo de 150–200 MB de RAM; sistema ocioso abaixo de 400 MB; 60 fps no PC fraco; GPU mínima Intel HD 4000 via cage.
 2. **x64 e ARM64:** toda opção existe nas duas arquiteturas. Recurso que depende de software só x64 (ex.: Steam) aparece só onde funciona e some sem erro na outra.
 3. **Controle primeiro:** tudo navegável com controle; teclado e mouse totalmente suportados como apoio.
-4. **Sem ISO própria:** o Aspis é instalado sobre uma Debian já configurada (sessão "Aspis" na tela de login da distro).
+4. **Sem ISO própria:** o Lobby é instalado sobre uma Debian já configurada (sessão "Lobby" na tela de login da distro).
 5. **Pastas padrão XDG** (via `QStandardPaths`): capturas em Imagens, vídeos em Vídeos, downloads em Downloads. Nada de pastas próprias.
 6. **Nada da Nintendo:** layout e comportamento inspirados no Switch, mas ícones, sons, fontes, glifos de botões, nomes e cor de destaque próprios. Nenhum asset, logo ou personagem da Nintendo ou de outras marcas.
 7. **Idioma da interface e dos comentários do projeto:** português do Brasil.
@@ -44,15 +44,15 @@ Leia também:
 ## Estrutura do repositório (planejada)
 
 ```
-aspis/
-├── shell/        # aspis-shell: C++ + QML
+lblaunch/
+├── shell/        # lblaunch: C++ + QML
 │   ├── qml/        # telas
 │   ├── components/ # tiles, botões redondos, rodapé, linhas de configuração, diálogos, ícone de usuário
 │   ├── input/      # motor de foco, SDL2, teclado, mouse, glifos por dispositivo
 │   └── backends/   # NetworkManager, BlueZ, PipeWire, UPower, logind, polkit
-├── session/      # aspis-session (cage + shell), aspis-autologin (entrada direta pelo tty1)
+├── session/      # lblaunch-session (cage + shell), lblaunch-autologin (entrada direta pelo tty1)
 ├── launcher/     # lista e abre jogos e apps
-├── browser/      # aspis-browser (QtWebEngine)
+├── browser/      # lblaunch-browser (QtWebEngine)
 ├── assets/       # ícones, sons, fontes, glifos próprios
 ├── packaging/    # .deb e repositório apt
 ├── tests/        # Qt Quick Test
@@ -63,15 +63,15 @@ aspis/
 
 ## Próximo passo
 
-Fases 0 a 5 concluídas; Fase 6 com Galeria, Página do usuário, Controles, Novidades, Cartuchos digitais e Navegador. Ficam para o final, a pedido do usuário: gerar os .deb (precisa de debhelper). Falta da Fase 6: conferir Energia e a Loja Aspis/Jogo compartilhado (ainda telas provisórias).
+Fases 0 a 5 concluídas; Fase 6 com Galeria, Página do usuário, Controles, Novidades, Cartuchos digitais e Navegador. Ficam para o final, a pedido do usuário: gerar os .deb (precisa de debhelper). Falta da Fase 6: conferir Energia e a Loja/Jogo compartilhado (ainda telas provisórias).
 
-Fase 6: `TelaConfiguracoes` é a base de telas divididas (`titulo`, `comAvatar`, `prefixo` das seções); a Página do usuário (`TelaUsuario.qml` + `perfil/Perfil*.qml`) usa ela. Tempo de jogo: `Biblioteca.registrarTempo` ao fechar o jogo, `historico()`. Controles (`TelaControles.qml`): `Entrada.controles` (ordem dos jogadores), `iniciarOrdem`/`finalizarOrdem` (L + R), `vibrar` (o SDL faz o rumble). Novidades (`backends/novidades.*`): canais em `assets/novidades/canais.json` (canal do Aspis local + feeds RSS/Atom, baixados no máximo 1 vez por hora, cache em ~/.cache/aspis/novidades); `ASPIS_NOVIDADES_SEM_REDE=1` nos testes. Cartuchos digitais (`TelaCartuchos.qml`): todos os jogos instalados. Navegador: `browser/` (aspis-browser, só compila com qt6-webengine-dev), aberto por `Execucao.iniciarNavegador` no lugar do jogo, sem DISPLAY (não sobe Xwayland); lê o controle pelo próprio SDL (cursor no analógico, A clica) e pede texto ao shell pelo D-Bus da sessão (`org.aspis.Shell` `/Teclado` `org.aspis.Teclado.PedirTexto`, `backends/tecladoremoto.*`). `--abrir=aspis-browser` abre o navegador ao iniciar.
+Fase 6: `TelaConfiguracoes` é a base de telas divididas (`titulo`, `comAvatar`, `prefixo` das seções); a Página do usuário (`TelaUsuario.qml` + `perfil/Perfil*.qml`) usa ela. Tempo de jogo: `Biblioteca.registrarTempo` ao fechar o jogo, `historico()`. Controles (`TelaControles.qml`): `Entrada.controles` (ordem dos jogadores), `iniciarOrdem`/`finalizarOrdem` (L + R), `vibrar` (o SDL faz o rumble). Novidades (`backends/novidades.*`): canais em `assets/novidades/canais.json` (canal do Lobby local + feeds RSS/Atom, baixados no máximo 1 vez por hora, cache em ~/.cache/lblaunch/novidades); `LBLAUNCH_NOVIDADES_SEM_REDE=1` nos testes. Cartuchos digitais (`TelaCartuchos.qml`): todos os jogos instalados. Navegador: `browser/` (lblaunch-browser, só compila com qt6-webengine-dev), aberto por `Execucao.iniciarNavegador` no lugar do jogo, sem DISPLAY (não sobe Xwayland); lê o controle pelo próprio SDL (cursor no analógico, A clica) e pede texto ao shell pelo D-Bus da sessão (`org.lblaunch.Shell` `/Teclado` `org.lblaunch.Teclado.PedirTexto`, `backends/tecladoremoto.*`). `--abrir=lblaunch-browser` abre o navegador ao iniciar.
 
 Fase 4 (Configurações): `shell/qml/TelaConfiguracoes.qml` + `shell/qml/secoes/Secao*.qml` (uma por seção); backends em `shell/backends/` (Configuracoes, Armazenamento, Internet, Redes/NM, Bluetooth/BlueZ, Audio/wpctl, Brilho/logind, Sistema/timedated-hostnamed-localed, Usuarios/AccountsService, AgentePolkit = cartão de senha). D-Bus: nunca QDBusInterface (introspecção bloqueia); use QDBusMessage com timeout e confira se o serviço está registrado. Chamadas que passam pelo polkit têm de ser assíncronas (o agente está no mesmo processo).
 
-Fase 5 (Jogos e apps): `launcher/biblioteca.*` lê os .desktop das pastas XDG (categoria Game/Emulator) e vira os tiles, ordenados pelo último uso. `launcher/execucao.*` abre um jogo por vez em grupo de processos próprio (fechar = SIGTERM, SIGKILL após 5 s), com X11 sob demanda: o shell reserva o display (`/tmp/.X<n>-lock` e os sockets) e só sobe o Xwayland rootful (`-listenfd`) quando um cliente X11 conecta. A janela do Xwayland só aparece se o jogo não tiver janela Wayland própria (ex.: SuperTux usa GLEW e abre o X11, mas desenha em Wayland). O shell é um compositor Wayland aninhado no cage (`shell/qml/CompositorJogos.qml`, socket `wayland-aspis`, criado só fora dos testes); o jogo aparece na `camadaJogo` do Main, por baixo do palco. Tela "jogo": `Entrada.modoJogo` deixa teclado/mouse/botões irem para o jogo e o shell só escuta o Home (apertar = Home; segurar 500 ms = menu rápido, `MenuRapido.qml`). Na Home, Home ou A no tile retoma; X fecha (diálogo com o foco em Fechar). A num jogo fechado abre sempre "Quem vai usar o software?" (`EscolherUsuario.qml`); + abre as Opções do software (`OpcoesJogo.qml`: pacote/versão via dpkg e apt-cache, atualizar, gamescope por jogo, apagar com `pkexec apt-get remove`, dados salvos). Brilho sem luz de fundo = por software (véu no Main, `Brilho.porSoftware`). Captura de tela (`Entrada.Captura`: botão MISC1 do SDL, View + LB ou Print Screen, também no jogo): `Capturas` grava `janela.grabWindow()` em PNG direto na pasta Imagens (XDG), sem o véu do brilho, e o Main mostra um aviso com miniatura; `ASPIS_PASTA_CAPTURAS` troca a pasta nos testes. Gravar os últimos 30 s fica para depois. Sem repouso automático com jogo aberto. Nada de Repeater dentro do WaylandCompositor (não é Item): use Instantiator.
+Fase 5 (Jogos e apps): `launcher/biblioteca.*` lê os .desktop das pastas XDG (categoria Game/Emulator) e vira os tiles, ordenados pelo último uso. `launcher/execucao.*` abre um jogo por vez em grupo de processos próprio (fechar = SIGTERM, SIGKILL após 5 s), com X11 sob demanda: o shell reserva o display (`/tmp/.X<n>-lock` e os sockets) e só sobe o Xwayland rootful (`-listenfd`) quando um cliente X11 conecta. A janela do Xwayland só aparece se o jogo não tiver janela Wayland própria (ex.: SuperTux usa GLEW e abre o X11, mas desenha em Wayland). O shell é um compositor Wayland aninhado no cage (`shell/qml/CompositorJogos.qml`, socket `wayland-lblaunch`, criado só fora dos testes); o jogo aparece na `camadaJogo` do Main, por baixo do palco. Tela "jogo": `Entrada.modoJogo` deixa teclado/mouse/botões irem para o jogo e o shell só escuta o Home (apertar = Home; segurar 500 ms = menu rápido, `MenuRapido.qml`). Na Home, Home ou A no tile retoma; X fecha (diálogo com o foco em Fechar). A num jogo fechado abre sempre "Quem vai usar o software?" (`EscolherUsuario.qml`); + abre as Opções do software (`OpcoesJogo.qml`: pacote/versão via dpkg e apt-cache, atualizar, gamescope por jogo, apagar com `pkexec apt-get remove`, dados salvos). Brilho sem luz de fundo = por software (véu no Main, `Brilho.porSoftware`). Captura de tela (`Entrada.Captura`: botão MISC1 do SDL, View + LB ou Print Screen, também no jogo): `Capturas` grava `janela.grabWindow()` em PNG direto na pasta Imagens (XDG), sem o véu do brilho, e o Main mostra um aviso com miniatura; `LBLAUNCH_PASTA_CAPTURAS` troca a pasta nos testes. Gravar os últimos 30 s fica para depois. Sem repouso automático com jogo aberto. Nada de Repeater dentro do WaylandCompositor (não é Item): use Instantiator.
 
-Testes: `ASPIS_SEM_POLKIT=1`; `ASPIS_CAPTURAS=<pasta>` salva imagens dos testes de Configurações; `tests/dados/applications` tem o jogo de teste. Desenvolvimento: `aspis-shell --tela=home` pula o bloqueio; `--abrir=<id do .desktop>` abre um jogo ao iniciar; `ASPIS_CAPTURA=<png>` + `ASPIS_CAPTURA_MS`, `ASPIS_TESTE_HOME=<ms>`, `ASPIS_ROTEIRO="3000:HomeSegurado,3500:Baixo"` (ações do enum Entrada::Acao em ms). Cuidado: o controle físico e o PipeWire (`PIPEWIRE_RUNTIME_DIR=/run/user/1000`) são os reais da máquina. Teste sem monitor: `WLR_BACKENDS=headless cage -- build/shell/aspis-shell ...`. Rodar no monitor: `scripts/rodar-no-monitor.sh`. Instalar e entrar direto pelo tty1: `scripts/instalar-local.sh`.
+Testes: `LBLAUNCH_SEM_POLKIT=1`; `LBLAUNCH_CAPTURAS=<pasta>` salva imagens dos testes de Configurações; `tests/dados/applications` tem o jogo de teste. Desenvolvimento: `lblaunch --tela=home` pula o bloqueio; `--abrir=<id do .desktop>` abre um jogo ao iniciar; `LBLAUNCH_CAPTURA=<png>` + `LBLAUNCH_CAPTURA_MS`, `LBLAUNCH_TESTE_HOME=<ms>`, `LBLAUNCH_ROTEIRO="3000:HomeSegurado,3500:Baixo"` (ações do enum Entrada::Acao em ms). Cuidado: o controle físico e o PipeWire (`PIPEWIRE_RUNTIME_DIR=/run/user/1000`) são os reais da máquina. Teste sem monitor: `WLR_BACKENDS=headless cage -- build/shell/lblaunch ...`. Rodar no monitor: `scripts/rodar-no-monitor.sh`. Instalar e entrar direto pelo tty1: `scripts/instalar-local.sh`.
 
 ## Repositório e build
 

@@ -1,6 +1,6 @@
 // Linha Sim/Não ligada a uma preferência (Configuracoes). A inverte.
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 LinhaConfiguracao {
     property string chave: ""

@@ -2,7 +2,7 @@
 // teclas embaixo. B apaga, Y espaço, + OK, X cancela, L/R movem o cursor,
 // LS alterna maiúscula. O teclado físico também digita aqui.
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 Item {
     id: teclado

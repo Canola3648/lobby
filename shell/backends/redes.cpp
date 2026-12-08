@@ -128,7 +128,7 @@ QString Redes::descreverSeguranca(uint flags, uint wpa, uint rsn, bool *suportad
         texto = QStringLiteral("WPA-PSK");
     else if ((rsn | wpa) & 0x200) {
         texto = QStringLiteral("WPA2-Enterprise");
-        ok = false; // pede usuário e certificado: fora do Aspis por enquanto
+        ok = false; // pede usuário e certificado: fora do Lobby por enquanto
     } else if (rsn & 0x800)
         texto = QStringLiteral("OWE");
     else if (flags & 0x1)

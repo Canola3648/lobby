@@ -1,6 +1,6 @@
-// aspis-browser: navegador do Aspis em processo próprio (QtWebEngine). O
+// lblaunch-browser: navegador do Lobby em processo próprio (QtWebEngine). O
 // shell abre como um software, na camada do jogo; o botão Home volta ao shell.
-// Uso: aspis-browser [endereço]
+// Uso: lblaunch-browser [endereço]
 #include <QFont>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
@@ -12,12 +12,12 @@
 
 int main(int argc, char *argv[])
 {
-    QCoreApplication::setOrganizationName(QStringLiteral("Aspis"));
-    QCoreApplication::setApplicationName(QStringLiteral("aspis-browser"));
+    QCoreApplication::setOrganizationName(QStringLiteral("lblaunch"));
+    QCoreApplication::setApplicationName(QStringLiteral("lblaunch-browser"));
     QtWebEngineQuick::initialize();
     QGuiApplication app(argc, argv);
     QGuiApplication::setFont(QFont(QStringLiteral("Inter")));
-    QGuiApplication::setDesktopFileName(QStringLiteral("aspis-browser"));
+    QGuiApplication::setDesktopFileName(QStringLiteral("lblaunch-browser"));
 
     Controle controle;
     TecladoShell teclado;
@@ -28,7 +28,7 @@ int main(int argc, char *argv[])
     engine.setInitialProperties({ { QStringLiteral("enderecoInicial"), args.size() > 1 ? args.at(1) : QString() } });
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); },
                      Qt::QueuedConnection);
-    engine.loadFromModule("Aspis.Navegador", "Navegador");
+    engine.loadFromModule("Lobby.Navegador", "Navegador");
     auto *janela = qobject_cast<QQuickWindow *>(engine.rootObjects().value(0));
     if (!janela)
         return 1;

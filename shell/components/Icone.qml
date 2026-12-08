@@ -1,8 +1,8 @@
-// Ícone monocromático do Aspis (SVG claro). No tema claro é tingido com a cor
+// Ícone monocromático do Lobby (SVG claro). No tema claro é tingido com a cor
 // do texto, para continuar visível sobre o fundo claro.
 import QtQuick
 import QtQuick.Effects
-import Aspis.Shell
+import Lobby.Shell
 
 Image {
     id: icone

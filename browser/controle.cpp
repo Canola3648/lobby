@@ -34,7 +34,7 @@ Controle::Controle(QObject *parent)
     SDL_SetHint(SDL_HINT_NO_SIGNAL_HANDLERS, "1");
     SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
     if (SDL_Init(SDL_INIT_GAMECONTROLLER | SDL_INIT_EVENTS) != 0) {
-        qWarning("aspis-browser: SDL não iniciou, sem controle: %s", SDL_GetError());
+        qWarning("lblaunch-browser: SDL não iniciou, sem controle: %s", SDL_GetError());
         return;
     }
     connect(&m_leitura, &QTimer::timeout, this, &Controle::ler);
@@ -237,10 +237,10 @@ void Controle::rolar(qreal dx, qreal dy)
 bool TecladoShell::pedir(const QString &pergunta, const QString &texto, bool senha)
 {
     QDBusConnection sessao = QDBusConnection::sessionBus();
-    if (m_aberto || !sessao.isConnected() || !sessao.interface()->isServiceRegistered(QStringLiteral("org.aspis.Shell")))
+    if (m_aberto || !sessao.isConnected() || !sessao.interface()->isServiceRegistered(QStringLiteral("org.lblaunch.Shell")))
         return false;
-    auto msg = QDBusMessage::createMethodCall(QStringLiteral("org.aspis.Shell"), QStringLiteral("/Teclado"),
-                                              QStringLiteral("org.aspis.Teclado"), QStringLiteral("PedirTexto"));
+    auto msg = QDBusMessage::createMethodCall(QStringLiteral("org.lblaunch.Shell"), QStringLiteral("/Teclado"),
+                                              QStringLiteral("org.lblaunch.Teclado"), QStringLiteral("PedirTexto"));
     msg << pergunta << texto << senha;
     // Sem prazo curto: a pessoa pode demorar digitando.
     auto *vigia = new QDBusPendingCallWatcher(sessao.asyncCall(msg, 30 * 60 * 1000), this);

@@ -1,6 +1,6 @@
 // Glifo de botão (A, B, X, Y, +...) no formato do dispositivo em uso.
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 Rectangle {
     id: glifo

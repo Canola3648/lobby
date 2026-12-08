@@ -14,7 +14,7 @@ const QColor corPadrao(0xE0, 0x68, 0x3A);
 
 Usuario::Usuario(QObject *parent)
     : QObject(parent)
-    , m_config(new QSettings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("Aspis"), QStringLiteral("aspis")))
+    , m_config(new QSettings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("lblaunch"), QStringLiteral("lblaunch")))
 {
     if (const passwd *pw = getpwuid(getuid())) {
         m_login = QString::fromLocal8Bit(pw->pw_name);
@@ -85,25 +85,29 @@ void Usuario::setApelido(const QString &apelido)
 QString Usuario::gerarId()
 {
     auto *r = QRandomGenerator::system();
-    return QStringLiteral("AS-%1-%2-%3")
+    return QStringLiteral("LB-%1-%2-%3")
         .arg(r->bounded(10000), 4, 10, QLatin1Char('0'))
         .arg(r->bounded(10000), 4, 10, QLatin1Char('0'))
         .arg(r->bounded(10000), 4, 10, QLatin1Char('0'));
 }
 
-QString Usuario::idAspis() const
+QString Usuario::idUsuario() const
 {
-    QString id = m_config->value(QStringLiteral("perfil/idAspis")).toString();
-    if (id.isEmpty()) {
-        id = gerarId();
-        m_config->setValue(QStringLiteral("perfil/idAspis"), id);
+    QString id = m_config->value(QStringLiteral("perfil/idUsuario")).toString();
+    // Configuração vinda do nome antigo do projeto: o ID continua o mesmo.
+    if (id.isEmpty())
+        id = m_config->value(QStringLiteral("perfil/idAspis")).toString();
+    if (id.isEmpty() || !m_config->contains(QStringLiteral("perfil/idUsuario"))) {
+        if (id.isEmpty())
+            id = gerarId();
+        m_config->setValue(QStringLiteral("perfil/idUsuario"), id);
     }
     return id;
 }
 
 void Usuario::emitirNovoId()
 {
-    m_config->setValue(QStringLiteral("perfil/idAspis"), gerarId());
+    m_config->setValue(QStringLiteral("perfil/idUsuario"), gerarId());
     emit perfilChanged();
 }
 

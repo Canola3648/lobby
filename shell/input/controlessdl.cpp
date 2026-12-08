@@ -4,7 +4,7 @@
 #include <QLoggingCategory>
 #include <SDL.h>
 
-Q_LOGGING_CATEGORY(lcControles, "aspis.controles")
+Q_LOGGING_CATEGORY(lcControles, "lblaunch.controles")
 
 namespace {
 constexpr int limiteAnalogico = 16000; // ~50% do curso

@@ -3,7 +3,7 @@
 // abre as Opções do software, Y troca a ordem (uso recente ou nome).
 // "Não consegue encontrar um software?" explica de onde vêm os cartuchos.
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 Item {
     id: tela
@@ -57,7 +57,7 @@ Item {
             x: 16; anchors.verticalCenter: parent.verticalCenter
             width: 28; height: 28
             sourceSize: Qt.size(56, 56)
-            source: "qrc:/aspis/icones/cartuchos.svg"
+            source: "qrc:/lblaunch/icones/cartuchos.svg"
         }
         Text {
             anchors { left: icone.right; leftMargin: 14; verticalCenter: parent.verticalCenter }

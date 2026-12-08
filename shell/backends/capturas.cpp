@@ -30,7 +30,7 @@ Capturas *Capturas::create(QQmlEngine *, QJSEngine *)
 QString Capturas::pasta()
 {
     // Testes e desenvolvimento: outra pasta.
-    if (const QString p = qEnvironmentVariable("ASPIS_PASTA_CAPTURAS"); !p.isEmpty())
+    if (const QString p = qEnvironmentVariable("LBLAUNCH_PASTA_CAPTURAS"); !p.isEmpty())
         return p;
     const QString imagens = QStandardPaths::writableLocation(QStandardPaths::PicturesLocation);
     return imagens.isEmpty() ? QDir::homePath() : imagens;
@@ -38,7 +38,7 @@ QString Capturas::pasta()
 
 QString Capturas::nomeDoArquivo(const QString &origem, const QDateTime &quando)
 {
-    QString base = origem.isEmpty() ? QStringLiteral("Aspis") : origem;
+    QString base = origem.isEmpty() ? QStringLiteral("Lobby") : origem;
     base.replace(QRegularExpression(QStringLiteral("[^A-Za-z0-9._-]+")), QStringLiteral("-"));
     return base + QLatin1Char('_') + quando.toString(QStringLiteral("yyyy-MM-dd_HH-mm-ss-zzz")) + QStringLiteral(".png");
 }

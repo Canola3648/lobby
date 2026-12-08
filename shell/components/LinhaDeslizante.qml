@@ -1,7 +1,7 @@
 // Linha com barra (volume, brilho): Esquerda/Direita mudam o valor em
 // "passo"; o mouse clica ou arrasta na barra; a roda também ajusta.
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 AreaFocavel {
     id: linha

@@ -1,7 +1,7 @@
 // Motor de foco: navegação espacial numa grade, itens invisíveis e escopo.
 import QtQuick
 import QtTest
-import Aspis.Shell
+import Lobby.Shell
 
 Item {
     id: raiz

@@ -1,6 +1,6 @@
 // Sistema: data e hora, fuso horário (timedated), apelido do aparelho
 // (hostnamed) e layout do teclado físico (localed). As mudanças passam pelo
-// polkit, que pede a senha do administrador no cartão do Aspis.
+// polkit, que pede a senha do administrador no cartão do Lobby.
 #pragma once
 
 #include <QObject>

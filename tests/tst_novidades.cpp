@@ -14,7 +14,7 @@ private slots:
     {
         QVERIFY(m_config.isValid());
         qputenv("XDG_CONFIG_HOME", m_config.path().toUtf8());
-        qputenv("ASPIS_NOVIDADES_SEM_REDE", "1");
+        qputenv("LBLAUNCH_NOVIDADES_SEM_REDE", "1");
     }
 
     void rss2()
@@ -61,7 +61,7 @@ private slots:
         QFile f(pasta.path() + QStringLiteral("/canais.json"));
         QVERIFY(f.open(QIODevice::WriteOnly));
         f.write("{\"canais\":["
-            "            {\"id\":\"a\",\"nome\":\"Aspis\",\"publicador\":\"Aspis\",\"cor\":\"#58D8A4\",\"seguindo\":true,"
+            "            {\"id\":\"a\",\"nome\":\"Lobby\",\"publicador\":\"Lobby\",\"cor\":\"#58D8A4\",\"seguindo\":true,"
             "             \"itens\":[{\"titulo\":\"Velha\",\"data\":\"2026-01-01\"},{\"titulo\":\"Nova\",\"data\":\"2026-12-01\",\"arte\":\"Arte\"}]},"
             "            {\"id\":\"b\",\"nome\":\"Outro\",\"publicador\":\"X\",\"cor\":\"#123456\",\"seguindo\":false,\"feed\":\"https://exemplo.invalid/feed\"}]}");
         f.close();
@@ -78,7 +78,7 @@ private slots:
         QCOMPARE(itens.size(), 2);   // só o canal seguido
         QCOMPARE(itens[0].toMap().value("titulo").toString(), QStringLiteral("Nova"));
         QCOMPARE(itens[0].toMap().value("arte").toString(), QStringLiteral("Arte"));
-        QCOMPARE(itens[1].toMap().value("arte").toString(), QStringLiteral("Aspis"));   // sem arte: nome do canal
+        QCOMPARE(itens[1].toMap().value("arte").toString(), QStringLiteral("Lobby"));   // sem arte: nome do canal
         QVERIFY(n.temNovidade());
 
         QSignalSpy mudou(&n, &Novidades::mudou);

@@ -2,7 +2,7 @@
 // o claro é escolhido em Configurações > Temas.
 pragma Singleton
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 QtObject {
     readonly property bool claro: Configuracoes.temaClaro

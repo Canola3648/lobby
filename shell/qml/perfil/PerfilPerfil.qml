@@ -1,6 +1,6 @@
-// Perfil: ícone (com lápis), apelido, estado, ID Aspis e histórico de jogo.
+// Perfil: ícone (com lápis), apelido, estado, ID do usuário e histórico de jogo.
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 Column {
     id: secao
@@ -63,10 +63,10 @@ Column {
                 Rectangle { anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: 1; color: Theme.linha }
             }
             Text {
-                objectName: "idAspis"
+                objectName: "idUsuario"
                 x: 18; topPadding: 14
                 textFormat: Text.StyledText
-                text: "ID Aspis: <font size=\"4\" color=\"" + Theme.texto + "\">" + Usuario.idAspis + "</font>"
+                text: "ID do usuário: <font size=\"4\" color=\"" + Theme.texto + "\">" + Usuario.idUsuario + "</font>"
                 color: Theme.textoSuave
                 font.pixelSize: 15
             }

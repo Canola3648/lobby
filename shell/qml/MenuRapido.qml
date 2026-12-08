@@ -2,7 +2,7 @@
 // do jogo). Hora e bateria no topo; modo repouso, brilho, volume e modo
 // avião. B, Home ou clicar fora fecha (o Home é tratado no Main).
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 Item {
     id: menu

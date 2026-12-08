@@ -1,7 +1,7 @@
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 Mensagem {
     property var tela
-    texto: "Se você tiver amigos em outros aparelhos com o Aspis, eles aparecerão aqui como sugestões de amizade."
+    texto: "Se você tiver amigos em outros aparelhos com o Lobby, eles aparecerão aqui como sugestões de amizade."
 }

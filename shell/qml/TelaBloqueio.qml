@@ -1,7 +1,7 @@
 // Tela de bloqueio: "Em destaque" à esquerda, botão Home no centro e
 // "Continuar". Para entrar: apertar o mesmo botão três vezes.
 import QtQuick
-import Aspis.Shell
+import Lobby.Shell
 
 Item {
     id: tela
@@ -63,7 +63,7 @@ Item {
             anchors.centerIn: parent
             width: 58; height: 58
             sourceSize: Qt.size(116, 116)
-            source: "qrc:/aspis/icones/home.svg"
+            source: "qrc:/lblaunch/icones/home.svg"
         }
     }
 

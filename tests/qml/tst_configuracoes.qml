@@ -2,7 +2,7 @@
 // escolha, diálogo, subtela, tema e voltar para a Home.
 import QtQuick
 import QtTest
-import Aspis.Shell
+import Lobby.Shell
 
 Item {
     id: raiz
@@ -236,7 +236,7 @@ Item {
         }
 
         function test_linhaDeslizante() {
-            const t = createTemporaryQmlObject('import QtQuick; import Aspis.Shell; Column { width: 600; LinhaDeslizante { property int ultimo: -1; valor: 50; onMudar: (v) => { ultimo = v; valor = v } } }', raiz)
+            const t = createTemporaryQmlObject('import QtQuick; import Lobby.Shell; Column { width: 600; LinhaDeslizante { property int ultimo: -1; valor: 50; onMudar: (v) => { ultimo = v; valor = v } } }', raiz)
             const l = t.children[0]
             MotorFoco.escopo = t
             MotorFoco.selecionar(l)

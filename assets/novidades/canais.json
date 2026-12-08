@@ -1,20 +1,20 @@
 {
   "canais": [
     {
-      "id": "aspis",
-      "nome": "Novidades do Aspis",
-      "publicador": "Aspis",
+      "id": "lblaunch",
+      "nome": "Novidades do Lobby",
+      "publicador": "Lobby",
       "inicial": "A",
       "cor": "#58D8A4",
       "tinta": "#1E1E22",
       "seguindo": true,
       "itens": [
         {
-          "titulo": "Conheça a Home do Aspis e tudo o que dá para fazer só com o controle",
-          "arte": "Bem-vindo ao Aspis",
+          "titulo": "Conheça a Home do Lobby e tudo o que dá para fazer só com o controle",
+          "arte": "Bem-vindo ao Lobby",
           "cor": "#2E5E54",
           "data": "2026-11-20",
-          "texto": "O Aspis transforma o seu computador num console. Na Home ficam os seus jogos, do último que você jogou para o primeiro, e os atalhos para a Galeria, os Controles, as Configurações e o resto.\n\nTudo funciona com o controle, mas o teclado e o mouse também servem: Enter confirma, Esc volta e a tecla Super leva para a Home. Segure o botão Home do controle para abrir o menu rápido, com brilho, volume e o modo repouso."
+          "texto": "O Lobby transforma o seu computador num console. Na Home ficam os seus jogos, do último que você jogou para o primeiro, e os atalhos para a Galeria, os Controles, as Configurações e o resto.\n\nTudo funciona com o controle, mas o teclado e o mouse também servem: Enter confirma, Esc volta e a tecla Super leva para a Home. Segure o botão Home do controle para abrir o menu rápido, com brilho, volume e o modo repouso."
         },
         {
           "titulo": "Capture a tela em qualquer lugar, até no meio do jogo",

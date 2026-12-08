@@ -1,0 +1,57 @@
+#!/bin/sh
+# lblaunch-autologin: entra direto no Lobby pelo tty1, sem tela de login.
+#
+#   lblaunch-autologin ativar USUARIO   liga o login automático no tty1
+#   lblaunch-autologin desativar        volta ao login normal
+#   lblaunch-autologin estado           mostra se está ligado e para quem
+#
+# Precisa de root. Para sair do Lobby para um terminal: Ctrl+Alt+F2.
+set -eu
+
+DROPIN_DIR=/etc/systemd/system/getty@tty1.service.d
+DROPIN="$DROPIN_DIR/lblaunch-autologin.conf"
+MARCA=/etc/lblaunch/autologin
+
+uso() {
+    echo "uso: lblaunch-autologin ativar USUARIO | desativar | estado" >&2
+    exit 2
+}
+
+precisa_root() {
+    [ "$(id -u)" -eq 0 ] || { echo "lblaunch-autologin: rode como root (sudo)." >&2; exit 1; }
+}
+
+case "${1:-}" in
+    ativar)
+        [ -n "${2:-}" ] || uso
+        precisa_root
+        usuario=$2
+        id "$usuario" >/dev/null 2>&1 || { echo "lblaunch-autologin: usuário '$usuario' não existe." >&2; exit 1; }
+        mkdir -p "$DROPIN_DIR" /etc/lblaunch
+        cat > "$DROPIN" <<FIM
+# Criado por lblaunch-autologin. Remova com: lblaunch-autologin desativar
+[Service]
+ExecStart=
+ExecStart=-/sbin/agetty --autologin $usuario --noclear %I \$TERM
+FIM
+        echo "$usuario" > "$MARCA"
+        systemctl daemon-reload
+        echo "Login automático no Lobby ligado para '$usuario'. Vale a partir do próximo boot"
+        echo "(ou agora, com: systemctl restart getty@tty1)."
+        ;;
+    desativar)
+        precisa_root
+        rm -f "$DROPIN" "$MARCA"
+        rmdir "$DROPIN_DIR" 2>/dev/null || true
+        systemctl daemon-reload
+        echo "Login automático no Lobby desligado."
+        ;;
+    estado)
+        if [ -f "$MARCA" ]; then
+            echo "ligado para $(cat "$MARCA")"
+        else
+            echo "desligado"
+        fi
+        ;;
+    *) uso ;;
+esac
