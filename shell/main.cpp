@@ -28,9 +28,14 @@ int main(int argc, char *argv[])
                      [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
     engine.loadFromModule("Aspis.Shell", "Main");
 
-    // Desenvolvimento: ASPIS_CAPTURA=<arquivo.png> salva a tela após 3 s.
+    // Desenvolvimento: ASPIS_TESTE_HOME=<ms> aperta o botão Home sozinho (testa o modo repouso).
+    if (const int ms = qEnvironmentVariableIntValue("ASPIS_TESTE_HOME"); ms > 0)
+        QTimer::singleShot(ms, entrada, [entrada] { entrada->acionar(Entrada::Home); });
+
+    // Desenvolvimento: ASPIS_CAPTURA=<arquivo.png> salva a tela após 3 s (ou ASPIS_CAPTURA_MS).
     if (const QString captura = qEnvironmentVariable("ASPIS_CAPTURA"); !captura.isEmpty()) {
-        QTimer::singleShot(3000, &app, [&engine, captura] {
+        const int ms = qEnvironmentVariableIntValue("ASPIS_CAPTURA_MS");
+        QTimer::singleShot(ms > 0 ? ms : 3000, &app, [&engine, captura] {
             if (auto *janela = qobject_cast<QQuickWindow *>(engine.rootObjects().value(0)))
                 janela->grabWindow().save(captura);
         });

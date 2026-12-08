@@ -12,6 +12,7 @@ qt_add_qml_module(aspis_shell_ui
         input/areafocavel.h input/areafocavel.cpp
         backends/estadosistema.h backends/estadosistema.cpp
         backends/usuario.h backends/usuario.cpp
+        backends/tela.h backends/tela.cpp
     QML_FILES
         qml/Main.qml
         qml/TelaTeste.qml
@@ -19,6 +20,7 @@ qt_add_qml_module(aspis_shell_ui
         qml/TelaHome.qml
         qml/TelaProvisoria.qml
         qml/DialogoEnergia.qml
+        qml/TelaRepouso.qml
         components/Theme.qml
         components/Rodape.qml
         components/Selecionavel.qml
@@ -27,7 +29,9 @@ qt_add_qml_module(aspis_shell_ui
         components/Avatar.qml
 )
 target_include_directories(aspis_shell_ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/input ${CMAKE_CURRENT_SOURCE_DIR}/backends)
-target_link_libraries(aspis_shell_ui PUBLIC Qt6::Quick Qt6::DBus)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(LIBDRM REQUIRED IMPORTED_TARGET libdrm)
+target_link_libraries(aspis_shell_ui PUBLIC Qt6::Quick Qt6::DBus PkgConfig::LIBDRM)
 
 # Ícones e desenhos próprios do Aspis (assets/), em qrc:/aspis/...
 file(GLOB aspis_svgs CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/assets/*/*.svg")

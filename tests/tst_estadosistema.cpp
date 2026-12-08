@@ -39,8 +39,13 @@ private slots:
         QCOMPARE(e.rede(), EstadoSistema::Wifi);
         escrever(sys.filePath("class/net/enp2s0/operstate"), "up");
         escrever(sys.filePath("class/net/enp2s0/device/x"), "");
+        escrever(sys.filePath("class/net/enp2s0/carrier"), "1");
         e.atualizar();
         QCOMPARE(e.rede(), EstadoSistema::Cabo);
+        // Cabo solto: volta para o Wi-Fi.
+        escrever(sys.filePath("class/net/enp2s0/carrier"), "0");
+        e.atualizar();
+        QCOMPARE(e.rede(), EstadoSistema::Wifi);
     }
 
     void bateria()

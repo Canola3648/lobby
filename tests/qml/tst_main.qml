@@ -22,10 +22,10 @@ TestCase {
 
     function test_fluxoBloqueioHomeRepouso() {
         const janela = createTemporaryObject(componenteMain, null)
-        compare(janela.tela, "bloqueio")
+        tryCompare(janela, "tela", "bloqueio")
         Entrada.acionar(Entrada.Confirmar)
         for (let i = 0; i < 3; ++i) Entrada.acionar(Entrada.Confirmar)
-        compare(janela.tela, "home")
+        tryCompare(janela, "tela", "home")
         // Energia > Modo repouso volta para o bloqueio.
         const home = findChild(janela.contentItem, "telaHome")
         verify(home)
@@ -33,20 +33,29 @@ TestCase {
         verify(janela.energiaAberta)
         tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "opcao_repouso")
         Entrada.acionar(Entrada.Confirmar)
-        compare(janela.tela, "bloqueio")
+        tryCompare(janela, "tela", "repouso")
         verify(!janela.energiaAberta)
+        // Só o botão Home acorda; qualquer outro botão ou o mouse não.
+        Entrada.acionar(Entrada.Confirmar)
+        Entrada.acionar(Entrada.Voltar)
+        mouseMove(janela.contentItem, 100, 100)
+        mouseMove(janela.contentItem, 300, 200)
+        wait(50)
+        compare(janela.tela, "repouso")
+        Entrada.acionar(Entrada.Home)
+        tryCompare(janela, "tela", "bloqueio")
     }
 
     function test_atalhoProvisorioEVoltar() {
         const janela = createTemporaryObject(componenteMain, null)
         janela.tela = "home"
         findChild(janela.contentItem, "telaHome").abrirAtalho("galeria", "Galeria")
-        compare(janela.tela, "provisoria")
+        tryCompare(janela, "tela", "provisoria")
         Entrada.acionar(Entrada.Voltar)
-        compare(janela.tela, "home")
+        tryCompare(janela, "tela", "home")
         janela.tela = "provisoria"
         Entrada.acionar(Entrada.Home)
-        compare(janela.tela, "home")
+        tryCompare(janela, "tela", "home")
     }
 
     function test_voltaParaOndeSaiu() {
@@ -59,9 +68,9 @@ TestCase {
             Entrada.acionar(Entrada.Esquerda)
         const atalho = MotorFoco.atual.objectName
         Entrada.acionar(Entrada.Confirmar)
-        compare(janela.tela, "provisoria")
+        tryCompare(janela, "tela", "provisoria")
         Entrada.acionar(Entrada.Voltar)
-        compare(janela.tela, "home")
+        tryCompare(janela, "tela", "home")
         compare(MotorFoco.atual.objectName, atalho)
         // Subir ainda cai no jogo de onde desceu.
         Entrada.acionar(Entrada.Cima)
@@ -70,8 +79,9 @@ TestCase {
         Entrada.acionar(Entrada.Cima)
         compare(MotorFoco.atual.objectName, "usuario")
         Entrada.acionar(Entrada.Confirmar)
-        compare(janela.tela, "provisoria")
+        tryCompare(janela, "tela", "provisoria")
         Entrada.acionar(Entrada.Voltar)
+        tryCompare(janela, "tela", "home")
         compare(MotorFoco.atual.objectName, "usuario")
         Entrada.acionar(Entrada.Baixo)
         compare(MotorFoco.atual.objectName, "tile2")
@@ -81,12 +91,12 @@ TestCase {
         const janela = createTemporaryObject(componenteMain, null)
         Entrada.acionar(Entrada.Confirmar)
         for (let i = 0; i < 3; ++i) Entrada.acionar(Entrada.Confirmar)
-        compare(janela.tela, "home")
-        for (let i = 0; i < 4; ++i) { Entrada.acionar(Entrada.Voltar); compare(janela.tela, "home") }
+        tryCompare(janela, "tela", "home")
+        for (let i = 0; i < 4; ++i) { Entrada.acionar(Entrada.Voltar); wait(20); compare(janela.tela, "home") }
         Entrada.acionar(Entrada.Home)
-        compare(janela.tela, "home")
+        tryCompare(janela, "tela", "home")
         mouseClick(janela.contentItem, 640, 360, Qt.RightButton)
-        compare(janela.tela, "home")
+        tryCompare(janela, "tela", "home")
     }
 
     function test_bloqueiaPorInatividade() {
@@ -94,8 +104,28 @@ TestCase {
         wait(600)
         Entrada.acionar(Entrada.Direita) // atividade reinicia a contagem
         wait(600)
-        compare(janela.tela, "home")
+        tryCompare(janela, "tela", "home")
         tryCompare(janela, "tela", "bloqueio", 2000)
+    }
+
+    function test_repousoFechaDialogo() {
+        const janela = createTemporaryObject(componenteMain, null, { tela: "home" })
+        const home = findChild(janela.contentItem, "telaHome")
+        MotorFoco.selecionar(findChild(home, "atalho_energia"))
+        Entrada.acionar(Entrada.Confirmar)
+        verify(janela.energiaAberta)
+        tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "opcao_repouso")
+        Entrada.acionar(Entrada.Confirmar)
+        verify(!janela.energiaAberta)
+        tryCompare(janela, "tela", "repouso")
+        Entrada.acionar(Entrada.Home)
+        tryCompare(janela, "tela", "bloqueio")
+        Entrada.acionar(Entrada.Confirmar)
+        for (let i = 0; i < 3; ++i) Entrada.acionar(Entrada.Confirmar)
+        wait(50)
+        tryCompare(janela, "tela", "home")
+        verify(!janela.energiaAberta)
+        compare(MotorFoco.atual.objectName, "atalho_energia")
     }
 
     function test_tema() {

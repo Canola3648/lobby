@@ -85,8 +85,7 @@ void EstadoSistema::atualizarHora()
 
 void EstadoSistema::atualizar()
 {
-    if (!m_usarDBus || !redePeloNetworkManager())
-        redePeloSys();
+    atualizarRede();
     if (!m_usarDBus || !bateriaPeloUPower())
         bateriaPeloSys();
 }
@@ -110,27 +109,38 @@ void EstadoSistema::definirBateria(bool presente, int percentual, bool carregand
     emit bateriaChanged();
 }
 
-bool EstadoSistema::redePeloNetworkManager()
+int EstadoSistema::wifiPeloNetworkManager(int *sinal, bool *caboNm)
 {
     const QString base = QStringLiteral("/org/freedesktop/NetworkManager");
     const QVariant tipo = propriedade(nmServico, base, nmServico, QStringLiteral("PrimaryConnectionType"));
     if (!tipo.isValid())
-        return false; // NetworkManager ausente
+        return -1; // NetworkManager ausente
     const QString t = tipo.toString();
-    if (t == QLatin1String("802-11-wireless")) {
-        int sinal = 0;
-        const auto conexao = propriedade(nmServico, base, nmServico, QStringLiteral("PrimaryConnection")).value<QDBusObjectPath>();
-        const auto aps = propriedade(nmServico, conexao.path(), nmServico + QStringLiteral(".Connection.Active"),
-                                     QStringLiteral("SpecificObject")).value<QDBusObjectPath>();
-        if (!aps.path().isEmpty() && aps.path() != QLatin1String("/"))
-            sinal = propriedade(nmServico, aps.path(), nmServico + QStringLiteral(".AccessPoint"), QStringLiteral("Strength")).toInt();
-        definirRede(Wifi, sinal);
-    } else if (t.isEmpty()) {
-        definirRede(SemRede, 0);
-    } else {
+    *caboNm = t == QLatin1String("802-3-ethernet");
+    if (t != QLatin1String("802-11-wireless"))
+        return 0;
+    *sinal = 0;
+    const auto conexao = propriedade(nmServico, base, nmServico, QStringLiteral("PrimaryConnection")).value<QDBusObjectPath>();
+    const auto ap = propriedade(nmServico, conexao.path(), nmServico + QStringLiteral(".Connection.Active"),
+                                QStringLiteral("SpecificObject")).value<QDBusObjectPath>();
+    if (!ap.path().isEmpty() && ap.path() != QLatin1String("/"))
+        *sinal = propriedade(nmServico, ap.path(), nmServico + QStringLiteral(".AccessPoint"), QStringLiteral("Strength")).toInt();
+    return 1;
+}
+
+void EstadoSistema::atualizarRede()
+{
+    bool caboNm = false;
+    int sinal = 0;
+    const int wifiNm = m_usarDBus ? wifiPeloNetworkManager(&sinal, &caboNm) : -1;
+    if (caboNm || caboConectadoPeloSys())
         definirRede(Cabo, 0);
-    }
-    return true;
+    else if (wifiNm == 1)
+        definirRede(Wifi, sinal);
+    else if (wifiNm == -1 && wifiConectadoPeloSys())
+        definirRede(Wifi, 0);
+    else
+        definirRede(SemRede, 0);
 }
 
 bool EstadoSistema::bateriaPeloUPower()
@@ -147,27 +157,31 @@ bool EstadoSistema::bateriaPeloUPower()
     return true;
 }
 
-void EstadoSistema::redePeloSys()
+bool EstadoSistema::caboConectadoPeloSys() const
 {
     const QDir dir(m_raizSys + QStringLiteral("/class/net"));
-    Rede melhor = SemRede;
-    int sinal = 0;
     for (const QString &nome : dir.entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
-        if (nome == QLatin1String("lo"))
-            continue;
         const QString base = dir.filePath(nome);
-        if (lerArquivo(base + QStringLiteral("/operstate")) != QLatin1String("up"))
+        // Placa física (tem "device"), sem "wireless", com link de verdade.
+        if (!QFileInfo::exists(base + QStringLiteral("/device")) || QFileInfo::exists(base + QStringLiteral("/wireless")))
             continue;
-        if (QFileInfo::exists(base + QStringLiteral("/wireless"))) {
-            if (melhor == SemRede) {
-                melhor = Wifi;
-                sinal = 0;
-            }
-        } else if (QFileInfo::exists(base + QStringLiteral("/device"))) {
-            melhor = Cabo; // cabo ganha do Wi-Fi, como no NetworkManager
-        }
+        if (lerArquivo(base + QStringLiteral("/operstate")) == QLatin1String("up")
+            && lerArquivo(base + QStringLiteral("/carrier")) != QLatin1String("0"))
+            return true;
     }
-    definirRede(melhor, sinal);
+    return false;
+}
+
+bool EstadoSistema::wifiConectadoPeloSys() const
+{
+    const QDir dir(m_raizSys + QStringLiteral("/class/net"));
+    for (const QString &nome : dir.entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
+        const QString base = dir.filePath(nome);
+        if (QFileInfo::exists(base + QStringLiteral("/wireless"))
+            && lerArquivo(base + QStringLiteral("/operstate")) == QLatin1String("up"))
+            return true;
+    }
+    return false;
 }
 
 void EstadoSistema::bateriaPeloSys()

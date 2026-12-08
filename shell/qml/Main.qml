@@ -24,7 +24,13 @@ Window {
     property string selecaoHome: ""
     property string tileHome: ""
 
-    function irPara(nome) { energiaAberta = false; tela = nome }
+    // A troca acontece depois que a ação atual termina de ser distribuída;
+    // senão a tela nova recebe o mesmo botão (ex.: o A que desbloqueou
+    // confirmaria o atalho restaurado na Home).
+    function irPara(nome) {
+        energiaAberta = false
+        Qt.callLater(() => { janela.tela = nome })
+    }
 
     // Depois de desbloquear, o bloqueio só volta por Energia > Modo repouso
     // ou por inatividade. "--bloqueio-apos=<segundos>" muda o tempo (0 desliga).
@@ -36,7 +42,7 @@ Window {
     Timer {
         id: inatividade
         interval: Math.max(1, janela.segundosAteBloquear) * 1000
-        running: janela.segundosAteBloquear > 0 && janela.tela !== "bloqueio"
+        running: janela.segundosAteBloquear > 0 && janela.tela !== "bloqueio" && janela.tela !== "repouso"
         onTriggered: janela.irPara("bloqueio")
     }
 
@@ -44,7 +50,7 @@ Window {
     Connections {
         target: Entrada
         function onAcionada(acao) {
-            if (acao === Entrada.Home && janela.tela !== "bloqueio") janela.irPara("home")
+            if (acao === Entrada.Home && janela.tela !== "bloqueio" && janela.tela !== "repouso") janela.irPara("home")
         }
         function onAtividade() { if (inatividade.running) inatividade.restart() }
     }
@@ -65,7 +71,7 @@ Window {
             objectName: "carregador"
             anchors.fill: parent
             sourceComponent: ({
-                bloqueio: telaBloqueio, home: telaHome, provisoria: telaProvisoria, teste: telaTeste
+                bloqueio: telaBloqueio, repouso: telaRepouso, home: telaHome, provisoria: telaProvisoria, teste: telaTeste
             })[janela.tela] ?? telaHome
         }
 
@@ -74,7 +80,7 @@ Window {
             active: janela.energiaAberta
             sourceComponent: DialogoEnergia {
                 onFechar: janela.energiaAberta = false
-                onModoRepouso: janela.irPara("bloqueio")
+                onModoRepouso: janela.irPara("repouso")
             }
         }
     }
@@ -85,6 +91,10 @@ Window {
             onDesbloqueado: janela.irPara("home")
             onAbrirDestaque: { janela.tituloProvisorio = "Novidades"; janela.irPara("provisoria") }
         }
+    }
+    Component {
+        id: telaRepouso
+        TelaRepouso { onAcordar: janela.irPara("bloqueio") }
     }
     Component {
         id: telaHome

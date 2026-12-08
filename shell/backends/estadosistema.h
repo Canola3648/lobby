@@ -53,9 +53,14 @@ private:
     void definirRede(Rede rede, int sinal);
     void definirBateria(bool presente, int percentual, bool carregando);
 
-    bool redePeloNetworkManager();
+    // Rede: cabo tem prioridade. O cabo vem do /sys (funciona mesmo com a
+    // interface fora do NetworkManager); o Wi-Fi e o sinal, do NetworkManager.
+    bool caboConectadoPeloSys() const;
+    bool wifiConectadoPeloSys() const;
+    // -1 = NetworkManager ausente; 0 = sem Wi-Fi ativo; 1 = Wi-Fi ativo (sinal em *sinal).
+    int wifiPeloNetworkManager(int *sinal, bool *caboNm);
     bool bateriaPeloUPower();
-    void redePeloSys();
+    void atualizarRede();
     void bateriaPeloSys();
 
     QString m_raizSys;
