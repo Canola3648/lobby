@@ -25,6 +25,7 @@ qt_add_qml_module(aspis_shell_ui
         backends/sistema.h backends/sistema.cpp
         backends/usuarios.h backends/usuarios.cpp
         backends/capturas.h backends/capturas.cpp
+        backends/galeria.h backends/galeria.cpp
         ../launcher/biblioteca.h ../launcher/biblioteca.cpp
         ../launcher/execucao.h ../launcher/execucao.cpp
     QML_FILES

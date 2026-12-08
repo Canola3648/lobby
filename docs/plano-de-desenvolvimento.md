@@ -64,6 +64,6 @@ Máquinas de teste: PC fraco (x64, cage), PC médio com GPU dedicada (x64, games
 
 ## Pendências anotadas (para depois)
 
-- [ ] Resolução do jogo igual à do monitor, talvez como opção do software (Opções do tile). No monitor aparece um quadrado, como uma marca d'água, que não sai na captura de tela (pedido do usuário em 2026-12-08, fase 5).
+- [ ] Resolução do jogo igual à do monitor, talvez como opção do software (Opções do tile). Quando o jogo roda numa resolução menor que a do monitor (ex.: SuperTux abaixo de 1920×1080), a janela dele fica menor que a tela e aparecem as bordas, como um quadrado; some ao pôr o jogo em Full HD e não sai na captura. Caminho provável: o compositor escalar a superfície do jogo para preencher a tela, mantendo a proporção (ou usar o gamescope por jogo).
 - [ ] Captura de vídeo: segurar o botão de captura grava os últimos 30 s.
 - [ ] Outros usuários no "Quem vai usar o software?" (hoje só o usuário da sessão).
