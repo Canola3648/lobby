@@ -36,13 +36,30 @@ Item {
             compare(filho(home, "nomeAtalho").text, "")
         }
 
-        function test_vaziosNaoSaoSelecionaveis() {
+        function test_vaziosSaoSelecionaveisAteOFim() {
             const home = criar(3)
-            Entrada.acionar(Entrada.Direita)
-            Entrada.acionar(Entrada.Direita)
-            compare(MotorFoco.atual, filho(home, "tile2"))
-            Entrada.acionar(Entrada.Direita)
-            compare(MotorFoco.atual, filho(home, "tile2"))
+            const fileira = filho(home, "fileira")
+            for (let i = 0; i < 3; ++i) Entrada.acionar(Entrada.Direita)
+            compare(MotorFoco.atual, filho(home, "tile3"))
+            compare(filho(home, "nomeJogo").text, "") // vazio não tem nome
+            for (let i = 0; i < 20; ++i) Entrada.acionar(Entrada.Direita)
+            compare(MotorFoco.atual, filho(home, "tile11"))
+            tryCompare(fileira, "contentX", fileira.contentWidth - fileira.width)
+            // Confirmar num vazio não inicia nada.
+            const spy = createTemporaryQmlObject('import QtTest; SignalSpy { signalName: "iniciarJogo" }', raiz)
+            spy.target = home
+            Entrada.acionar(Entrada.Confirmar)
+            compare(spy.count, 0)
+        }
+
+        function test_fileiraCresceComMaisDe12Jogos() {
+            compare(criar(0).totalTiles, 12)
+            compare(criar(12).totalTiles, 12)
+            const home = criar(14)
+            compare(home.totalTiles, 14)
+            for (let i = 0; i < 20; ++i) Entrada.acionar(Entrada.Direita)
+            compare(MotorFoco.atual, filho(home, "tile13"))
+            compare(filho(home, "nomeJogo").text, "Jogo 14")
         }
 
         function test_rolagemNetflix() {

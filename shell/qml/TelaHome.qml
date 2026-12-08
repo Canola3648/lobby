@@ -34,7 +34,9 @@ Item {
     ]
 
     // Medidas da fileira (iguais ao mockup).
-    readonly property int totalTiles: 12
+    // 12 espaços no mínimo; com mais jogos, a fileira cresce um por jogo.
+    readonly property int espacosMinimos: 12
+    readonly property int totalTiles: Math.max(espacosMinimos, jogos.length)
     readonly property int ladoTile: 270
     readonly property int espacoTile: 14
     readonly property int margemFileira: 60
@@ -131,7 +133,7 @@ Item {
         x: 64; y: 96
         height: 32
         verticalAlignment: Text.AlignVCenter
-        text: tela.tileSelecionado ? tela.jogos[tela.atual.indice].nome : ""
+        text: tela.tileSelecionado && tela.atual.temJogo ? tela.jogos[tela.atual.indice].nome : ""
         color: Theme.destaque
         font { pixelSize: 20; weight: Font.Medium }
     }
@@ -155,27 +157,36 @@ Item {
 
         Repeater {
             id: fileira
-            model: tela.jogos.length
+            model: tela.totalTiles
             AreaFocavel {
                 id: tile
                 required property int index
                 readonly property int indice: index
+                readonly property bool temJogo: index < tela.jogos.length
                 objectName: "tile" + index
                 inicial: index === 0
                 x: tela.margemFileira + index * tela.passo
                 width: tela.ladoTile; height: tela.ladoTile
                 onSelecionadoChanged: if (selecionado) { tela.ultimoTile = tile; tela.garantirVisivel(tile) }
-                onConfirmado: tela.iniciarJogo(index)
+                onConfirmado: if (temJogo) tela.iniciarJogo(index)
 
+                // Espaço vazio: selecionável, mas sem jogo.
                 Rectangle {
                     anchors.fill: parent
-                    color: tela.jogos[tile.index].cor
+                    visible: !tile.temJogo
+                    color: "#323237"
+                    border { color: "#3C3C42"; width: 1 }
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    visible: tile.temJogo
+                    color: tile.temJogo ? tela.jogos[tile.index].cor : "transparent"
                     Column {
                         anchors.centerIn: parent
                         spacing: 6
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: tela.jogos[tile.index].nome
+                            text: tile.temJogo ? tela.jogos[tile.index].nome : ""
                             color: "white"
                             font { pixelSize: 26; weight: Font.Bold }
                         }
@@ -199,17 +210,6 @@ Item {
                         border { color: Theme.fundo; width: 3 }
                     }
                 }
-            }
-        }
-        // Espaços vazios (não selecionáveis).
-        Repeater {
-            model: tela.totalTiles - tela.jogos.length
-            Rectangle {
-                required property int index
-                x: tela.margemFileira + (tela.jogos.length + index) * tela.passo
-                width: tela.ladoTile; height: tela.ladoTile
-                color: "#323237"
-                border { color: "#3C3C42"; width: 1 }
             }
         }
     }
