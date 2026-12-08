@@ -36,7 +36,7 @@ public:
     Q_INVOKABLE QVariantMap detalhes(const QString &caminho) const;
 
     static bool ehImagem(const QString &arquivo);
-    static bool ehVideo(const QString &arquivo);
+    Q_INVOKABLE static bool ehVideo(const QString &arquivo);
     // "supertux2_2026-12-08_15-46-28-707.png" → "supertux2"; "" se não for do Lobby.
     static QString origemDoArquivo(const QString &arquivo);
 

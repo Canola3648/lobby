@@ -41,18 +41,33 @@ Item {
         selecionarItem(0)
     }
     // A lista mudou (captura nova, filtro, apagou): mantém a seleção onde dá.
-    onItensChanged: Qt.callLater(() => {
-        if (vendo >= itens.length) vendo = itens.length - 1
+    // No visualizador, continua no mesmo arquivo (uma captura nova entra no começo da lista).
+    property string caminhoVendo: ""
+    onVendoChanged: caminhoVendo = vendo >= 0 && vendo < itens.length ? itens[vendo].caminho : ""
+    onItensChanged: {
+        // Na hora, sem esperar: senão o visualizador mostra por um instante
+        // outro item e o player do vídeo recomeça.
+        if (vendo >= 0) {
+            const v = indiceDe(caminhoVendo)
+            vendo = v >= 0 ? v : Math.min(vendo, itens.length - 1)
+        }
+        Qt.callLater(atualizarSelecao)
+    }
+    function atualizarSelecao() {
         const i = indiceDe(selecaoAtual)
         selecionarItem(i >= 0 ? i : 0)
-    })
+    }
 
     Connections {
         target: Entrada
         enabled: !tela.camadaAberta && !AgentePolkit.pedindo
         function onAcionada(acao) {
             if (tela.vendo >= 0) {
+                const video = player.funcionando ? player.item : null
                 if (acao === Entrada.Voltar) { const i = tela.vendo; tela.vendo = -1; tela.selecionarItem(i) }
+                else if (video && acao === Entrada.Confirmar) video.alternar()
+                else if (video && acao === Entrada.Esquerda) video.pular(-5000)
+                else if (video && acao === Entrada.Direita) video.pular(5000)
                 else if (acao === Entrada.Esquerda || acao === Entrada.L) tela.vendo = (tela.vendo - 1 + tela.itens.length) % tela.itens.length
                 else if (acao === Entrada.Direita || acao === Entrada.R) tela.vendo = (tela.vendo + 1) % tela.itens.length
                 else if (acao === Entrada.AcaoY) tela.mostrarDetalhes(tela.itens[tela.vendo])
@@ -89,7 +104,8 @@ Item {
     }
     function confirmarApagar(caminhos) {
         const n = caminhos.length
-        dialogo = { texto: n === 1 ? "Apagar esta captura?" : "Apagar " + n + " capturas?",
+        const video = n === 1 && Galeria.ehVideo(caminhos[0])
+        dialogo = { texto: video ? "Apagar este vídeo?" : n === 1 ? "Apagar esta captura?" : "Apagar " + n + " capturas?",
                     subtitulo: "Os arquivos vão para a lixeira.", textoOk: "Apagar",
                     aoConfirmar: () => {
                         Galeria.apagar(caminhos)
@@ -250,7 +266,8 @@ Item {
         anchors.fill: parent
         visible: tela.vendo >= 0
         color: "black"
-        readonly property var item: tela.vendo >= 0 ? tela.itens[tela.vendo] : null
+        // Pelo caminho, não pelo índice: a lista pode mudar com o visualizador aberto.
+        readonly property var item: tela.vendo >= 0 ? (tela.itens.find(i => i.caminho === tela.caminhoVendo) ?? null) : null
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onClicked: (e) => { if (e.button === Qt.RightButton) { const i = tela.vendo; tela.vendo = -1; tela.selecionarItem(i) } } }
         Image {
             anchors.fill: parent
@@ -261,10 +278,20 @@ Item {
             asynchronous: true
             cache: false
         }
+        // Vídeo: player num arquivo à parte (ver PlayerVideo.qml).
+        Loader {
+            id: player
+            objectName: "carregadorPlayer"
+            anchors.fill: parent
+            active: visualizador.visible && (visualizador.item?.video ?? false)
+            source: "PlayerVideo.qml"
+            onLoaded: { item.ativo = Qt.binding(() => tela.visible); item.source = Qt.binding(() => visualizador.item?.url ?? ""); item.capa = Qt.binding(() => visualizador.item?.miniatura ?? "") }
+            readonly property bool funcionando: status === Loader.Ready
+        }
         Text {
             anchors.centerIn: parent
-            visible: visualizador.item?.video ?? false
-            text: "Ainda não é possível ver vídeos aqui."
+            visible: player.active && player.status === Loader.Error
+            text: "Não é possível tocar vídeos: falta o módulo de mídia do Qt."
             color: "#D7D7DD"
             font.pixelSize: 20
         }
@@ -304,7 +331,8 @@ Item {
                 anchors { right: parent.right; rightMargin: 32; verticalCenter: parent.verticalCenter }
                 spacing: 24
                 Repeater {
-                    model: [{ botao: "Y", texto: "Detalhes" }, { botao: "X", texto: "Apagar" }, { botao: "B", texto: "Voltar" }]
+                    model: (player.funcionando ? [{ botao: "A", texto: player.item?.tocando ? "Pausar" : "Tocar" }] : [])
+                           .concat([{ botao: "Y", texto: "Detalhes" }, { botao: "X", texto: "Apagar" }, { botao: "B", texto: "Voltar" }])
                     Row {
                         required property var modelData
                         spacing: 8

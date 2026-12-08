@@ -49,6 +49,7 @@ qt_add_qml_module(lblaunch_ui
         qml/EscolherUsuario.qml
         qml/OpcoesJogo.qml
         qml/TelaGaleria.qml
+        qml/PlayerVideo.qml
         qml/secoes/SecaoAssistencia.qml
         qml/secoes/SecaoAvatar.qml
         qml/secoes/SecaoAviao.qml

@@ -522,8 +522,19 @@ TestCase {
         compare(galeria.vendo, 0)
         verify(findChild(galeria, "visualizador").visible)
         compare(findChild(galeria, "posicaoVisualizador").text, "1 / " + galeria.itens.length)
+        // Captura nova com o visualizador aberto: continua na mesma foto.
+        spy.clear()
+        Entrada.acionar(Entrada.Captura)
+        spy.wait(3000)
+        const nova = spy.signalArguments[0][0]
+        tryVerify(() => galeria.itens.some(i => i.caminho === nova))
+        compare(galeria.itens[galeria.vendo].caminho, arquivo)
+        compare(galeria.vendo, 1)
+        verify(galeria.vendo >= 0)
         Entrada.acionar(Entrada.Voltar)
         compare(galeria.vendo, -1)
+        verify(Galeria.apagar([nova]))
+        tryVerify(() => !galeria.itens.some(i => i.caminho === nova))
         compare(janela.tela, "galeria")
         // Seleção múltipla: X entra, A marca, X pede para apagar.
         const total = galeria.itens.length
