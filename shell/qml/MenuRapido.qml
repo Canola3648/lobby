@@ -1,6 +1,6 @@
 // Menu rápido: aparece ao segurar o Home, em qualquer tela (também por cima
-// do jogo). Hora e bateria no topo; modo repouso, brilho, volume e modo
-// avião. B, Home ou clicar fora fecha (o Home é tratado no Main).
+// do jogo). Hora e bateria no topo; modo repouso, brilho, volume, perfil
+// de desempenho (quando o sistema tem) e modo avião. B, Home ou clicar fora fecha (o Home é tratado no Main).
 import QtQuick
 import Lobby.Shell
 
@@ -93,6 +93,15 @@ Item {
                 larguraTrilho: 180
                 valor: Audio.volume
                 onMudar: (v) => Audio.definirVolume(v)
+            }
+            // Perfil de energia (power-profiles-daemon): A passa para o próximo.
+            LinhaConfiguracao {
+                objectName: "rapido_desempenho"
+                visible: Desempenho.disponivel
+                habilitado: Desempenho.disponivel
+                rotulo: "Desempenho"
+                valor: Desempenho.nomePerfil
+                onConfirmado: Desempenho.proximo()
             }
             LinhaConfiguracao {
                 objectName: "rapido_aviao"

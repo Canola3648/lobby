@@ -19,6 +19,7 @@ qt_add_qml_module(lblaunch_ui
         backends/internet.h backends/internet.cpp
         backends/audio.h backends/audio.cpp
         backends/brilho.h backends/brilho.cpp
+        backends/desempenho.h backends/desempenho.cpp
         backends/redes.h backends/redes.cpp
         backends/bluetooth.h backends/bluetooth.cpp
         backends/agentepolkit.h backends/agentepolkit.cpp

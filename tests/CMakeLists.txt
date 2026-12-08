@@ -37,6 +37,11 @@ qt_add_executable(tst_servicos tst_servicos.cpp)
 target_link_libraries(tst_servicos PRIVATE Qt6::Test lblaunch_ui)
 add_test(NAME tst_servicos COMMAND tst_servicos)
 
+# Perfis de desempenho contra um power-profiles-daemon falso no D-Bus da sessão.
+qt_add_executable(tst_desempenho tst_desempenho.cpp)
+target_link_libraries(tst_desempenho PRIVATE Qt6::Test lblaunch_ui)
+add_test(NAME tst_desempenho COMMAND dbus-run-session -- $<TARGET_FILE:tst_desempenho>)
+
 qt_add_executable(tst_jogos tst_jogos.cpp)
 target_link_libraries(tst_jogos PRIVATE Qt6::Test Qt6::Network lblaunch_ui)
 add_test(NAME tst_jogos COMMAND tst_jogos)

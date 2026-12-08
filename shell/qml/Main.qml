@@ -196,6 +196,10 @@ Window {
     }
 
     Connections {
+        target: Desempenho
+        function onFalhou(mensagem) { janela.dialogo = { texto: mensagem, textoOk: "", aoConfirmar: null } }
+    }
+    Connections {
         target: Execucao
         function onTerminou() { if (janela.tela === "jogo") janela.irPara("home") }
         function onFalhou(mensagem) {
