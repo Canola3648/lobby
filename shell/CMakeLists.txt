@@ -64,6 +64,7 @@ qt_add_qml_module(aspis_shell_ui
         qml/TelaUsuario.qml
         qml/TelaControles.qml
         qml/TelaNovidades.qml
+        qml/TelaCartuchos.qml
         qml/perfil/EditarApelido.qml
         qml/perfil/PerfilPerfil.qml
         qml/perfil/PerfilAmigos.qml

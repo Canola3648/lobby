@@ -460,6 +460,34 @@ TestCase {
         tryCompare(janela, "tela", "home")
     }
 
+    function test_cartuchos() {
+        const janela = createTemporaryObject(componenteMain, null)
+        janela.tela = "home"
+        waitForRendering(janela.contentItem)
+        findChild(janela.contentItem, "telaHome").abrirAtalho("cartuchos", "Cartuchos digitais")
+        tryCompare(janela, "tela", "cartuchos")
+        const tela = findChild(janela.contentItem, "telaCartuchos")
+        compare(tela.cartuchos.length, Biblioteca.jogos.length)
+        verify(tela.cartuchos.length > 0)
+        tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "cartucho0")
+        compare(findChild(tela, "nomeCartucho").text, Biblioteca.jogos[0].nome)
+        Entrada.acionar(Entrada.AcaoY)
+        verify(tela.porNome)
+        verify(findChild(tela, "resumo").text.startsWith("Nome"))
+        // + abre as Opções do software; B fecha e volta ao cartucho.
+        Entrada.acionar(Entrada.Mais)
+        verify(janela.opcoesJogo !== null)
+        compare(janela.opcoesJogo.id, tela.atual.id)
+        janela.opcoesJogo = null
+        tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName.startsWith("cartucho"))
+        // A pergunta quem vai usar.
+        Entrada.acionar(Entrada.Confirmar)
+        compare(Biblioteca.jogos[janela.escolhaJogo].id, tela.atual.id)
+        janela.escolhaJogo = -1
+        Entrada.acionar(Entrada.Voltar)
+        tryCompare(janela, "tela", "home")
+    }
+
     function test_galeria() {
         const janela = createTemporaryObject(componenteMain, null)
         janela.tela = "home"

@@ -229,7 +229,8 @@ Window {
             layer.effect: MultiEffect { blurEnabled: true; blur: 0.7; blurMax: 40; brightness: -0.15 }
             sourceComponent: ({
                 primeiroBoot: telaPrimeiroBoot, bloqueio: telaBloqueio, repouso: telaRepouso, home: telaHome, provisoria: telaProvisoria, teste: telaTeste,
-                configuracoes: telaConfiguracoes, galeria: telaGaleria, usuario: telaUsuario, controles: telaControles, novidades: telaNovidades
+                configuracoes: telaConfiguracoes, galeria: telaGaleria, usuario: telaUsuario, controles: telaControles, novidades: telaNovidades,
+                cartuchos: telaCartuchos
             })[janela.tela] ?? telaHome
         }
 
@@ -332,7 +333,7 @@ Window {
             onAbrirAtalho: (id, nome) => {
                 if (id === "energia") { janela.energiaAberta = true; return }
                 if (id === "configuracoes") { janela.irPara("configuracoes"); return }
-                if (["galeria", "controles", "novidades"].indexOf(id) >= 0) { janela.irPara(id); return }
+                if (["galeria", "controles", "novidades", "cartuchos"].indexOf(id) >= 0) { janela.irPara(id); return }
                 janela.tituloProvisorio = nome
                 janela.irPara("provisoria")
             }
@@ -351,6 +352,15 @@ Window {
     }
     Component { id: telaTeste; TelaTeste {} }
     Component { id: telaGaleria; TelaGaleria { onVoltar: janela.irPara("home") } }
+    Component {
+        id: telaCartuchos
+        TelaCartuchos {
+            ativa: !janela.menuRapidoAberto && janela.dialogo === null && janela.escolhaJogo < 0 && janela.opcoesJogo === null
+            onVoltar: janela.irPara("home")
+            onIniciarJogo: (indice) => janela.iniciarJogo(indice)
+            onAbrirOpcoes: (indice) => janela.opcoesJogo = Biblioteca.jogos[indice] ?? null
+        }
+    }
     Component {
         id: telaNovidades
         TelaNovidades { onVoltar: janela.irPara("home") }
