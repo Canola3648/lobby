@@ -5,6 +5,7 @@
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QGuiApplication>
 #include <QJSEngine>
 #include <QLoggingCategory>
@@ -219,6 +220,28 @@ bool Execucao::iniciar(const QString &id)
     return true;
 }
 
+QString Execucao::programaNavegador() const
+{
+    const QString aqui = QCoreApplication::applicationDirPath();
+    for (const QString &c : { aqui + QStringLiteral("/aspis-browser"), aqui + QStringLiteral("/../browser/aspis-browser") })
+        if (QFileInfo(c).isExecutable())
+            return QFileInfo(c).canonicalFilePath();
+    return QStandardPaths::findExecutable(QStringLiteral("aspis-browser"));
+}
+
+bool Execucao::iniciarNavegador(const QString &endereco)
+{
+    const QString programa = programaNavegador();
+    if (programa.isEmpty()) {
+        emit falhou(QStringLiteral("O navegador não está instalado (pacote aspis-browser)."));
+        return false;
+    }
+    QStringList cmd{ programa };
+    if (!endereco.isEmpty())
+        cmd << endereco;
+    return iniciarComando(QString::fromLatin1(idNavegador), QStringLiteral("Navegador"), cmd);
+}
+
 bool Execucao::iniciarComando(const QString &id, const QString &nome, const QStringList &comando)
 {
     if (rodando() || comando.isEmpty())
@@ -227,7 +250,8 @@ bool Execucao::iniciarComando(const QString &id, const QString &nome, const QStr
     m_nome = nome;
     m_comando = comando;
     emit estadoChanged();
-    abrirProcesso(prepararDisplayX());
+    // O navegador é Wayland puro: sem DISPLAY, o Chromium não sobe o Xwayland à toa.
+    abrirProcesso(id == QLatin1String(idNavegador) ? -1 : prepararDisplayX());
     return true;
 }
 

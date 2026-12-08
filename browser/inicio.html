@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Página inicial</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #2B2B2F; color: #EDEDF0; font-family: Inter, sans-serif; }
+  main { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; }
+  h1 { font-weight: 500; font-size: 34px; margin: 0; }
+  form { display: flex; width: min(720px, 80vw); }
+  input { flex: 1; font: inherit; font-size: 22px; padding: 16px 20px; border: 3px solid #58D8A4; background: #232327; color: #EDEDF0; outline: none; }
+  button { font: inherit; font-size: 20px; padding: 0 28px; border: 3px solid #58D8A4; border-left: none; background: #58D8A4; color: #1E1E22; cursor: pointer; }
+  p { color: #A5A5AD; font-size: 16px; margin: 0; text-align: center; line-height: 1.6; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Navegador</h1>
+  <form action="https://duckduckgo.com/" method="get">
+    <input type="search" name="q" placeholder="Pesquise ou digite um endereço" aria-label="Pesquisa">
+    <button type="submit">Pesquisar</button>
+  </form>
+  <p>Analógico esquerdo move o cursor, A clica e o analógico direito rola a página.<br>
+     L e R voltam e avançam. O botão de cima abre a barra de endereço.</p>
+</main>
+</body>
+</html>

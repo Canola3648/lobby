@@ -1,0 +1,18 @@
+# aspis-browser: navegador em processo próprio (QtWebEngine). Só é compilado
+# quando o QtWebEngine está instalado (pacote qt6-webengine-dev).
+find_package(Qt6 6.8 QUIET COMPONENTS WebEngineQuick)
+if(NOT Qt6WebEngineQuick_FOUND)
+    message(STATUS "QtWebEngine não encontrado: aspis-browser não será compilado")
+    return()
+endif()
+find_package(SDL2 REQUIRED CONFIG)
+
+qt_add_executable(aspis-browser main.cpp controle.h controle.cpp)
+qt_add_qml_module(aspis-browser
+    URI Aspis.Navegador
+    VERSION 1.0
+    QML_FILES Navegador.qml
+    RESOURCES inicio.html
+)
+target_link_libraries(aspis-browser PRIVATE Qt6::Quick Qt6::DBus Qt6::WebEngineQuick SDL2::SDL2)
+install(TARGETS aspis-browser RUNTIME DESTINATION bin)

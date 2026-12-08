@@ -14,6 +14,7 @@ option(ASPIS_BUILD_TESTS "Compila os testes" ON)
 option(ASPIS_BUILD_SPIKES "Compila os testes de viabilidade (spikes/)" OFF)
 
 add_subdirectory(shell)
+add_subdirectory(browser)
 
 if(ASPIS_BUILD_TESTS)
     enable_testing()

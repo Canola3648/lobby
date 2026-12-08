@@ -7,7 +7,8 @@ Build-Depends: debhelper-compat (= 13),
                qt6-base-dev, qt6-declarative-dev, qt6-wayland-dev,
                libsdl2-dev, libdrm-dev, libpolkit-qt6-1-dev, libcrypt-dev,
                qml6-module-qtquick, qml6-module-qtquick-window, qml6-module-qttest,
-               qml6-module-qtquick-shapes, qt6-svg-plugins
+               qml6-module-qtquick-shapes, qt6-svg-plugins,
+               qt6-webengine-dev
 Standards-Version: 4.7.0
 Rules-Requires-Root: no
 
@@ -18,7 +19,7 @@ Depends: ${shlibs:Depends}, ${misc:Depends},
          qml6-module-qtquick-effects, qml6-module-qtwayland-compositor, qml6-module-qtqml,
          qt6-svg-plugins, qt6-wayland, qt6-qpa-plugins,
          aspis-data (= ${source:Version})
-Recommends: network-manager, upower, fonts-inter, pipewire, pipewire-pulse, wireplumber,
+Recommends: aspis-browser, network-manager, upower, fonts-inter, pipewire, pipewire-pulse, wireplumber,
             bluez, accountsservice, polkitd, xwayland, xdg-user-dirs
 Description: Aspis - interface no estilo console
  Interface do Aspis (Home, tela de bloqueio, primeiro boot), feita para
@@ -38,3 +39,10 @@ Architecture: all
 Depends: ${misc:Depends}
 Description: Aspis - dados independentes de arquitetura
  Ícones e desenhos próprios do Aspis.
+
+Package: aspis-browser
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}, qml6-module-qtwebengine, qml6-module-qtquick, qml6-module-qtquick-window
+Description: Aspis - navegador
+ Navegador do Aspis (QtWebEngine), em processo próprio, usável com
+ controle: cursor no analógico e teclado virtual do shell.

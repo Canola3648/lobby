@@ -63,7 +63,9 @@ aspis/
 
 ## Próximo passo
 
-Fases 0 a 5 concluídas no código. Ficam para o final, a pedido do usuário: gerar os .deb (precisa de debhelper). Próxima: Fase 6 (telas restantes).
+Fases 0 a 5 concluídas; Fase 6 com Galeria, Página do usuário, Controles, Novidades, Cartuchos digitais e Navegador. Ficam para o final, a pedido do usuário: gerar os .deb (precisa de debhelper). Falta da Fase 6: conferir Energia e a Loja Aspis/Jogo compartilhado (ainda telas provisórias).
+
+Fase 6: `TelaConfiguracoes` é a base de telas divididas (`titulo`, `comAvatar`, `prefixo` das seções); a Página do usuário (`TelaUsuario.qml` + `perfil/Perfil*.qml`) usa ela. Tempo de jogo: `Biblioteca.registrarTempo` ao fechar o jogo, `historico()`. Controles (`TelaControles.qml`): `Entrada.controles` (ordem dos jogadores), `iniciarOrdem`/`finalizarOrdem` (L + R), `vibrar` (o SDL faz o rumble). Novidades (`backends/novidades.*`): canais em `assets/novidades/canais.json` (canal do Aspis local + feeds RSS/Atom, baixados no máximo 1 vez por hora, cache em ~/.cache/aspis/novidades); `ASPIS_NOVIDADES_SEM_REDE=1` nos testes. Cartuchos digitais (`TelaCartuchos.qml`): todos os jogos instalados. Navegador: `browser/` (aspis-browser, só compila com qt6-webengine-dev), aberto por `Execucao.iniciarNavegador` no lugar do jogo, sem DISPLAY (não sobe Xwayland); lê o controle pelo próprio SDL (cursor no analógico, A clica) e pede texto ao shell pelo D-Bus da sessão (`org.aspis.Shell` `/Teclado` `org.aspis.Teclado.PedirTexto`, `backends/tecladoremoto.*`). `--abrir=aspis-browser` abre o navegador ao iniciar.
 
 Fase 4 (Configurações): `shell/qml/TelaConfiguracoes.qml` + `shell/qml/secoes/Secao*.qml` (uma por seção); backends em `shell/backends/` (Configuracoes, Armazenamento, Internet, Redes/NM, Bluetooth/BlueZ, Audio/wpctl, Brilho/logind, Sistema/timedated-hostnamed-localed, Usuarios/AccountsService, AgentePolkit = cartão de senha). D-Bus: nunca QDBusInterface (introspecção bloqueia); use QDBusMessage com timeout e confira se o serviço está registrado. Chamadas que passam pelo polkit têm de ser assíncronas (o agente está no mesmo processo).
 

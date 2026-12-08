@@ -38,12 +38,14 @@ Window {
         }
     }
     property QtObject compositor: null
-    // Desenvolvimento: "--abrir=<id>" abre um jogo da biblioteca ao iniciar.
+    // Desenvolvimento: "--abrir=<id>" abre um jogo da biblioteca ao iniciar
+    // ("--abrir=aspis-browser" abre o Navegador).
     Timer {
         running: true; interval: 1000
         onTriggered: {
             for (const arg of Qt.application.arguments) {
                 if (!arg.startsWith("--abrir=")) continue
+                if (arg === "--abrir=aspis-browser") { janela.abrirNavegador(""); continue }
                 const i = Biblioteca.jogos.findIndex(j => j.id === arg.slice(8))
                 if (i >= 0) janela.abrirJogo(i)
             }
@@ -151,7 +153,35 @@ Window {
     Binding {
         target: Entrada
         property: "modoJogo"
-        value: janela.tela === "jogo" && !janela.menuRapidoAberto && !AgentePolkit.pedindo
+        value: janela.tela === "jogo" && !janela.menuRapidoAberto && !AgentePolkit.pedindo && !Teclado.aberto
+    }
+
+    // O navegador pede texto: o teclado virtual do shell abre por cima dele.
+    Connections {
+        target: TecladoRemoto
+        function onPedido(pergunta, texto, senha) {
+            campoRemoto.pergunta = pergunta || "Insira o texto."
+            campoRemoto.texto = texto
+            campoRemoto.senha = senha
+            Teclado.abrir(campoRemoto)
+        }
+    }
+    QtObject {
+        id: campoRemoto
+        property string texto
+        property string pergunta
+        property bool senha
+        property int maximo: 2048
+        function aplicar(novo) { TecladoRemoto.responder(novo) }
+    }
+    Connections {
+        target: Teclado
+        // Fechou sem OK: o navegador recebe "cancelado".
+        function onAbertoChanged() {
+            if (Teclado.aberto) return
+            if (TecladoRemoto.pedindo) TecladoRemoto.cancelar()
+            if (janela.tela === "jogo" && janela.compositor) Qt.callLater(janela.compositor.focarJogo)
+        }
     }
 
     Connections {
@@ -173,16 +203,24 @@ Window {
     function abrirJogo(indice) {
         const jogo = Biblioteca.jogos[indice]
         if (!jogo) return
-        const abrir = () => {
+        trocarPara(jogo.nome, () => {
             if (!Execucao.iniciar(jogo.id)) return
             // O jogo vira o primeiro tile (último usado); a seleção vai junto.
             selecaoHome = "tile0"
             tileHome = "tile0"
             irPara("jogo")
-        }
+        })
+    }
+    // Navegador (processo à parte): ocupa o lugar do jogo, como um software.
+    function abrirNavegador(endereco) {
+        if (Execucao.idAtivo === "aspis-browser" && !endereco) { irPara("jogo"); return }
+        trocarPara("o Navegador", () => { if (Execucao.iniciarNavegador(endereco ?? "")) irPara("jogo") })
+    }
+    // Abre na hora ou, com outro software aberto, pergunta antes de fechá-lo.
+    function trocarPara(nome, abrir) {
         if (Execucao.rodando) {
             const ativo = Biblioteca.jogos.find(j => j.id === Execucao.idAtivo)
-            dialogo = { texto: "Fechar " + Execucao.nomeAtivo + " e abrir " + jogo.nome + "?",
+            dialogo = { texto: "Fechar " + Execucao.nomeAtivo + " e abrir " + nome + "?",
                         subtitulo: "Os dados não salvos serão perdidos.",
                         imagem: ativo?.icone ?? "", corImagem: ativo?.cor ?? Theme.painelClaro,
                         textoOk: "Fechar e abrir", focoNoOk: true,
@@ -333,6 +371,7 @@ Window {
             onAbrirAtalho: (id, nome) => {
                 if (id === "energia") { janela.energiaAberta = true; return }
                 if (id === "configuracoes") { janela.irPara("configuracoes"); return }
+                if (id === "navegador") { janela.abrirNavegador(""); return }
                 if (["galeria", "controles", "novidades", "cartuchos"].indexOf(id) >= 0) { janela.irPara(id); return }
                 janela.tituloProvisorio = nome
                 janela.irPara("provisoria")
@@ -363,7 +402,10 @@ Window {
     }
     Component {
         id: telaNovidades
-        TelaNovidades { onVoltar: janela.irPara("home") }
+        TelaNovidades {
+            onVoltar: janela.irPara("home")
+            onAbrirEndereco: (endereco) => janela.abrirNavegador(endereco)
+        }
     }
     Component {
         id: telaControles

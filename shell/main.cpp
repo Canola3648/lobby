@@ -14,6 +14,7 @@
 
 #include "input/controlessdl.h"
 #include "input/entrada.h"
+#include "backends/tecladoremoto.h"
 
 Q_IMPORT_QML_PLUGIN(Aspis_ShellPlugin)
 
@@ -45,6 +46,9 @@ int main(int argc, char *argv[])
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
                      [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
     engine.loadFromModule("Aspis.Shell", "Main");
+    // O navegador pede texto ao shell (teclado virtual) pelo D-Bus da sessão.
+    if (!TecladoRemoto::instancia()->registrar())
+        qWarning("teclado remoto: D-Bus da sessão indisponível");
 
     // Desenvolvimento: ASPIS_TESTE_HOME=<ms> aperta o botão Home sozinho (testa o modo repouso).
     if (const int ms = qEnvironmentVariableIntValue("ASPIS_TESTE_HOME"); ms > 0)

@@ -11,6 +11,7 @@ Item {
     height: Theme.alturaReferencia
 
     signal voltar()
+    signal abrirEndereco(string endereco)
 
     // "lista", "canais" ou "noticia".
     property string modo: "lista"
@@ -61,6 +62,7 @@ Item {
         function onAcionada(acao) {
             if (tela.modo === "noticia") {
                 if (acao === Entrada.Voltar) tela.irParaLista(tela.voltarPara)
+                else if (acao === Entrada.AcaoX && tela.noticia && tela.noticia.link) tela.abrirEndereco(tela.noticia.link)
                 else if (acao === Entrada.Baixo) textoFlick.rolar(80)
                 else if (acao === Entrada.Cima) textoFlick.rolar(-80)
             } else if (tela.modo === "canais") {
@@ -382,7 +384,10 @@ Item {
                 }
             }
         }
-        Rodape { dicas: [{ botao: "B", texto: "Voltar" }] }
+        Rodape {
+            dicas: tela.noticia && tela.noticia.link ? [{ botao: "X", texto: "Abrir no navegador" }, { botao: "B", texto: "Voltar" }]
+                                                     : [{ botao: "B", texto: "Voltar" }]
+        }
     }
 
     // --- Componentes ----------------------------------------------------------

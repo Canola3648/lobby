@@ -27,6 +27,7 @@ qt_add_qml_module(aspis_shell_ui
         backends/capturas.h backends/capturas.cpp
         backends/galeria.h backends/galeria.cpp
         backends/novidades.h backends/novidades.cpp
+        backends/tecladoremoto.h backends/tecladoremoto.cpp
         ../launcher/biblioteca.h ../launcher/biblioteca.cpp
         ../launcher/execucao.h ../launcher/execucao.cpp
     QML_FILES
