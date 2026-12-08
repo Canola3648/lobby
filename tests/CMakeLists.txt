@@ -1,0 +1,11 @@
+find_package(Qt6 6.8 REQUIRED COMPONENTS QuickTest)
+
+qt_add_executable(tst_aspis_shell tst_aspis_shell.cpp)
+target_link_libraries(tst_aspis_shell PRIVATE Qt6::Quick Qt6::QuickTest aspis_shell_uiplugin)
+target_compile_definitions(tst_aspis_shell PRIVATE
+    QUICK_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/qml")
+
+add_test(NAME tst_aspis_shell COMMAND tst_aspis_shell)
+# Sem tela: roda com a plataforma offscreen e o renderizador por software.
+set_tests_properties(tst_aspis_shell PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
