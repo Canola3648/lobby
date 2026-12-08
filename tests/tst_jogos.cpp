@@ -147,6 +147,33 @@ private slots:
         QVERIFY(Biblioteca::pastaDeDados(QStringLiteral("nada"), { QStringLiteral("nada") }, casa.path()).isEmpty());
     }
 
+    void historicoDeJogo()
+    {
+        QTemporaryDir pasta;
+        QDir(pasta.path()).mkpath(QStringLiteral("applications"));
+        for (const auto &id : { QStringLiteral("h1"), QStringLiteral("h2") }) {
+            QFile f(pasta.path() + QStringLiteral("/applications/") + id + QStringLiteral(".desktop"));
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(QStringLiteral("[Desktop Entry]\nType=Application\nName=%1\nExec=true\nCategories=Game;\n").arg(id).toUtf8());
+        }
+        Biblioteca b({ pasta.path() }, nullptr);
+        b.atualizar();
+        b.apagarHistorico();
+        QVERIFY(b.historico().isEmpty());
+        QSignalSpy mudou(&b, &Biblioteca::historicoChanged);
+        b.registrarTempo(QStringLiteral("h1"), 0);   // zero não conta
+        QCOMPARE(mudou.count(), 0);
+        b.registrarTempo(QStringLiteral("h1"), 90);
+        b.registrarTempo(QStringLiteral("h1"), 30);
+        QCOMPARE(mudou.count(), 2);
+        const QVariantList h = b.historico();
+        QCOMPARE(h.size(), 1);
+        QCOMPARE(h.at(0).toMap().value("id").toString(), QStringLiteral("h1"));
+        QCOMPARE(h.at(0).toMap().value("segundos").toLongLong(), 120);
+        b.apagarHistorico();
+        QVERIFY(b.historico().isEmpty());
+    }
+
     void origemDaCaptura()
     {
         QCOMPARE(Galeria::origemDoArquivo(QStringLiteral("/x/supertux2_2026-12-08_15-46-28-707.png")), QStringLiteral("supertux2"));

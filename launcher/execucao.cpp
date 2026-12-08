@@ -2,6 +2,7 @@
 #include "biblioteca.h"
 
 #include <QCoreApplication>
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QGuiApplication>
@@ -253,6 +254,7 @@ void Execucao::abrirProcesso(int display)
     });
     m_processo->start(m_comando.first(), m_comando.mid(1));
     m_pgid = m_processo->processId();
+    m_inicio = QDateTime::currentMSecsSinceEpoch();
     qCInfo(logExec) << "abrindo" << m_id << m_comando << "Xwayland" << display;
 }
 
@@ -297,6 +299,9 @@ void Execucao::fechar()
 void Execucao::processoTerminou(int codigo)
 {
     const QString id = m_id;
+    if (m_inicio > 0)
+        Biblioteca::instancia()->registrarTempo(id, (QDateTime::currentMSecsSinceEpoch() - m_inicio) / 1000);
+    m_inicio = 0;
     qCInfo(logExec) << "terminou" << id << codigo;
     limpar();
     emit terminou(id, codigo);

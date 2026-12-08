@@ -351,6 +351,48 @@ TestCase {
     }
 
     // Galeria: a captura nova aparece; A abre o visualizador; X marca e apaga.
+    function test_paginaDoUsuario() {
+        const janela = createTemporaryObject(componenteMain, null)
+        janela.tela = "home"
+        waitForRendering(janela.contentItem)
+        const home = findChild(janela.contentItem, "telaHome")
+        home.abrirUsuario()
+        tryCompare(janela, "tela", "usuario")
+        const pagina = findChild(janela.contentItem, "telaUsuario")
+        verify(pagina)
+        compare(findChild(pagina, "tituloTela").text, "Página de " + Usuario.apelido)
+        verify(/^AS-\d{4}-\d{4}-\d{4}$/.test(Usuario.idAspis))
+        tryVerify(() => findChild(pagina, "idAspis") !== null)
+        verify(findChild(pagina, "idAspis").text.indexOf(Usuario.idAspis) >= 0)
+        // Configurações de amigos > Emitir novo ID Aspis.
+        const antigo = Usuario.idAspis
+        MotorFoco.selecionar(findChild(pagina, "secao_configuracoes"))
+        compare(pagina.secaoId, "configuracoes")
+        tryVerify(() => findChild(pagina, "linha_amigos") !== null)
+        findChild(pagina, "linha_amigos").confirmado()
+        tryVerify(() => findChild(pagina, "linha_novoId") !== null)
+        findChild(pagina, "linha_novoId").confirmado()
+        verify(pagina.dialogo !== null)
+        findChild(pagina, "dialogoConfirmacao").ok()
+        verify(Usuario.idAspis !== antigo)
+        verify(/^AS-\d{4}-\d{4}-\d{4}$/.test(Usuario.idAspis))
+        pagina.fecharSubtela()
+        // Apelido pela subtela.
+        const apelido = Usuario.apelido
+        findChild(pagina, "linha_apelido").confirmado()
+        tryVerify(() => findChild(pagina, "campoApelido") !== null)
+        findChild(pagina, "campoApelido").texto = "Teste"
+        findChild(pagina, "salvarApelido").confirmado()
+        compare(Usuario.apelido, "Teste")
+        compare(pagina.totalSubtelas, 0)
+        compare(findChild(pagina, "tituloTela").text, "Página de Teste")
+        Usuario.apelido = apelido
+        // B no menu volta para a Home, no ícone do usuário.
+        pagina.irParaMenu()
+        Entrada.acionar(Entrada.Voltar)
+        tryCompare(janela, "tela", "home")
+    }
+
     function test_galeria() {
         const janela = createTemporaryObject(componenteMain, null)
         janela.tela = "home"

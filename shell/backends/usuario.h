@@ -24,6 +24,8 @@ class Usuario : public QObject
     // Ícone: cor de fundo e desenho (letra, escudo, estrela, raio, coracao, controle).
     Q_PROPERTY(QColor corIcone READ corIcone WRITE setCorIcone NOTIFY perfilChanged)
     Q_PROPERTY(QString desenhoIcone READ desenhoIcone WRITE setDesenhoIcone NOTIFY perfilChanged)
+    // ID Aspis (AS-0000-0000-0000): criado na primeira vez, guardado no perfil.
+    Q_PROPERTY(QString idAspis READ idAspis NOTIFY perfilChanged)
     Q_PROPERTY(bool primeiroBootConcluido READ primeiroBootConcluido WRITE setPrimeiroBootConcluido NOTIFY primeiroBootConcluidoChanged)
 
 public:
@@ -43,6 +45,11 @@ public:
     void setDesenhoIcone(const QString &desenho);
     bool primeiroBootConcluido() const;
     void setPrimeiroBootConcluido(bool concluido);
+
+    QString idAspis() const;
+    // Troca o ID Aspis por um novo.
+    Q_INVOKABLE void emitirNovoId();
+    static QString gerarId();
 
     // Lê de novo os grupos (depois de virar administrador).
     Q_INVOKABLE void atualizarAdministrador();

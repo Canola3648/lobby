@@ -80,6 +80,7 @@ private:
     QList<int> m_fdsX;        // sockets de escuta (abstrato e em /tmp/.X11-unix)
     int m_displayX = -1;
     qint64 m_pgid = 0;
+    qint64 m_inicio = 0; // ms desde a época, para o histórico de jogo
 
 public:
     // Para os testes.

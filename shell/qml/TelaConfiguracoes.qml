@@ -1,7 +1,8 @@
 // Configurações do sistema (mockup: tela dividida). Menu com as 16 seções à
 // esquerda; as linhas da seção escolhida à direita. No menu, mover já mostra
 // a seção; Direita ou A entra nas linhas; Esquerda ou B volta ao menu; B no
-// menu volta para a Home.
+// menu volta para a Home. A Página do usuário usa a mesma tela, com outras
+// seções (titulo, comAvatar, prefixo).
 import QtQuick
 import Aspis.Shell
 
@@ -14,7 +15,12 @@ Item {
     signal voltar()
     signal testarEntrada()
 
-    readonly property var secoes: [
+    property string titulo: "Configurações do sistema"
+    // Avatar do usuário no cabeçalho, no lugar do ícone de engrenagem.
+    property bool comAvatar: false
+    // Arquivo de cada seção: prefixo + Id com a primeira letra maiúscula + ".qml".
+    property string prefixo: "secoes/Secao"
+    property var secoes: [
         { id: "assistencia", nome: "Assistência e segurança" },
         { id: "aviao", nome: "Modo avião" },
         { id: "brilho", nome: "Brilho da tela" },
@@ -33,7 +39,7 @@ Item {
         { id: "sistema", nome: "Sistema" }
     ]
     // Divisória depois destas seções (mockup).
-    readonly property var divisorias: [0, 4, 10, 13]
+    property var divisorias: [0, 4, 10, 13]
 
     property int secao: 0
     // Seção para abrir já de início (id), ex.: "usuarios".
@@ -62,13 +68,15 @@ Item {
     }
     function avisar(texto) { dialogo = { texto: texto, textoOk: "", aoConfirmar: null } }
     function abrirSubtela(titulo, componente) {
-        componentesSubtela.push(componente)
+        // Reatribui (push num "var" pode mexer numa cópia); o Loader de cada
+        // subtela ignora o mesmo componente, então as de baixo não recarregam.
+        componentesSubtela = componentesSubtela.concat([componente])
         pilha.append({ titulo: titulo })
     }
     function fecharSubtela() {
         if (pilha.count === 0) return
         pilha.remove(pilha.count - 1)
-        componentesSubtela.pop()
+        componentesSubtela = componentesSubtela.slice(0, -1)
     }
 
     // --- Foco ----------------------------------------------------------------
@@ -148,14 +156,21 @@ Item {
         x: 28; width: parent.width - 56; height: 72
         Icone {
             id: icone
+            visible: !tela.comAvatar
             x: 16; anchors.verticalCenter: parent.verticalCenter
             width: 30; height: 30
             sourceSize: Qt.size(60, 60)
             source: "qrc:/aspis/icones/configuracoes.svg"
         }
+        Avatar {
+            visible: tela.comAvatar
+            x: 13; anchors.verticalCenter: parent.verticalCenter
+            tamanho: 36
+        }
         Text {
-            anchors { left: icone.right; leftMargin: 14; verticalCenter: parent.verticalCenter }
-            text: "Configurações do sistema"
+            objectName: "tituloTela"
+            anchors { left: icone.right; leftMargin: tela.comAvatar ? 20 : 14; verticalCenter: parent.verticalCenter }
+            text: tela.titulo
             color: Theme.texto
             font { pixelSize: 22; weight: Font.Medium }
         }
@@ -240,7 +255,7 @@ Item {
             Loader {
                 id: carregadorSecao
                 width: parent.width
-                source: "secoes/Secao" + tela.secaoId.charAt(0).toUpperCase() + tela.secaoId.slice(1) + ".qml"
+                source: tela.prefixo + tela.secaoId.charAt(0).toUpperCase() + tela.secaoId.slice(1) + ".qml"
                 onLoaded: { item.width = Qt.binding(() => conteudoSecao.width); item.tela = tela; listaFlick.contentY = 0 }
             }
         }
@@ -260,7 +275,7 @@ Item {
             titulo: model.titulo
             z: 5
             nivel: index
-            componente: tela.componentesSubtela[index]
+            componente: tela.componentesSubtela[index] ?? null
             configuracoes: tela
             onFechar: tela.fecharSubtela()
         }

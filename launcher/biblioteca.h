@@ -32,6 +32,7 @@ class Biblioteca : public QObject
 
     // [{ id, nome, icone (url ou ""), cor }] em ordem de uso.
     Q_PROPERTY(QVariantList jogos READ jogos NOTIFY jogosChanged)
+    Q_PROPERTY(int revisaoHistorico READ revisaoHistorico NOTIFY historicoChanged)
 
 public:
     Biblioteca(const QStringList &pastasDeDados, QObject *parent);
@@ -45,6 +46,14 @@ public:
     QString nome(const QString &id) const;
     // Marca o uso (o jogo vai para o primeiro tile).
     Q_INVOKABLE void marcarUso(const QString &id);
+
+    // Histórico de jogo: tempo jogado por jogo, do último usado para o primeiro.
+    // [{ id, nome, icone, cor, segundos }]. O argumento só serve para o QML
+    // reavaliar quando "revisaoHistorico" muda.
+    Q_INVOKABLE QVariantList historico(int revisao = 0) const;
+    Q_INVOKABLE void apagarHistorico();
+    void registrarTempo(const QString &id, qint64 segundos);
+    int revisaoHistorico() const { return m_revisaoHistorico; }
 
     // Opções do software: pacote, versão, origem, pasta de dados... Lento
     // (dpkg, apt-cache): roda em outra thread e chega por detalhesProntos.
@@ -70,6 +79,7 @@ public:
 
 signals:
     void jogosChanged();
+    void historicoChanged();
     void detalhesProntos(const QString &id, const QVariantMap &detalhes);
     void desinstalacaoConcluida(const QString &id, bool ok, const QString &mensagem);
 
@@ -82,4 +92,5 @@ private:
     QHash<QString, EntradaDesktop> m_entradas;
     QHash<QString, QString> m_cores;
     QFileSystemWatcher m_vigia;
+    int m_revisaoHistorico = 0;
 };

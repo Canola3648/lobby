@@ -13,7 +13,7 @@ Window {
     title: "Aspis"
     color: Theme.fundo
 
-    // Tela atual: primeiroBoot, bloqueio, repouso, home, configuracoes, jogo, provisoria ou teste. "--tela=home" pula o bloqueio.
+    // Tela atual: primeiroBoot, bloqueio, repouso, home, configuracoes, usuario, galeria, jogo, provisoria ou teste. "--tela=home" pula o bloqueio.
     // Decidida uma vez só, na abertura: não pode ser binding, senão marcar o
     // primeiro boot como concluído trocaria a tela para o bloqueio no meio do
     // "Começar", em vez de ir para a Home.
@@ -229,7 +229,7 @@ Window {
             layer.effect: MultiEffect { blurEnabled: true; blur: 0.7; blurMax: 40; brightness: -0.15 }
             sourceComponent: ({
                 primeiroBoot: telaPrimeiroBoot, bloqueio: telaBloqueio, repouso: telaRepouso, home: telaHome, provisoria: telaProvisoria, teste: telaTeste,
-                configuracoes: telaConfiguracoes, galeria: telaGaleria
+                configuracoes: telaConfiguracoes, galeria: telaGaleria, usuario: telaUsuario
             })[janela.tela] ?? telaHome
         }
 
@@ -339,7 +339,7 @@ Window {
             onIniciarJogo: (indice) => janela.iniciarJogo(indice)
             onFecharJogo: janela.fecharJogo()
             onAbrirOpcoes: (indice) => janela.opcoesJogo = Biblioteca.jogos[indice] ?? null
-            onAbrirUsuario: { janela.tituloProvisorio = "Página do usuário"; janela.irPara("provisoria") }
+            onAbrirUsuario: janela.irPara("usuario")
         }
     }
     Component {
@@ -351,6 +351,10 @@ Window {
     }
     Component { id: telaTeste; TelaTeste {} }
     Component { id: telaGaleria; TelaGaleria { onVoltar: janela.irPara("home") } }
+    Component {
+        id: telaUsuario
+        TelaUsuario { onVoltar: janela.irPara("home") }
+    }
     Component {
         id: telaConfiguracoes
         TelaConfiguracoes {

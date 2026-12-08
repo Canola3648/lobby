@@ -401,3 +401,38 @@ void Biblioteca::definirGamescope(const QString &id, bool usar)
 {
     config().setValue(QStringLiteral("biblioteca/gamescope/") + id, usar);
 }
+
+// --- Histórico de jogo --------------------------------------------------------
+
+void Biblioteca::registrarTempo(const QString &id, qint64 segundos)
+{
+    if (id.isEmpty() || segundos <= 0)
+        return;
+    const QString chave = QStringLiteral("biblioteca/tempo/") + id;
+    config().setValue(chave, config().value(chave, 0).toLongLong() + segundos);
+    ++m_revisaoHistorico;
+    emit historicoChanged();
+}
+
+QVariantList Biblioteca::historico(int) const
+{
+    QSettings &cfg = config();
+    QVariantList lista;
+    // m_jogos já vem do último usado para o primeiro.
+    for (const QVariant &v : m_jogos) {
+        QVariantMap j = v.toMap();
+        const qint64 s = cfg.value(QStringLiteral("biblioteca/tempo/") + j.value(QStringLiteral("id")).toString(), 0).toLongLong();
+        if (s <= 0)
+            continue;
+        j[QStringLiteral("segundos")] = s;
+        lista << j;
+    }
+    return lista;
+}
+
+void Biblioteca::apagarHistorico()
+{
+    config().remove(QStringLiteral("biblioteca/tempo"));
+    ++m_revisaoHistorico;
+    emit historicoChanged();
+}

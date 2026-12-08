@@ -1,6 +1,7 @@
 #include "usuario.h"
 
 #include <QJSEngine>
+#include <QRandomGenerator>
 #include <QSettings>
 #include <grp.h>
 #include <pwd.h>
@@ -78,6 +79,31 @@ void Usuario::setApelido(const QString &apelido)
     if (limpo.isEmpty() || limpo == this->apelido())
         return;
     m_config->setValue(QStringLiteral("perfil/apelido"), limpo);
+    emit perfilChanged();
+}
+
+QString Usuario::gerarId()
+{
+    auto *r = QRandomGenerator::system();
+    return QStringLiteral("AS-%1-%2-%3")
+        .arg(r->bounded(10000), 4, 10, QLatin1Char('0'))
+        .arg(r->bounded(10000), 4, 10, QLatin1Char('0'))
+        .arg(r->bounded(10000), 4, 10, QLatin1Char('0'));
+}
+
+QString Usuario::idAspis() const
+{
+    QString id = m_config->value(QStringLiteral("perfil/idAspis")).toString();
+    if (id.isEmpty()) {
+        id = gerarId();
+        m_config->setValue(QStringLiteral("perfil/idAspis"), id);
+    }
+    return id;
+}
+
+void Usuario::emitirNovoId()
+{
+    m_config->setValue(QStringLiteral("perfil/idAspis"), gerarId());
     emit perfilChanged();
 }
 

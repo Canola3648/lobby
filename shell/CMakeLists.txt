@@ -60,6 +60,15 @@ qt_add_qml_module(aspis_shell_ui
         qml/secoes/SecaoSistema.qml
         qml/secoes/SecaoTemas.qml
         qml/secoes/SecaoUsuarios.qml
+        qml/TelaUsuario.qml
+        qml/perfil/EditarApelido.qml
+        qml/perfil/PerfilPerfil.qml
+        qml/perfil/PerfilAmigos.qml
+        qml/perfil/PerfilPopulares.qml
+        qml/perfil/PerfilConvites.qml
+        qml/perfil/PerfilSugestoes.qml
+        qml/perfil/PerfilAdicionar.qml
+        qml/perfil/PerfilConfiguracoes.qml
         components/Theme.qml
         components/Rodape.qml
         components/Selecionavel.qml
