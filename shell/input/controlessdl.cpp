@@ -49,6 +49,7 @@ bool botaoDe(Uint8 b, Entrada::Botao &saida)
     case SDL_CONTROLLER_BUTTON_BACK: saida = Entrada::BotaoMenos; return true;
     case SDL_CONTROLLER_BUTTON_GUIDE: saida = Entrada::BotaoHome; return true;
     case SDL_CONTROLLER_BUTTON_LEFTSTICK: saida = Entrada::BotaoLS; return true;
+    case SDL_CONTROLLER_BUTTON_MISC1: saida = Entrada::BotaoCaptura; return true;
     default: return false;
     }
 }

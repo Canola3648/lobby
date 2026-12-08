@@ -329,6 +329,26 @@ TestCase {
         verify(!veu.visible)
     }
 
+    // Captura: salva o PNG e mostra o aviso no canto.
+    function test_captura() {
+        const janela = createTemporaryObject(componenteMain, null)
+        janela.tela = "home"
+        waitForRendering(janela.contentItem)
+        const spy = createTemporaryQmlObject('import QtTest; SignalSpy { signalName: "salva" }', janela.contentItem)
+        spy.target = Capturas
+        Brilho.definir(50)   // o véu do brilho não entra na foto
+        Entrada.acionar(Entrada.Captura)
+        spy.wait(3000)
+        const arquivo = spy.signalArguments[0][0]
+        verify(arquivo.endsWith(".png"))
+        verify(arquivo.indexOf("/capturas/Aspis_") >= 0)
+        const aviso = findChild(janela.contentItem, "avisoCaptura")
+        verify(aviso.visible)
+        compare(findChild(aviso, "textoAvisoCaptura").text, "Captura de tela salva em Imagens.")
+        verify(findChild(janela.contentItem, "veuBrilho").visible)
+        Brilho.definir(100)
+    }
+
     function test_tema() {
         compare(Theme.fundo, Qt.color("#2B2B2F"))
         compare(Theme.destaque, Qt.color("#58D8A4"))

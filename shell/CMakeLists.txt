@@ -24,6 +24,7 @@ qt_add_qml_module(aspis_shell_ui
         backends/agentepolkit.h backends/agentepolkit.cpp
         backends/sistema.h backends/sistema.cpp
         backends/usuarios.h backends/usuarios.cpp
+        backends/capturas.h backends/capturas.cpp
         ../launcher/biblioteca.h ../launcher/biblioteca.cpp
         ../launcher/execucao.h ../launcher/execucao.cpp
     QML_FILES

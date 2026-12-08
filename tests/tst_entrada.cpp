@@ -181,6 +181,46 @@ private slots:
         qApp->removeEventFilter(&e);
     }
 
+    // Captura: botão dedicado, View + LB (controles sem o botão) e Print Screen,
+    // também com o jogo na frente.
+    void captura()
+    {
+        Entrada e(nullptr);
+        QWindow janela;
+        janela.resize(100, 100);
+        janela.show();
+        qApp->installEventFilter(&e);
+        QSignalSpy acoes(&e, &Entrada::acionada);
+        auto ultima = [&]() { return acoes.last().at(0).value<Entrada::Acao>(); };
+        e.conectarControle(1, Entrada::Xbox);
+        e.botaoControle(1, Entrada::BotaoCaptura, true);
+        QCOMPARE(ultima(), Entrada::Captura);
+        e.botaoControle(1, Entrada::BotaoCaptura, false);
+        // LB sozinho é L; com View segurado vira captura.
+        e.botaoControle(1, Entrada::BotaoL, true);
+        QCOMPARE(ultima(), Entrada::L);
+        e.botaoControle(1, Entrada::BotaoL, false);
+        e.botaoControle(1, Entrada::BotaoMenos, true);
+        e.botaoControle(1, Entrada::BotaoL, true);
+        QCOMPARE(ultima(), Entrada::Captura);
+        e.botaoControle(1, Entrada::BotaoL, false);
+        e.botaoControle(1, Entrada::BotaoMenos, false);
+        e.botaoControle(1, Entrada::BotaoL, true);
+        QCOMPARE(ultima(), Entrada::L);
+        e.botaoControle(1, Entrada::BotaoL, false);
+        // No jogo: os outros botões não chegam, a captura sim.
+        e.setModoJogo(true);
+        acoes.clear();
+        e.botaoControle(1, Entrada::BotaoL, true);
+        QCOMPARE(acoes.count(), 0);
+        e.botaoControle(1, Entrada::BotaoCaptura, true);
+        QCOMPARE(acoes.count(), 1);
+        QTest::keyClick(&janela, Qt::Key_Print);
+        QCOMPARE(acoes.count(), 2);
+        QCOMPARE(ultima(), Entrada::Captura);
+        qApp->removeEventFilter(&e);
+    }
+
     // Com o jogo na frente: teclas e botões vão para o jogo; só o Home fica.
     void modoJogoSoEscutaHome()
     {

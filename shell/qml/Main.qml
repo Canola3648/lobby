@@ -367,7 +367,72 @@ Window {
         z: 100
         color: "black"
         opacity: Brilho.veu
-        visible: opacity > 0
+        visible: opacity > 0 && !janela.capturando
+    }
+
+    // --- Captura de tela -----------------------------------------------------
+    // Botão de captura do controle, View + LB ou Print Screen, em qualquer
+    // tela (também no jogo). A foto é da tela composta, sem o véu do brilho.
+    property bool capturando: false
+    function capturar() {
+        if (tela === "repouso" || Capturas.salvando) return
+        capturando = true
+        Capturas.capturar(janela, tela === "jogo" ? Execucao.idAtivo : "")
+        capturando = false
+    }
+    Connections {
+        target: Entrada
+        function onAcionada(acao) { if (acao === Entrada.Captura) janela.capturar() }
+    }
+    Connections {
+        target: Capturas
+        function onSalva(arquivo) { avisoCaptura.mostrar(arquivo, "Captura de tela salva em Imagens.") }
+        function onFalhou(mensagem) { avisoCaptura.mostrar("", mensagem) }
+    }
+    // Aviso rápido no canto, por cima de tudo (no tamanho do palco).
+    Item {
+        width: Theme.larguraReferencia
+        height: Theme.alturaReferencia
+        anchors.centerIn: parent
+        scale: palco.scale
+        z: 90
+        Rectangle {
+            id: avisoCaptura
+            objectName: "avisoCaptura"
+            property string arquivo: ""
+            property string texto: ""
+            function mostrar(a, t) { arquivo = a; texto = t; visible = true; opacity = 1; sumir.restart() }
+            x: 28; y: parent.height - height - 84
+            width: linhaAviso.width + 28; height: 92
+            radius: 8
+            color: Theme.cartao
+            border { color: Theme.linha; width: 1 }
+            visible: false
+            Behavior on opacity { NumberAnimation { duration: 250 } }
+            onOpacityChanged: if (opacity === 0) visible = false
+            Timer { id: sumir; interval: 3000; onTriggered: avisoCaptura.opacity = 0 }
+            Row {
+                id: linhaAviso
+                x: 14; anchors.verticalCenter: parent.verticalCenter
+                spacing: 14
+                Image {
+                    visible: avisoCaptura.arquivo !== ""
+                    width: 113; height: 64
+                    sourceSize: Qt.size(226, 128)
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    cache: false
+                    source: avisoCaptura.arquivo !== "" ? "file://" + avisoCaptura.arquivo : ""
+                }
+                Text {
+                    objectName: "textoAvisoCaptura"
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: avisoCaptura.texto
+                    color: Theme.texto
+                    font.pixelSize: 17
+                }
+            }
+        }
     }
 
     // Posição do botão de confirmar forçada em Configurações > Controles.

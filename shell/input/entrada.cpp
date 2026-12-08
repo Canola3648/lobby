@@ -136,6 +136,7 @@ Entrada::Acao Entrada::acaoDoBotao(Dispositivo familia, Botao botao, Layout layo
     case BotaoMenos: return Menos;
     case BotaoHome: return Home;
     case BotaoLS: return AnalogicoEsq;
+    case BotaoCaptura: return Captura;
     }
     return Nenhuma;
 }
@@ -213,6 +214,7 @@ void Entrada::conectarControle(int id, Dispositivo familia)
 
 void Entrada::desconectarControle(int id)
 {
+    m_menosSegurado.remove(id);
     if (!m_controles.remove(id))
         return;
     if (m_controleSegurando == id) {
@@ -272,6 +274,22 @@ void Entrada::botaoControle(int id, Botao botao, bool pressionado)
             atualizarDispositivo();
         }
         pressionado ? homeApertado() : homeSolto();
+        return;
+    }
+    // Captura: vale em qualquer tela, também por cima do jogo.
+    if (botao == BotaoCaptura) {
+        if (pressionado)
+            acionar(Captura);
+        return;
+    }
+    if (botao == BotaoMenos) {
+        if (pressionado)
+            m_menosSegurado.insert(id);
+        else
+            m_menosSegurado.remove(id);
+    }
+    if (botao == BotaoL && pressionado && m_menosSegurado.contains(id)) {
+        acionar(Captura);
         return;
     }
     // No jogo, os botões são só do jogo.
@@ -347,6 +365,7 @@ Entrada::Acao Entrada::acaoDaTecla(int tecla)
     case Qt::Key_Super_L:
     case Qt::Key_Super_R:
     case Qt::Key_Meta: return Home;
+    case Qt::Key_Print: return Captura;
     default: return Nenhuma;
     }
 }
@@ -363,6 +382,12 @@ bool Entrada::eventFilter(QObject *obj, QEvent *evento)
         if (acaoDaTecla(tecla->key()) == Home) {
             if (!tecla->isAutoRepeat())
                 evento->type() == QEvent::KeyPress ? homeApertado() : homeSolto();
+            return true;
+        }
+        // Print Screen captura em qualquer tela, também no jogo.
+        if (tecla->key() == Qt::Key_Print) {
+            if (evento->type() == QEvent::KeyPress && !tecla->isAutoRepeat())
+                acionar(Captura);
             return true;
         }
     }

@@ -6,6 +6,7 @@
 #pragma once
 
 #include <QHash>
+#include <QSet>
 #include <QObject>
 #include <QPointF>
 #include <QTimer>
@@ -43,7 +44,8 @@ public:
         AcaoY,   // botão da esquerda (Y no padrão Nintendo)
         Mais, Menos, L, R, Home,
         AnalogicoEsq, // apertar o analógico esquerdo (LS)
-        HomeSegurado  // segurar o Home: menu rápido
+        HomeSegurado, // segurar o Home: menu rápido
+        Captura       // botão de captura, View + LB ou Print Screen
     };
     Q_ENUM(Acao)
 
@@ -54,7 +56,8 @@ public:
     enum Botao {
         FaceBaixo, FaceDireita, FaceEsquerda, FaceCima,
         DirCima, DirBaixo, DirEsquerda, DirDireita,
-        BotaoL, BotaoR, BotaoMais, BotaoMenos, BotaoHome, BotaoLS
+        BotaoL, BotaoR, BotaoMais, BotaoMenos, BotaoHome, BotaoLS,
+        BotaoCaptura // Share (Xbox Series), Create (PS5), Capture (Nintendo): MISC1 do SDL
     };
     Q_ENUM(Botao)
 
@@ -143,4 +146,6 @@ private:
     QTimer m_segurarHome;
     bool m_homeApertado = false;
     bool m_homeUsado = false;
+    // Controles com View/Select segurado (View + LB = captura, para quem não tem o botão).
+    QSet<int> m_menosSegurado;
 };
