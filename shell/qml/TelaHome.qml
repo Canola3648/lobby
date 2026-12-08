@@ -133,7 +133,7 @@ Item {
         x: 64; y: 96
         height: 32
         verticalAlignment: Text.AlignVCenter
-        text: tela.tileSelecionado && tela.atual.temJogo ? tela.jogos[tela.atual.indice].nome : ""
+        text: tela.tileSelecionado && tela.atual.temJogo ? (tela.jogos[tela.atual.indice]?.nome ?? "") : ""
         color: Theme.destaque
         font { pixelSize: 20; weight: Font.Medium }
     }

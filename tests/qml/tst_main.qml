@@ -6,6 +6,8 @@ import Aspis.Shell
 TestCase {
     name: "JanelaPrincipal"
 
+    function initTestCase() { Usuario.primeiroBootConcluido = true }
+
     Component {
         id: componenteMain
         Main {}

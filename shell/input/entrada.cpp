@@ -33,6 +33,7 @@ QString rotulo(Entrada::Dispositivo d, Entrada::Botao b)
         case E::BotaoMais: return QStringLiteral("OPT");
         case E::BotaoL: return QStringLiteral("L1");
         case E::BotaoR: return QStringLiteral("R1");
+        case E::BotaoLS: return QStringLiteral("L3");
         default: break;
         }
         break;
@@ -45,6 +46,7 @@ QString rotulo(Entrada::Dispositivo d, Entrada::Botao b)
         case E::BotaoMais: return QStringLiteral("+");
         case E::BotaoL: return QStringLiteral("L");
         case E::BotaoR: return QStringLiteral("R");
+        case E::BotaoLS: return QStringLiteral("LS");
         default: break;
         }
         break;
@@ -57,6 +59,7 @@ QString rotulo(Entrada::Dispositivo d, Entrada::Botao b)
         case E::BotaoMais: return QStringLiteral("≡");
         case E::BotaoL: return d == E::Xbox ? QStringLiteral("LB") : QStringLiteral("L");
         case E::BotaoR: return d == E::Xbox ? QStringLiteral("RB") : QStringLiteral("R");
+        case E::BotaoLS: return QStringLiteral("LS");
         default: break;
         }
     }
@@ -123,6 +126,7 @@ Entrada::Acao Entrada::acaoDoBotao(Dispositivo familia, Botao botao, Layout layo
     case BotaoMais: return Mais;
     case BotaoMenos: return Menos;
     case BotaoHome: return Home;
+    case BotaoLS: return AnalogicoEsq;
     }
     return Nenhuma;
 }
@@ -138,11 +142,12 @@ QString Entrada::glifo(Dispositivo dispositivo, Acao acao, Layout layout)
         case Mais: return QStringLiteral("F3");
         case L: return QStringLiteral("PgUp");
         case R: return QStringLiteral("PgDn");
+        case AnalogicoEsq: return QStringLiteral("Shift");
         default: return {};
         }
     }
     // O glifo é o rótulo do botão físico que dispara a ação nesse controle.
-    for (int b = FaceBaixo; b <= BotaoHome; ++b) {
+    for (int b = FaceBaixo; b <= BotaoLS; ++b) {
         if (acaoDoBotao(dispositivo, Botao(b), layout) == acao)
             return rotulo(dispositivo, Botao(b));
     }
@@ -181,6 +186,7 @@ QVariantMap Entrada::glifos() const
         {QStringLiteral("+"), glifo(m_dispositivo, Mais, m_layout)},
         {QStringLiteral("L"), glifo(m_dispositivo, L, m_layout)},
         {QStringLiteral("R"), glifo(m_dispositivo, R, m_layout)},
+        {QStringLiteral("LS"), glifo(m_dispositivo, AnalogicoEsq, m_layout)},
     };
 }
 

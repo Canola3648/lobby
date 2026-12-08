@@ -23,6 +23,10 @@ class EstadoSistema : public QObject
     Q_PROPERTY(bool bateriaPresente READ bateriaPresente NOTIFY bateriaChanged)
     Q_PROPERTY(int bateria READ bateria NOTIFY bateriaChanged)
     Q_PROPERTY(bool carregando READ carregando NOTIFY bateriaChanged)
+    // Textos para o primeiro boot ("o que foi detectado no sistema").
+    Q_PROPERTY(QString nomeRede READ nomeRede NOTIFY redeChanged)
+    Q_PROPERTY(QString idioma READ idioma CONSTANT)
+    Q_PROPERTY(QString fusoHorario READ fusoHorario CONSTANT)
 
 public:
     enum Rede { SemRede, Cabo, Wifi };
@@ -40,6 +44,9 @@ public:
     bool bateriaPresente() const { return m_bateriaPresente; }
     int bateria() const { return m_bateria; }
     bool carregando() const { return m_carregando; }
+    QString nomeRede() const { return m_nomeRede; }
+    QString idioma() const;
+    QString fusoHorario() const;
 
     Q_INVOKABLE void atualizar();
 
@@ -50,15 +57,15 @@ signals:
 
 private:
     void atualizarHora();
-    void definirRede(Rede rede, int sinal);
+    void definirRede(Rede rede, int sinal, const QString &nome = {});
     void definirBateria(bool presente, int percentual, bool carregando);
 
     // Rede: cabo tem prioridade. O cabo vem do /sys (funciona mesmo com a
     // interface fora do NetworkManager); o Wi-Fi e o sinal, do NetworkManager.
-    bool caboConectadoPeloSys() const;
+    bool caboConectadoPeloSys(QString *interface = nullptr) const;
     bool wifiConectadoPeloSys() const;
     // -1 = NetworkManager ausente; 0 = sem Wi-Fi ativo; 1 = Wi-Fi ativo (sinal em *sinal).
-    int wifiPeloNetworkManager(int *sinal, bool *caboNm);
+    int wifiPeloNetworkManager(int *sinal, bool *caboNm, QString *nome);
     bool bateriaPeloUPower();
     void atualizarRede();
     void bateriaPeloSys();
@@ -74,4 +81,5 @@ private:
     bool m_bateriaPresente = false;
     int m_bateria = 0;
     bool m_carregando = false;
+    QString m_nomeRede;
 };

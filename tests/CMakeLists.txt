@@ -8,7 +8,11 @@ target_compile_definitions(tst_aspis_shell PRIVATE
 add_test(NAME tst_aspis_shell COMMAND tst_aspis_shell)
 # Sem tela: roda com a plataforma offscreen e o renderizador por software.
 set_tests_properties(tst_aspis_shell PROPERTIES
-    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/config-teste")
+# Configuração limpa a cada execução (primeiro boot, perfil).
+add_test(NAME limpar_config COMMAND ${CMAKE_COMMAND} -E rm -rf ${CMAKE_CURRENT_BINARY_DIR}/config-teste)
+set_tests_properties(limpar_config PROPERTIES FIXTURES_SETUP config)
+set_tests_properties(tst_aspis_shell PROPERTIES FIXTURES_REQUIRED config)
 
 # Regras de entrada em C++ (sem QML).
 find_package(Qt6 6.8 REQUIRED COMPONENTS Test)
@@ -20,3 +24,7 @@ set_tests_properties(tst_entrada PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscre
 qt_add_executable(tst_estadosistema tst_estadosistema.cpp)
 target_link_libraries(tst_estadosistema PRIVATE Qt6::Test aspis_shell_ui)
 add_test(NAME tst_estadosistema COMMAND tst_estadosistema)
+
+qt_add_executable(tst_contas tst_contas.cpp)
+target_link_libraries(tst_contas PRIVATE Qt6::Test aspis_shell_ui)
+add_test(NAME tst_contas COMMAND tst_contas)

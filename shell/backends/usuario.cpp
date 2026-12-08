@@ -1,35 +1,34 @@
 #include "usuario.h"
 
 #include <QJSEngine>
+#include <QSettings>
 #include <grp.h>
 #include <pwd.h>
 #include <unistd.h>
 #include <vector>
 
+namespace {
+const QColor corPadrao(0xE0, 0x68, 0x3A);
+}
+
 Usuario::Usuario(QObject *parent)
     : QObject(parent)
+    , m_config(new QSettings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("Aspis"), QStringLiteral("aspis")))
 {
-    const passwd *pw = getpwuid(getuid());
-    if (pw) {
-        // Apelido = primeiro campo do GECOS (nome completo); sem ele, o login.
+    if (const passwd *pw = getpwuid(getuid())) {
+        m_login = QString::fromLocal8Bit(pw->pw_name);
+        // Nome = primeiro campo do GECOS (nome completo); sem ele, o login.
         const QString gecos = QString::fromLocal8Bit(pw->pw_gecos).section(QLatin1Char(','), 0, 0).trimmed();
-        m_apelido = gecos.isEmpty() ? QString::fromLocal8Bit(pw->pw_name) : gecos;
-
-        // Administrador = membro do grupo sudo.
-        int total = 64;
-        std::vector<gid_t> grupos(total);
-        if (getgrouplist(pw->pw_name, pw->pw_gid, grupos.data(), &total) < 0) {
-            grupos.resize(total);
-            getgrouplist(pw->pw_name, pw->pw_gid, grupos.data(), &total);
-        }
-        if (const group *sudo = getgrnam("sudo")) {
-            for (int i = 0; i < total; ++i)
-                if (grupos[i] == sudo->gr_gid)
-                    m_administrador = true;
-        }
+        m_nomeDoSistema = gecos.isEmpty() ? m_login : gecos;
     }
-    if (m_apelido.isEmpty())
-        m_apelido = QStringLiteral("Jogador");
+    if (m_nomeDoSistema.isEmpty())
+        m_nomeDoSistema = QStringLiteral("Jogador");
+    atualizarAdministrador();
+}
+
+Usuario::~Usuario()
+{
+    delete m_config;
 }
 
 Usuario *Usuario::instancia()
@@ -43,4 +42,81 @@ Usuario *Usuario::create(QQmlEngine *, QJSEngine *)
     auto *u = instancia();
     QJSEngine::setObjectOwnership(u, QJSEngine::CppOwnership);
     return u;
+}
+
+void Usuario::atualizarAdministrador()
+{
+    bool admin = false;
+    if (const passwd *pw = getpwuid(getuid())) {
+        int total = 64;
+        std::vector<gid_t> grupos(total);
+        if (getgrouplist(pw->pw_name, pw->pw_gid, grupos.data(), &total) < 0) {
+            grupos.resize(total);
+            getgrouplist(pw->pw_name, pw->pw_gid, grupos.data(), &total);
+        }
+        // Administrador = membro do grupo sudo.
+        if (const group *sudo = getgrnam("sudo")) {
+            for (int i = 0; i < total; ++i)
+                if (grupos[i] == sudo->gr_gid)
+                    admin = true;
+        }
+    }
+    if (admin != m_administrador) {
+        m_administrador = admin;
+        emit administradorChanged();
+    }
+}
+
+QString Usuario::apelido() const
+{
+    return m_config->value(QStringLiteral("perfil/apelido"), m_nomeDoSistema).toString();
+}
+
+void Usuario::setApelido(const QString &apelido)
+{
+    const QString limpo = apelido.trimmed();
+    if (limpo.isEmpty() || limpo == this->apelido())
+        return;
+    m_config->setValue(QStringLiteral("perfil/apelido"), limpo);
+    emit perfilChanged();
+}
+
+QColor Usuario::corIcone() const
+{
+    return m_config->value(QStringLiteral("perfil/cor"), corPadrao).value<QColor>();
+}
+
+void Usuario::setCorIcone(const QColor &cor)
+{
+    if (cor == corIcone())
+        return;
+    m_config->setValue(QStringLiteral("perfil/cor"), cor.name());
+    emit perfilChanged();
+}
+
+QString Usuario::desenhoIcone() const
+{
+    return m_config->value(QStringLiteral("perfil/desenho"), QStringLiteral("letra")).toString();
+}
+
+void Usuario::setDesenhoIcone(const QString &desenho)
+{
+    if (desenho == desenhoIcone())
+        return;
+    m_config->setValue(QStringLiteral("perfil/desenho"), desenho);
+    emit perfilChanged();
+}
+
+bool Usuario::primeiroBootConcluido() const
+{
+    return m_config->value(QStringLiteral("primeiroBoot/concluido"), false).toBool();
+}
+
+void Usuario::setPrimeiroBootConcluido(bool concluido)
+{
+    if (concluido == primeiroBootConcluido())
+        return;
+    m_config->setValue(QStringLiteral("primeiroBoot/concluido"), concluido);
+    m_config->sync();
+    emit primeiroBootConcluidoChanged();
 }

@@ -2,7 +2,7 @@
 # executável e os testes usarem o mesmo módulo Aspis.Shell.
 qt_add_library(aspis_shell_ui STATIC)
 # Precisa vir antes do qt_add_qml_module.
-set_source_files_properties(components/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(components/Theme.qml components/Teclado.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 qt_add_qml_module(aspis_shell_ui
     URI Aspis.Shell
     VERSION 1.0
@@ -13,6 +13,7 @@ qt_add_qml_module(aspis_shell_ui
         backends/estadosistema.h backends/estadosistema.cpp
         backends/usuario.h backends/usuario.cpp
         backends/tela.h backends/tela.cpp
+        backends/contas.h backends/contas.cpp
     QML_FILES
         qml/Main.qml
         qml/TelaTeste.qml
@@ -21,17 +22,22 @@ qt_add_qml_module(aspis_shell_ui
         qml/TelaProvisoria.qml
         qml/DialogoEnergia.qml
         qml/TelaRepouso.qml
+        qml/TelaPrimeiroBoot.qml
         components/Theme.qml
         components/Rodape.qml
         components/Selecionavel.qml
         components/Glifo.qml
         components/BarraStatus.qml
         components/Avatar.qml
+        components/Teclado.qml
+        components/CampoTexto.qml
+        components/TecladoVirtual.qml
+        components/BotaoDialogo.qml
 )
 target_include_directories(aspis_shell_ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/input ${CMAKE_CURRENT_SOURCE_DIR}/backends)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(LIBDRM REQUIRED IMPORTED_TARGET libdrm)
-target_link_libraries(aspis_shell_ui PUBLIC Qt6::Quick Qt6::DBus PkgConfig::LIBDRM)
+target_link_libraries(aspis_shell_ui PUBLIC Qt6::Quick Qt6::DBus PkgConfig::LIBDRM util)
 
 # Ícones e desenhos próprios do Aspis (assets/), em qrc:/aspis/...
 file(GLOB aspis_svgs CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/assets/*/*.svg")

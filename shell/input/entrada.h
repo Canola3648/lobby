@@ -26,7 +26,7 @@ class Entrada : public QObject
     Q_PROPERTY(bool controleConectado READ controleConectado NOTIFY controlesChanged)
     Q_PROPERTY(int totalControles READ totalControles NOTIFY controlesChanged)
     Q_PROPERTY(Layout layoutForcado READ layoutForcado WRITE setLayoutForcado NOTIFY layoutForcadoChanged)
-    // Glifos das dicas do rodapé, pelas chaves do mockup: A, B, X, Y, +, L, R.
+    // Glifos das dicas do rodapé, pelas chaves do mockup: A, B, X, Y, +, L, R, LS.
     Q_PROPERTY(QVariantMap glifos READ glifos NOTIFY glifosChanged)
     // O cursor some depois de alguns segundos parado e volta ao mexer o mouse.
     Q_PROPERTY(bool cursorVisivel READ cursorVisivel NOTIFY cursorVisivelChanged)
@@ -38,7 +38,8 @@ public:
         Confirmar, Voltar,
         AcaoX,   // botão de cima (X no padrão Nintendo)
         AcaoY,   // botão da esquerda (Y no padrão Nintendo)
-        Mais, Menos, L, R, Home
+        Mais, Menos, L, R, Home,
+        AnalogicoEsq // apertar o analógico esquerdo (LS)
     };
     Q_ENUM(Acao)
 
@@ -49,7 +50,7 @@ public:
     enum Botao {
         FaceBaixo, FaceDireita, FaceEsquerda, FaceCima,
         DirCima, DirBaixo, DirEsquerda, DirDireita,
-        BotaoL, BotaoR, BotaoMais, BotaoMenos, BotaoHome
+        BotaoL, BotaoR, BotaoMais, BotaoMenos, BotaoHome, BotaoLS
     };
     Q_ENUM(Botao)
 

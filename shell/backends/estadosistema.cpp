@@ -9,6 +9,7 @@
 #include <QFile>
 #include <QJSEngine>
 #include <QLocale>
+#include <QTimeZone>
 
 namespace {
 constexpr int intervaloLeituraMs = 10000;
@@ -90,12 +91,13 @@ void EstadoSistema::atualizar()
         bateriaPeloSys();
 }
 
-void EstadoSistema::definirRede(Rede rede, int sinal)
+void EstadoSistema::definirRede(Rede rede, int sinal, const QString &nome)
 {
-    if (rede == m_rede && sinal == m_sinal)
+    if (rede == m_rede && sinal == m_sinal && nome == m_nomeRede)
         return;
     m_rede = rede;
     m_sinal = sinal;
+    m_nomeRede = nome;
     emit redeChanged();
 }
 
@@ -109,7 +111,7 @@ void EstadoSistema::definirBateria(bool presente, int percentual, bool carregand
     emit bateriaChanged();
 }
 
-int EstadoSistema::wifiPeloNetworkManager(int *sinal, bool *caboNm)
+int EstadoSistema::wifiPeloNetworkManager(int *sinal, bool *caboNm, QString *nome)
 {
     const QString base = QStringLiteral("/org/freedesktop/NetworkManager");
     const QVariant tipo = propriedade(nmServico, base, nmServico, QStringLiteral("PrimaryConnectionType"));
@@ -117,10 +119,12 @@ int EstadoSistema::wifiPeloNetworkManager(int *sinal, bool *caboNm)
         return -1; // NetworkManager ausente
     const QString t = tipo.toString();
     *caboNm = t == QLatin1String("802-3-ethernet");
+    const auto conexao = propriedade(nmServico, base, nmServico, QStringLiteral("PrimaryConnection")).value<QDBusObjectPath>();
+    if (!t.isEmpty())
+        *nome = propriedade(nmServico, conexao.path(), nmServico + QStringLiteral(".Connection.Active"), QStringLiteral("Id")).toString();
     if (t != QLatin1String("802-11-wireless"))
         return 0;
     *sinal = 0;
-    const auto conexao = propriedade(nmServico, base, nmServico, QStringLiteral("PrimaryConnection")).value<QDBusObjectPath>();
     const auto ap = propriedade(nmServico, conexao.path(), nmServico + QStringLiteral(".Connection.Active"),
                                 QStringLiteral("SpecificObject")).value<QDBusObjectPath>();
     if (!ap.path().isEmpty() && ap.path() != QLatin1String("/"))
@@ -132,13 +136,16 @@ void EstadoSistema::atualizarRede()
 {
     bool caboNm = false;
     int sinal = 0;
-    const int wifiNm = m_usarDBus ? wifiPeloNetworkManager(&sinal, &caboNm) : -1;
-    if (caboNm || caboConectadoPeloSys())
-        definirRede(Cabo, 0);
+    QString nome, interface;
+    const int wifiNm = m_usarDBus ? wifiPeloNetworkManager(&sinal, &caboNm, &nome) : -1;
+    if (caboNm)
+        definirRede(Cabo, 0, nome.isEmpty() ? QStringLiteral("Cabo") : nome);
+    else if (caboConectadoPeloSys(&interface))
+        definirRede(Cabo, 0, QStringLiteral("Cabo (%1)").arg(interface));
     else if (wifiNm == 1)
-        definirRede(Wifi, sinal);
+        definirRede(Wifi, sinal, nome);
     else if (wifiNm == -1 && wifiConectadoPeloSys())
-        definirRede(Wifi, 0);
+        definirRede(Wifi, 0, QStringLiteral("Wi-Fi"));
     else
         definirRede(SemRede, 0);
 }
@@ -157,7 +164,7 @@ bool EstadoSistema::bateriaPeloUPower()
     return true;
 }
 
-bool EstadoSistema::caboConectadoPeloSys() const
+bool EstadoSistema::caboConectadoPeloSys(QString *interface) const
 {
     const QDir dir(m_raizSys + QStringLiteral("/class/net"));
     for (const QString &nome : dir.entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
@@ -166,8 +173,11 @@ bool EstadoSistema::caboConectadoPeloSys() const
         if (!QFileInfo::exists(base + QStringLiteral("/device")) || QFileInfo::exists(base + QStringLiteral("/wireless")))
             continue;
         if (lerArquivo(base + QStringLiteral("/operstate")) == QLatin1String("up")
-            && lerArquivo(base + QStringLiteral("/carrier")) != QLatin1String("0"))
+            && lerArquivo(base + QStringLiteral("/carrier")) != QLatin1String("0")) {
+            if (interface)
+                *interface = nome;
             return true;
+        }
     }
     return false;
 }
@@ -199,4 +209,28 @@ void EstadoSistema::bateriaPeloSys()
         return;
     }
     definirBateria(false, 0, false);
+}
+
+QString EstadoSistema::idioma() const
+{
+    const QLocale l = QLocale::system();
+    QString idioma = l.nativeLanguageName();
+    if (!idioma.isEmpty())
+        idioma[0] = idioma[0].toUpper();
+    const QString pais = l.nativeTerritoryName();
+    return pais.isEmpty() ? idioma : QStringLiteral("%1 (%2)").arg(idioma, pais);
+}
+
+QString EstadoSistema::fusoHorario() const
+{
+    const QTimeZone fuso = QTimeZone::systemTimeZone();
+    const QDateTime agora = QDateTime::currentDateTime();
+    const int seg = fuso.offsetFromUtc(agora);
+    const QString deslocamento = QStringLiteral("UTC%1%2:%3")
+                                     .arg(seg < 0 ? QLatin1Char('-') : QLatin1Char('+'))
+                                     .arg(qAbs(seg) / 3600, 2, 10, QLatin1Char('0'))
+                                     .arg((qAbs(seg) % 3600) / 60, 2, 10, QLatin1Char('0'));
+    // "America/Sao_Paulo" -> "Sao Paulo"
+    QString cidade = QString::fromUtf8(fuso.id()).section(QLatin1Char('/'), -1).replace(QLatin1Char('_'), QLatin1Char(' '));
+    return QStringLiteral("(%1) %2").arg(deslocamento, cidade);
 }

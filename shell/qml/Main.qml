@@ -12,11 +12,11 @@ Window {
     title: "Aspis"
     color: Theme.fundo
 
-    // Tela atual: bloqueio, home, provisoria ou teste. "--tela=home" pula o bloqueio.
+    // Tela atual: primeiroBoot, bloqueio, repouso, home, provisoria ou teste. "--tela=home" pula o bloqueio.
     property string tela: {
         for (const arg of Qt.application.arguments)
             if (arg.startsWith("--tela=")) return arg.slice(7)
-        return "bloqueio"
+        return Usuario.primeiroBootConcluido ? "bloqueio" : "primeiroBoot"
     }
     property string tituloProvisorio: ""
     property bool energiaAberta: false
@@ -43,6 +43,7 @@ Window {
         id: inatividade
         interval: Math.max(1, janela.segundosAteBloquear) * 1000
         running: janela.segundosAteBloquear > 0 && janela.tela !== "bloqueio" && janela.tela !== "repouso"
+                 && janela.tela !== "primeiroBoot"
         onTriggered: janela.irPara("bloqueio")
     }
 
@@ -50,7 +51,9 @@ Window {
     Connections {
         target: Entrada
         function onAcionada(acao) {
-            if (acao === Entrada.Home && janela.tela !== "bloqueio" && janela.tela !== "repouso") janela.irPara("home")
+            if (acao === Entrada.Home && !Teclado.aberto && janela.tela !== "bloqueio"
+                    && janela.tela !== "repouso" && janela.tela !== "primeiroBoot")
+                janela.irPara("home")
         }
         function onAtividade() { if (inatividade.running) inatividade.restart() }
     }
@@ -71,8 +74,15 @@ Window {
             objectName: "carregador"
             anchors.fill: parent
             sourceComponent: ({
-                bloqueio: telaBloqueio, repouso: telaRepouso, home: telaHome, provisoria: telaProvisoria, teste: telaTeste
+                primeiroBoot: telaPrimeiroBoot, bloqueio: telaBloqueio, repouso: telaRepouso, home: telaHome, provisoria: telaProvisoria, teste: telaTeste
             })[janela.tela] ?? telaHome
+        }
+
+        Loader {
+            anchors.fill: parent
+            active: Teclado.aberto
+            z: 10
+            sourceComponent: TecladoVirtual {}
         }
 
         Loader {
@@ -91,6 +101,10 @@ Window {
             onDesbloqueado: janela.irPara("home")
             onAbrirDestaque: { janela.tituloProvisorio = "Novidades"; janela.irPara("provisoria") }
         }
+    }
+    Component {
+        id: telaPrimeiroBoot
+        TelaPrimeiroBoot { onConcluido: janela.irPara("home") }
     }
     Component {
         id: telaRepouso
