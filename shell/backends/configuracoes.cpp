@@ -19,6 +19,7 @@ Configuracoes::Configuracoes(QObject *parent)
         { QStringLiteral("repouso/automatico"), 10 },
         { QStringLiteral("repouso/duranteConteudo"), false },
         { QStringLiteral("repouso/carregador"), true },
+        { QStringLiteral("brilho/software"), 100 },
         { QStringLiteral("notificacoes/downloads"), true },
         { QStringLiteral("notificacoes/amigos"), true },
         { QStringLiteral("notificacoes/online"), true },

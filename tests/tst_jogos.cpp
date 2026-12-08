@@ -2,6 +2,8 @@
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QLocalSocket>
+#include <QStandardPaths>
 
 #include <csignal>
 
@@ -102,6 +104,46 @@ private slots:
         QTRY_COMPARE_WITH_TIMEOUT(terminou.count(), 1, 3000);
         QVERIFY(!ex.rodando());
         QCOMPARE(terminou.at(0).at(0).toString(), QStringLiteral("teste"));
+    }
+
+    // O Xwayland só sobe quando um cliente X11 conecta.
+    void xwaylandSobDemanda()
+    {
+        if (QStandardPaths::findExecutable(QStringLiteral("Xwayland")).isEmpty())
+            QSKIP("Xwayland não instalado");
+        Execucao ex(nullptr);
+        ex.setSocketWayland(QStringLiteral("wayland-inexistente-teste"));
+        QVERIFY(ex.iniciarComando(QStringLiteral("t"), QStringLiteral("T"), { QStringLiteral("sleep"), QStringLiteral("30") }));
+        const int n = ex.displayX();
+        QVERIFY(n >= 0);
+        const QString caminho = QStringLiteral("/tmp/.X11-unix/X%1").arg(n);
+        QVERIFY(QFile::exists(caminho));
+        QVERIFY(QFile::exists(QStringLiteral("/tmp/.X%1-lock").arg(n)));
+        QTest::qWait(100);
+        QVERIFY(!ex.xwaylandRodando());
+        // Um "cliente X11" conecta: agora o Xwayland é iniciado.
+        QLocalSocket cliente;
+        cliente.connectToServer(caminho);
+        QVERIFY(cliente.waitForConnected(1000));
+        QTRY_VERIFY_WITH_TIMEOUT(ex.xwaylandRodando(), 2000);
+        QSignalSpy terminou(&ex, &Execucao::terminou);
+        ex.fechar();
+        QTRY_COMPARE_WITH_TIMEOUT(terminou.count(), 1, 3000);
+        // Display limpo ao fechar.
+        QVERIFY(!QFile::exists(caminho));
+        QVERIFY(!QFile::exists(QStringLiteral("/tmp/.X%1-lock").arg(n)));
+    }
+
+    void detalhes()
+    {
+        QCOMPARE(Biblioteca::lerPolicy(QStringLiteral("supertux:\n  Instalado: 0.6.3-3\n  Candidato: 0.6.3-4\n  Tabela de versão:\n")),
+                 qMakePair(QStringLiteral("0.6.3-3"), QStringLiteral("0.6.3-4")));
+        QCOMPARE(Biblioteca::lerPolicy(QStringLiteral("x:\n  Installed: (none)\n  Candidate: 1.0\n")).second, QStringLiteral("1.0"));
+        QTemporaryDir casa;
+        QDir(casa.path()).mkpath(QStringLiteral(".local/share/supertux2"));
+        QCOMPARE(Biblioteca::pastaDeDados(QStringLiteral("supertux"), { QStringLiteral("/usr/games/supertux2") }, casa.path()),
+                 casa.path() + QStringLiteral("/.local/share/supertux2"));
+        QVERIFY(Biblioteca::pastaDeDados(QStringLiteral("nada"), { QStringLiteral("nada") }, casa.path()).isEmpty());
     }
 
     void comandoInexistente()

@@ -8,6 +8,11 @@
 #include <QJSEngine>
 #include <QLoggingCategory>
 #include <QSocketNotifier>
+
+#include <cerrno>
+#include <cstring>
+#include <sys/socket.h>
+#include <sys/un.h>
 #include <QStandardPaths>
 #include <QTimer>
 
@@ -21,6 +26,13 @@ Q_LOGGING_CATEGORY(logExec, "aspis.execucao")
 Execucao::Execucao(QObject *parent)
     : QObject(parent)
 {
+    // Saindo do shell: o jogo e o Xwayland dele não ficam órfãos.
+    if (auto *app = QCoreApplication::instance())
+        connect(app, &QCoreApplication::aboutToQuit, this, [this]() {
+            if (m_pgid > 0)
+                ::kill(-static_cast<pid_t>(m_pgid), SIGTERM);
+            encerrarXwayland();
+        });
 }
 
 Execucao::~Execucao()
@@ -81,73 +93,104 @@ QProcessEnvironment Execucao::ambiente(const QProcessEnvironment &base, const QS
     return env;
 }
 
-bool Execucao::iniciarXwayland()
+int Execucao::prepararDisplayX()
 {
-    const QString xwayland = QStandardPaths::findExecutable(QStringLiteral("Xwayland"));
-    if (xwayland.isEmpty() || m_socket.isEmpty())
-        return false;
-    // -displayfd: o Xwayland escreve o número do display quando está pronto.
-    int fds[2];
-    if (pipe2(fds, O_CLOEXEC | O_NONBLOCK) != 0)
-        return false;
-    m_xwayland = new QProcess(this);
-    m_xwayland->setProcessEnvironment(ambiente(QProcessEnvironment::systemEnvironment(), m_socket, QString()));
-    const int escrita = fds[1];
-    m_xwayland->setChildProcessModifier([escrita]() {
-        fcntl(escrita, F_SETFD, 0); // o filho herda a ponta de escrita
-    });
-    // Rootful em tela cheia: o jogo X11 fica dentro de uma janela Wayland só.
-    m_xwayland->start(xwayland, { QStringLiteral("-displayfd"), QString::number(escrita), QStringLiteral("-fullscreen"),
-                                  QStringLiteral("-noreset"), QStringLiteral("-nolisten"), QStringLiteral("tcp") });
-    ::close(escrita);
-    m_fdDisplay = fds[0];
-    m_numeroDisplay.clear();
-    m_avisoDisplay = new QSocketNotifier(m_fdDisplay, QSocketNotifier::Read, this);
-    connect(m_avisoDisplay, &QSocketNotifier::activated, this, [this]() {
-        char buf[16];
-        const ssize_t n = ::read(m_fdDisplay, buf, sizeof buf);
-        if (n > 0)
-            m_numeroDisplay.append(buf, n);
-        if (n == 0 || m_numeroDisplay.contains('\n')) {
-            bool ok = false;
-            const int display = m_numeroDisplay.trimmed().toInt(&ok);
-            xwaylandPronto(ok ? display : -1);
+    if (QStandardPaths::findExecutable(QStringLiteral("Xwayland")).isEmpty() || m_socket.isEmpty())
+        return -1;
+    QDir().mkpath(QStringLiteral("/tmp/.X11-unix"));
+    for (int n = 2; n < 64; ++n) {
+        // Trava no padrão do X: /tmp/.X<n>-lock com o pid em 10 colunas.
+        const QByteArray trava = QStringLiteral("/tmp/.X%1-lock").arg(n).toLocal8Bit();
+        int fdTrava = ::open(trava.constData(), O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0444);
+        if (fdTrava < 0) {
+            // Trava velha (o dono morreu sem limpar): pode reaproveitar.
+            QFile f(QString::fromLocal8Bit(trava));
+            const qint64 dono = f.open(QIODevice::ReadOnly) ? f.readAll().trimmed().toLongLong() : 0;
+            if (dono <= 0 || ::kill(pid_t(dono), 0) == 0 || errno != ESRCH)
+                continue;
+            ::unlink(trava.constData());
+            fdTrava = ::open(trava.constData(), O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0444);
+            if (fdTrava < 0)
+                continue;
         }
-    });
-    m_limiteXwayland = new QTimer(this);
-    m_limiteXwayland->setSingleShot(true);
-    connect(m_limiteXwayland, &QTimer::timeout, this, [this]() { xwaylandPronto(-1); });
-    m_limiteXwayland->start(5000);
-    return true;
+        const QByteArray pid = QByteArray::number(qint64(getpid())).rightJustified(10, ' ') + '\n';
+        if (::write(fdTrava, pid.constData(), pid.size()) < 0) { /* sem pid: só não serve de diagnóstico */ }
+        ::close(fdTrava);
+
+        const QByteArray caminho = QStringLiteral("/tmp/.X11-unix/X%1").arg(n).toLocal8Bit();
+        ::unlink(caminho.constData());
+        QList<int> fds;
+        for (const bool abstrato : { true, false }) {
+            const int fd = ::socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC | SOCK_NONBLOCK, 0);
+            sockaddr_un end {};
+            end.sun_family = AF_UNIX;
+            socklen_t tam;
+            if (abstrato) {
+                // "@/tmp/.X11-unix/X<n>": o primeiro byte zero marca o abstrato.
+                std::memcpy(end.sun_path + 1, caminho.constData(), caminho.size());
+                tam = offsetof(sockaddr_un, sun_path) + 1 + caminho.size();
+            } else {
+                std::memcpy(end.sun_path, caminho.constData(), caminho.size() + 1);
+                tam = sizeof end;
+            }
+            if (fd < 0 || ::bind(fd, reinterpret_cast<sockaddr *>(&end), tam) != 0 || ::listen(fd, 16) != 0) {
+                if (fd >= 0)
+                    ::close(fd);
+                continue;
+            }
+            fds << fd;
+        }
+        if (fds.isEmpty()) {
+            ::unlink(trava.constData());
+            continue;
+        }
+        m_fdsX = fds;
+        m_displayX = n;
+        for (int fd : std::as_const(m_fdsX)) {
+            auto *aviso = new QSocketNotifier(fd, QSocketNotifier::Read, this);
+            connect(aviso, &QSocketNotifier::activated, this, &Execucao::iniciarXwayland);
+            m_avisosX << aviso;
+        }
+        return n;
+    }
+    return -1;
 }
 
-void Execucao::xwaylandPronto(int display)
+void Execucao::iniciarXwayland()
 {
-    if (m_fdDisplay < 0)
-        return; // já tratado
-    delete m_avisoDisplay;
-    m_avisoDisplay = nullptr;
-    delete m_limiteXwayland;
-    m_limiteXwayland = nullptr;
-    ::close(m_fdDisplay);
-    m_fdDisplay = -1;
-    if (display < 0) {
-        qCWarning(logExec) << "Xwayland não respondeu; o jogo abre só com Wayland";
-        encerrarXwayland();
-    }
-    if (rodando()) // pode ter sido fechado enquanto esperava
-        abrirProcesso(display);
+    // Primeiro cliente X11: agora sim sobe o Xwayland, que pega os sockets
+    // já abertos (a conexão espera na fila até ele aceitar).
+    qDeleteAll(m_avisosX);
+    m_avisosX.clear();
+    if (m_xwayland || m_displayX < 0)
+        return;
+    m_xwayland = new QProcess(this);
+    m_xwayland->setProcessEnvironment(ambiente(QProcessEnvironment::systemEnvironment(), m_socket, QString()));
+    const QList<int> fds = m_fdsX;
+    m_xwayland->setChildProcessModifier([fds]() {
+        for (int fd : fds)
+            fcntl(fd, F_SETFD, 0); // o filho herda os sockets de escuta
+    });
+    QStringList args { QStringLiteral(":%1").arg(m_displayX) };
+    for (int fd : fds)
+        args << QStringLiteral("-listenfd") << QString::number(fd);
+    // Rootful em tela cheia: o jogo X11 fica dentro de uma janela Wayland só.
+    args << QStringLiteral("-fullscreen") << QStringLiteral("-noreset") << QStringLiteral("-nolock");
+    m_xwayland->start(QStandardPaths::findExecutable(QStringLiteral("Xwayland")), args);
+    qCInfo(logExec) << "cliente X11 conectou: Xwayland em" << args.first();
 }
 
 void Execucao::encerrarXwayland()
 {
-    if (m_fdDisplay >= 0) {
-        delete m_avisoDisplay;
-        m_avisoDisplay = nullptr;
-        delete m_limiteXwayland;
-        m_limiteXwayland = nullptr;
-        ::close(m_fdDisplay);
-        m_fdDisplay = -1;
+    qDeleteAll(m_avisosX);
+    m_avisosX.clear();
+    for (int fd : std::as_const(m_fdsX))
+        ::close(fd);
+    m_fdsX.clear();
+    if (m_displayX >= 0) {
+        ::unlink(QStringLiteral("/tmp/.X11-unix/X%1").arg(m_displayX).toLocal8Bit().constData());
+        ::unlink(QStringLiteral("/tmp/.X%1-lock").arg(m_displayX).toLocal8Bit().constData());
+        m_displayX = -1;
     }
     if (m_xwayland) {
         // Sem esperar: o Xwayland é cliente deste compositor e precisa dele
@@ -163,7 +206,10 @@ void Execucao::encerrarXwayland()
 bool Execucao::iniciar(const QString &id)
 {
     auto *b = Biblioteca::instancia();
-    const QStringList cmd = b->comando(id);
+    QStringList cmd = b->comando(id);
+    // Gamescope por jogo (opção do software): ele vira o cliente e abre o jogo.
+    if (!cmd.isEmpty() && b->usaGamescope(id))
+        cmd = QStringList { QStringLiteral("gamescope"), QStringLiteral("-f"), QStringLiteral("--") } + cmd;
     if (cmd.isEmpty())
         return false;
     if (!iniciarComando(id, b->nome(id), cmd))
@@ -180,9 +226,7 @@ bool Execucao::iniciarComando(const QString &id, const QString &nome, const QStr
     m_nome = nome;
     m_comando = comando;
     emit estadoChanged();
-    // Com o Xwayland, o jogo só abre quando o display estiver pronto.
-    if (!iniciarXwayland())
-        abrirProcesso(-1);
+    abrirProcesso(prepararDisplayX());
     return true;
 }
 
@@ -241,10 +285,6 @@ void Execucao::fechar()
 {
     if (!rodando())
         return;
-    if (!m_processo) { // ainda esperando o Xwayland
-        limpar();
-        return;
-    }
     if (m_pgid > 0) {
         ::kill(-static_cast<pid_t>(m_pgid), SIGTERM);
         const qint64 grupo = m_pgid;

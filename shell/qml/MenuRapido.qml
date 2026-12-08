@@ -81,8 +81,8 @@ Item {
             }
             LinhaDeslizante {
                 objectName: "rapido_brilho"
-                visible: Brilho.disponivel
                 rotulo: "Brilho da tela"
+                larguraTrilho: 180
                 valor: Brilho.valor
                 onMudar: (v) => Brilho.definir(v)
             }
@@ -90,6 +90,7 @@ Item {
                 objectName: "rapido_volume"
                 visible: Audio.disponivel
                 rotulo: "Volume"
+                larguraTrilho: 180
                 valor: Audio.volume
                 onMudar: (v) => Audio.definirVolume(v)
             }

@@ -20,6 +20,7 @@ struct EntradaDesktop
     QStringList comando; // já sem os códigos %f, %u...
     QString icone;       // caminho do arquivo ou nome do tema
     QStringList categorias;
+    QString arquivo;     // caminho do .desktop
     bool valida = false; // Type=Application, visível, com Exec
 };
 
@@ -45,6 +46,22 @@ public:
     // Marca o uso (o jogo vai para o primeiro tile).
     Q_INVOKABLE void marcarUso(const QString &id);
 
+    // Opções do software: pacote, versão, origem, pasta de dados... Lento
+    // (dpkg, apt-cache): roda em outra thread e chega por detalhesProntos.
+    Q_INVOKABLE void carregarDetalhes(const QString &id);
+    // Remove o pacote (pkexec apt-get remove: pede a senha pelo cartão do
+    // shell). Os dados salvos ficam na pasta pessoal.
+    Q_INVOKABLE void desinstalar(const QString &id, const QString &pacote);
+    // Abrir este jogo pelo gamescope (só se ele estiver instalado).
+    Q_INVOKABLE bool gamescopeInstalado() const;
+    Q_INVOKABLE bool usaGamescope(const QString &id) const;
+    Q_INVOKABLE void definirGamescope(const QString &id, bool usar);
+
+    // Para os testes e para detalhes(): onde o jogo costuma guardar dados.
+    static QString pastaDeDados(const QString &id, const QStringList &comando, const QString &home);
+    // "Versão instalada" e "candidata" da saída do apt-cache policy.
+    static QPair<QString, QString> lerPolicy(const QString &saida);
+
     static EntradaDesktop lerDesktop(const QByteArray &conteudo, const QString &id);
     static QStringList limparComando(const QString &exec);
     static bool ehJogo(const EntradaDesktop &e);
@@ -53,6 +70,8 @@ public:
 
 signals:
     void jogosChanged();
+    void detalhesProntos(const QString &id, const QVariantMap &detalhes);
+    void desinstalacaoConcluida(const QString &id, bool ok, const QString &mensagem);
 
 private:
     QString acharIcone(const QString &nome) const;

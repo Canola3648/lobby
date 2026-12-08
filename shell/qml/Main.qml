@@ -2,6 +2,7 @@
 // do mockup) e escalado para a tela, mantendo a proporção.
 import QtQuick
 import QtQuick.Window
+import QtQuick.Effects
 
 Window {
     id: janela
@@ -44,11 +45,16 @@ Window {
             for (const arg of Qt.application.arguments) {
                 if (!arg.startsWith("--abrir=")) continue
                 const i = Biblioteca.jogos.findIndex(j => j.id === arg.slice(8))
-                if (i >= 0) janela.iniciarJogo(i)
+                if (i >= 0) janela.abrirJogo(i)
             }
         }
     }
     property bool menuRapidoAberto: false
+    // "Quem vai usar o software?" (índice do jogo a abrir) e Opções do software (o jogo).
+    property int escolhaJogo: -1
+    property var opcoesJogo: null
+    // Seção para abrir nas Configurações (ex.: o "+" do "Quem vai usar").
+    property string secaoConfiguracoes: ""
     // Diálogo do próprio Main (fechar jogo): { texto, textoOk, aoConfirmar }.
     property var dialogo: null
     property string tituloProvisorio: ""
@@ -63,6 +69,8 @@ Window {
     function irPara(nome) {
         energiaAberta = false
         menuRapidoAberto = false
+        escolhaJogo = -1
+        opcoesJogo = null
         Qt.callLater(() => { janela.tela = nome })
     }
 
@@ -98,11 +106,14 @@ Window {
             if (acao === Entrada.HomeSegurado) {
                 janela.energiaAberta = false
                 janela.dialogo = null
+                janela.escolhaJogo = -1
+                janela.opcoesJogo = null
                 janela.menuRapidoAberto = true
                 return
             }
             if (janela.tela === "bloqueio") return
-            if (janela.tela === "home" && Execucao.rodando && janela.dialogo === null) janela.irPara("jogo")
+            if (janela.tela === "home" && Execucao.rodando && janela.dialogo === null && janela.escolhaJogo < 0
+                    && janela.opcoesJogo === null) janela.irPara("jogo")
             else janela.irPara("home")
         }
         function onAtividade() { if (inatividade.running) inatividade.restart() }
@@ -152,10 +163,16 @@ Window {
         }
     }
 
+    // A no tile: o jogo aberto volta direto; os outros perguntam antes quem vai usar.
     function iniciarJogo(indice) {
         const jogo = Biblioteca.jogos[indice]
         if (!jogo) return
         if (jogo.id === Execucao.idAtivo) { irPara("jogo"); return }
+        escolhaJogo = indice
+    }
+    function abrirJogo(indice) {
+        const jogo = Biblioteca.jogos[indice]
+        if (!jogo) return
         const abrir = () => {
             if (!Execucao.iniciar(jogo.id)) return
             // O jogo vira o primeiro tile (último usado); a seleção vai junto.
@@ -164,9 +181,11 @@ Window {
             irPara("jogo")
         }
         if (Execucao.rodando) {
-            dialogo = { texto: "Para abrir " + jogo.nome + ", " + Execucao.nomeAtivo
-                               + " será fechado. Os dados não salvos serão perdidos.",
-                        textoOk: "Fechar e abrir",
+            const ativo = Biblioteca.jogos.find(j => j.id === Execucao.idAtivo)
+            dialogo = { texto: "Fechar " + Execucao.nomeAtivo + " e abrir " + jogo.nome + "?",
+                        subtitulo: "Os dados não salvos serão perdidos.",
+                        imagem: ativo?.icone ?? "", corImagem: ativo?.cor ?? Theme.painelClaro,
+                        textoOk: "Fechar e abrir", focoNoOk: true,
                         aoConfirmar: () => {
                             Execucao.fechar()
                             // Espera o anterior sair de vez antes de abrir o novo.
@@ -176,7 +195,10 @@ Window {
         } else abrir()
     }
     function fecharJogo() {
-        dialogo = { texto: "Fechar o software?\nOs dados não salvos serão perdidos.", textoOk: "Fechar",
+        const jogo = Biblioteca.jogos.find(j => j.id === Execucao.idAtivo)
+        dialogo = { texto: "Fechar o software em uso?", subtitulo: "Os dados não salvos serão perdidos.",
+                    textoOk: "Fechar", focoNoOk: true,
+                    imagem: jogo?.icone ?? "", corImagem: jogo?.cor ?? Theme.painelClaro,
                     aoConfirmar: () => Execucao.fechar() }
     }
     Timer {
@@ -202,6 +224,9 @@ Window {
             objectName: "carregador"
             anchors.fill: parent
             active: janela.tela !== "jogo"
+            // Home desfocada por baixo do "Quem vai usar" e das Opções.
+            layer.enabled: janela.escolhaJogo >= 0 || janela.opcoesJogo !== null
+            layer.effect: MultiEffect { blurEnabled: true; blur: 0.7; blurMax: 40; brightness: -0.15 }
             sourceComponent: ({
                 primeiroBoot: telaPrimeiroBoot, bloqueio: telaBloqueio, repouso: telaRepouso, home: telaHome, provisoria: telaProvisoria, teste: telaTeste,
                 configuracoes: telaConfiguracoes
@@ -234,11 +259,35 @@ Window {
         }
         Loader {
             anchors.fill: parent
+            active: janela.escolhaJogo >= 0
+            z: 6
+            sourceComponent: EscolherUsuario {
+                onEscolhido: { const i = janela.escolhaJogo; janela.escolhaJogo = -1; janela.abrirJogo(i) }
+                onFechar: janela.escolhaJogo = -1
+                onAdicionarUsuario: { janela.secaoConfiguracoes = "usuarios"; janela.irPara("configuracoes") }
+            }
+        }
+        Loader {
+            anchors.fill: parent
+            active: janela.opcoesJogo !== null
+            z: 6
+            sourceComponent: OpcoesJogo {
+                jogo: janela.opcoesJogo
+                onFechar: janela.opcoesJogo = null
+                onAvisar: (texto) => janela.dialogo = { texto: texto, textoOk: "", aoConfirmar: null }
+            }
+        }
+        Loader {
+            anchors.fill: parent
             active: janela.dialogo !== null
             z: 7
             sourceComponent: DialogoConfirmacao {
                 texto: janela.dialogo.texto
                 textoOk: janela.dialogo.textoOk
+                subtitulo: janela.dialogo.subtitulo ?? ""
+                imagem: janela.dialogo.imagem ?? ""
+                corImagem: janela.dialogo.corImagem ?? "transparent"
+                focoNoOk: janela.dialogo.focoNoOk ?? false
                 onOk: { const f = janela.dialogo.aoConfirmar; janela.dialogo = null; if (f) f() }
                 onCancelar: janela.dialogo = null
             }
@@ -273,6 +322,7 @@ Window {
         id: telaHome
         TelaHome {
             ativa: !janela.energiaAberta && !janela.menuRapidoAberto && janela.dialogo === null
+                   && janela.escolhaJogo < 0 && janela.opcoesJogo === null
             selecaoInicial: janela.selecaoHome
             selecaoTile: janela.tileHome
             onSelecaoMudou: (nome) => {
@@ -287,6 +337,7 @@ Window {
             }
             onIniciarJogo: (indice) => janela.iniciarJogo(indice)
             onFecharJogo: janela.fecharJogo()
+            onAbrirOpcoes: (indice) => janela.opcoesJogo = Biblioteca.jogos[indice] ?? null
             onAbrirUsuario: { janela.tituloProvisorio = "Página do usuário"; janela.irPara("provisoria") }
         }
     }
@@ -301,9 +352,22 @@ Window {
     Component {
         id: telaConfiguracoes
         TelaConfiguracoes {
+            secaoInicial: janela.secaoConfiguracoes
+            Component.onCompleted: janela.secaoConfiguracoes = ""
             onVoltar: janela.irPara("home")
             onTestarEntrada: janela.irPara("teste")
         }
+    }
+
+    // Brilho por software (monitor sem luz de fundo controlável): véu por
+    // cima de tudo, inclusive do jogo. Não recebe cliques.
+    Rectangle {
+        objectName: "veuBrilho"
+        anchors.fill: parent
+        z: 100
+        color: "black"
+        opacity: Brilho.veu
+        visible: opacity > 0
     }
 
     // Posição do botão de confirmar forçada em Configurações > Controles.

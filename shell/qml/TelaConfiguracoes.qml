@@ -36,6 +36,8 @@ Item {
     readonly property var divisorias: [0, 4, 10, 13]
 
     property int secao: 0
+    // Seção para abrir já de início (id), ex.: "usuarios".
+    property string secaoInicial: ""
     readonly property string secaoId: secoes[secao].id
     // true quando a seleção está nas linhas da direita.
     property bool naLista: false
@@ -96,8 +98,9 @@ Item {
     }
 
     Component.onCompleted: {
+        secao = Math.max(0, secoes.findIndex(s => s.id === secaoInicial))
         MotorFoco.escopo = menu
-        MotorFoco.selecionar(repetidorMenu.itemAt(0).area)
+        MotorFoco.selecionar(repetidorMenu.itemAt(secao).area)
     }
 
     Connections {

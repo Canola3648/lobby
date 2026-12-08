@@ -10,6 +10,7 @@
 #include <QJSEngine>
 #include <QLocale>
 #include <QProcess>
+#include <QThreadPool>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QTimer>
@@ -213,7 +214,9 @@ void Biblioteca::atualizar()
             QFile f(caminho);
             if (!f.open(QIODevice::ReadOnly))
                 continue;
-            m_entradas.insert(id, lerDesktop(f.readAll(), id));
+            EntradaDesktop e = lerDesktop(f.readAll(), id);
+            e.arquivo = caminho;
+            m_entradas.insert(id, e);
         }
     }
     if (!m_vigia.directories().isEmpty())
@@ -263,4 +266,138 @@ void Biblioteca::marcarUso(const QString &id)
     config().setValue(QStringLiteral("biblioteca/uso/") + id, QDateTime::currentSecsSinceEpoch());
     config().sync();
     atualizar();
+}
+
+// --- Opções do software ------------------------------------------------------
+
+namespace {
+QString rodar(const QString &programa, const QStringList &args, int ms = 3000)
+{
+    QProcess p;
+    p.start(programa, args);
+    if (!p.waitForFinished(ms) || p.exitStatus() != QProcess::NormalExit)
+        return QString();
+    return QString::fromUtf8(p.readAllStandardOutput());
+}
+}
+
+QString Biblioteca::pastaDeDados(const QString &id, const QStringList &comando, const QString &home)
+{
+    QStringList nomes { id };
+    if (!comando.isEmpty())
+        nomes << QFileInfo(comando.first()).fileName();
+    for (const QString &n : std::as_const(nomes)) {
+        if (n.isEmpty())
+            continue;
+        for (const QString &base : { home + QStringLiteral("/.local/share/"), home + QStringLiteral("/.config/"), home + QStringLiteral("/.") }) {
+            if (QFileInfo(base + n).isDir())
+                return base + n;
+        }
+    }
+    return QString();
+}
+
+QPair<QString, QString> Biblioteca::lerPolicy(const QString &saida)
+{
+    // "  Instalado: 0.6.3-3" / "  Installed: ..." e "  Candidato: ..." / "  Candidate: ..."
+    QString instalada, candidata;
+    for (const QString &linha : saida.split(QLatin1Char('\n'))) {
+        const QString l = linha.trimmed();
+        const int doisPontos = l.indexOf(QLatin1Char(':'));
+        if (doisPontos < 0)
+            continue;
+        const QString chave = l.left(doisPontos), valor = l.mid(doisPontos + 1).trimmed();
+        if (instalada.isEmpty() && (chave == QLatin1String("Instalado") || chave == QLatin1String("Installed")))
+            instalada = valor;
+        else if (candidata.isEmpty() && (chave == QLatin1String("Candidato") || chave == QLatin1String("Candidate")))
+            candidata = valor;
+    }
+    return { instalada, candidata };
+}
+
+void Biblioteca::carregarDetalhes(const QString &id)
+{
+    const EntradaDesktop e = m_entradas.value(id);
+    QThreadPool::globalInstance()->start([this, e]() {
+        QVariantMap d;
+        d[QStringLiteral("comando")] = e.comando.join(QLatin1Char(' '));
+        d[QStringLiteral("arquivo")] = e.arquivo;
+        QString origem = QStringLiteral("Atalho do sistema");
+        QString pacote, versao, candidata;
+        if (e.arquivo.contains(QLatin1String("/flatpak/"))) {
+            origem = QStringLiteral("Flatpak");
+        } else if (e.comando.value(0) == QLatin1String("steam") || e.comando.join(QLatin1Char(' ')).contains(QLatin1String("steam://"))) {
+            origem = QStringLiteral("Steam");
+        } else {
+            // Pacote Debian dono do programa (ou do .desktop).
+            QString alvo = QStandardPaths::findExecutable(e.comando.value(0));
+            if (!alvo.isEmpty())
+                alvo = QFileInfo(alvo).canonicalFilePath();
+            for (const QString &arq : { alvo, e.arquivo }) {
+                if (arq.isEmpty())
+                    continue;
+                const QString saida = rodar(QStringLiteral("dpkg"), { QStringLiteral("-S"), arq });
+                const int doisPontos = saida.indexOf(QLatin1Char(':'));
+                if (doisPontos > 0) {
+                    pacote = saida.left(doisPontos).split(QLatin1Char(',')).first().trimmed();
+                    break;
+                }
+            }
+            if (!pacote.isEmpty()) {
+                origem = QStringLiteral("Pacote Debian");
+                const auto [inst, cand] = lerPolicy(rodar(QStringLiteral("apt-cache"), { QStringLiteral("policy"), pacote }, 5000));
+                versao = inst;
+                candidata = cand;
+            }
+        }
+        d[QStringLiteral("origem")] = origem;
+        d[QStringLiteral("pacote")] = pacote;
+        d[QStringLiteral("versao")] = versao;
+        d[QStringLiteral("candidata")] = candidata;
+        d[QStringLiteral("pastaDados")] = pastaDeDados(e.id, e.comando, QDir::homePath());
+        const QString id = e.id;
+        QMetaObject::invokeMethod(this, [this, id, d]() { emit detalhesProntos(id, d); }, Qt::QueuedConnection);
+    });
+}
+
+void Biblioteca::desinstalar(const QString &id, const QString &pacote)
+{
+    if (pacote.isEmpty()) {
+        emit desinstalacaoConcluida(id, false, QStringLiteral("Este software não veio de um pacote do sistema e não pode ser apagado por aqui."));
+        return;
+    }
+    auto *p = new QProcess(this);
+    // pkexec usa o agente do polkit do próprio shell (o cartão de senha).
+    p->start(QStringLiteral("pkexec"), { QStringLiteral("/usr/bin/apt-get"), QStringLiteral("remove"), QStringLiteral("-y"), pacote });
+    connect(p, &QProcess::finished, this, [this, p, id](int codigo, QProcess::ExitStatus status) {
+        p->deleteLater();
+        const bool ok = status == QProcess::NormalExit && codigo == 0;
+        // 126/127: senha cancelada ou negada.
+        emit desinstalacaoConcluida(id, ok, ok ? QStringLiteral("O software foi apagado. Os dados salvos foram mantidos.")
+                                               : codigo == 126 || codigo == 127 ? QString()
+                                                                                : QStringLiteral("Não foi possível apagar o software."));
+        if (ok)
+            atualizar();
+    });
+    connect(p, &QProcess::errorOccurred, this, [this, p, id](QProcess::ProcessError e) {
+        if (e == QProcess::FailedToStart) {
+            p->deleteLater();
+            emit desinstalacaoConcluida(id, false, QStringLiteral("Não foi possível apagar o software (pkexec não encontrado)."));
+        }
+    });
+}
+
+bool Biblioteca::gamescopeInstalado() const
+{
+    return !QStandardPaths::findExecutable(QStringLiteral("gamescope")).isEmpty();
+}
+
+bool Biblioteca::usaGamescope(const QString &id) const
+{
+    return gamescopeInstalado() && config().value(QStringLiteral("biblioteca/gamescope/") + id, false).toBool();
+}
+
+void Biblioteca::definirGamescope(const QString &id, bool usar)
+{
+    config().setValue(QStringLiteral("biblioteca/gamescope/") + id, usar);
 }

@@ -145,6 +145,14 @@ TestCase {
         compare(MotorFoco.atual.objectName, "atalho_energia")
     }
 
+    // A no tile de um jogo fechado pergunta quem vai usar; A no cartão abre.
+    function abrirPeloTile(janela) {
+        Entrada.acionar(Entrada.Confirmar)
+        verify(janela.escolhaJogo >= 0)
+        tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "cartaoUsuario")
+        Entrada.acionar(Entrada.Confirmar)
+    }
+
     // Segurar o Home abre o menu rápido; Home ou B fecham.
     function test_menuRapido() {
         const janela = createTemporaryObject(componenteMain, null)
@@ -177,7 +185,7 @@ TestCase {
         compare(Biblioteca.jogos[0].nome, "Jogo de teste")
         tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "tile0")
         compare(findChild(janela.contentItem, "nomeJogo").text, "Jogo de teste")
-        Entrada.acionar(Entrada.Confirmar)
+        abrirPeloTile(janela)
         verify(Execucao.rodando)
         tryCompare(janela, "tela", "jogo")
         verify(Entrada.modoJogo)
@@ -208,13 +216,37 @@ TestCase {
         Entrada.acionar(Entrada.Home)
         tryCompare(janela, "tela", "home")
         tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "tile0")
+        verify(findChild(janela.contentItem, "marcaRodando").visible)
         Entrada.acionar(Entrada.AcaoX)
         verify(janela.dialogo !== null)
         const dialogo = findChild(janela.contentItem, "dialogoConfirmacao")
         verify(dialogo)
+        compare(findChild(dialogo, "subtitulo").text, "Os dados não salvos serão perdidos.")
         dialogo.ok()
         tryVerify(() => !Execucao.rodando, 3000)
         compare(janela.tela, "home")
+    }
+
+    // Fechar pela Home usando só o controle: X, ir até "Fechar" e A.
+    function test_fecharJogoPeloControle() {
+        const janela = createTemporaryObject(componenteMain, null)
+        janela.tela = "home"
+        tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "tile0")
+        abrirPeloTile(janela)
+        tryCompare(janela, "tela", "jogo")
+        Entrada.acionar(Entrada.Home)
+        tryCompare(janela, "tela", "home")
+        tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "tile0")
+        Entrada.acionar(Entrada.AcaoX)
+        // O foco começa em "Fechar": X e A fecham.
+        tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "botaoOk")
+        Entrada.acionar(Entrada.Confirmar)
+        verify(janela.dialogo === null)
+        tryVerify(() => !Execucao.rodando, 3000)
+        wait(50)
+        compare(janela.tela, "home")
+        tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "tile0")
+        verify(!MotorFoco.atual.rodando)
     }
 
     // O jogo saiu sozinho: volta para a Home.
@@ -222,11 +254,79 @@ TestCase {
         const janela = createTemporaryObject(componenteMain, null)
         janela.tela = "home"
         tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "tile0")
-        Entrada.acionar(Entrada.Confirmar)
+        abrirPeloTile(janela)
         tryCompare(janela, "tela", "jogo")
         Execucao.fechar()
         tryCompare(janela, "tela", "home", 3000)
         verify(!Entrada.modoJogo)
+    }
+
+    // B no "Quem vai usar" volta para a Home sem abrir nada; "+" leva a Usuários.
+    function test_escolherUsuario() {
+        const janela = createTemporaryObject(componenteMain, null)
+        janela.tela = "home"
+        tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "tile0")
+        Entrada.acionar(Entrada.Confirmar)
+        tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "cartaoUsuario")
+        Entrada.acionar(Entrada.Voltar)
+        compare(janela.escolhaJogo, -1)
+        verify(!Execucao.rodando)
+        tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "tile0")
+        Entrada.acionar(Entrada.Confirmar)
+        tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "cartaoUsuario")
+        Entrada.acionar(Entrada.Direita)
+        compare(MotorFoco.atual.objectName, "adicionarUsuario")
+        Entrada.acionar(Entrada.Confirmar)
+        tryCompare(janela, "tela", "configuracoes")
+        tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "secao_usuarios")
+        verify(!Execucao.rodando)
+    }
+
+    // + num jogo abre as Opções do software; B fecha e volta ao tile.
+    function test_opcoesDoJogo() {
+        const janela = createTemporaryObject(componenteMain, null)
+        janela.tela = "home"
+        tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "tile0")
+        Entrada.acionar(Entrada.Mais)
+        verify(janela.opcoesJogo !== null)
+        const opcoes = findChild(janela.contentItem, "opcoesJogo")
+        verify(opcoes)
+        compare(findChild(opcoes, "nomeOpcoes").text, "Jogo de teste")
+        tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "categoria_info")
+        tryVerify(() => !opcoes.carregando, 5000)
+        compare(opcoes.detalhes.comando, "sleep 60")
+        Entrada.acionar(Entrada.Baixo)
+        Entrada.acionar(Entrada.Baixo)
+        compare(opcoes.categoria, "gerenciar")
+        Entrada.acionar(Entrada.Direita)
+        // Sem gamescope instalado a linha dele fica desativada e é pulada.
+        compare(MotorFoco.atual.objectName, Biblioteca.gamescopeInstalado() ? "opcao_gamescope" : "opcao_apagar")
+        Entrada.acionar(Entrada.Voltar)  // volta para a categoria
+        compare(MotorFoco.atual.objectName, "categoria_gerenciar")
+        Entrada.acionar(Entrada.Voltar)  // fecha
+        verify(janela.opcoesJogo === null)
+        tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "tile0")
+        // Em espaço vazio, + não abre nada.
+        Entrada.acionar(Entrada.Direita)
+        Entrada.acionar(Entrada.Mais)
+        verify(janela.opcoesJogo === null)
+    }
+
+    // Sem luz de fundo (testes, monitor): brilho por software com véu.
+    function test_brilhoPorSoftware() {
+        const janela = createTemporaryObject(componenteMain, null)
+        janela.tela = "home"
+        verify(Brilho.porSoftware)
+        const veu = findChild(janela.contentItem, "veuBrilho")
+        compare(Brilho.valor, 100)
+        verify(!veu.visible)
+        Brilho.definir(50)
+        compare(Brilho.valor, 50)
+        verify(veu.visible && veu.opacity > 0.2)
+        Brilho.definir(0)
+        compare(Brilho.valor, 20)   // nunca apaga de vez
+        Brilho.definir(100)
+        verify(!veu.visible)
     }
 
     function test_tema() {

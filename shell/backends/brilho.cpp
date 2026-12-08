@@ -1,4 +1,5 @@
 #include "brilho.h"
+#include "configuracoes.h"
 
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -27,6 +28,11 @@ Brilho::Brilho(const QString &raizSys, QObject *parent)
         if (m_maximo <= 0)
             m_nome.clear();
     }
+    // Brilho por software: acompanha "Restaurar configurações".
+    connect(Configuracoes::instancia(), &Configuracoes::mudou, this, [this](const QString &chave) {
+        if (!disponivel() && (chave.isEmpty() || chave == QLatin1String("brilho/software")))
+            emit valorChanged();
+    });
 }
 
 Brilho *Brilho::instancia()
@@ -51,15 +57,26 @@ int Brilho::lerInteiro(const QString &arquivo) const
 int Brilho::valor() const
 {
     if (!disponivel())
-        return 0;
+        return Configuracoes::instancia()->valor(QStringLiteral("brilho/software")).toInt();
     const int bruto = m_atual >= 0 ? m_atual : lerInteiro(QStringLiteral("brightness"));
     return qBound(0, qRound(bruto * 100.0 / m_maximo), 100);
 }
 
+qreal Brilho::veu() const
+{
+    if (disponivel())
+        return 0;
+    // 100% = sem véu; mínimo = 70% de preto.
+    return (100 - qBound(minimoSoftware, valor(), 100)) / 100.0 * (0.7 / (1.0 - minimoSoftware / 100.0));
+}
+
 void Brilho::definir(int porcento)
 {
-    if (!disponivel())
+    if (!disponivel()) {
+        Configuracoes::instancia()->definir(QStringLiteral("brilho/software"), qBound(minimoSoftware, porcento, 100));
+        emit valorChanged();
         return;
+    }
     // Nunca apaga de vez: mínimo de 5%.
     porcento = qBound(5, porcento, 100);
     const int bruto = qMax(1, qRound(porcento * m_maximo / 100.0));

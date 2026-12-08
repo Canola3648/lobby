@@ -15,8 +15,16 @@ WaylandCompositor {
 
     required property Window janela
     required property Item camada
-    // Superfície que está na frente (a mais recente do jogo).
-    readonly property var superficieAtual: superficies.length > 0 ? superficies[superficies.length - 1] : null
+    // Superfície que está na frente: a mais recente com janela própria do
+    // jogo. A tela do Xwayland (preta, em tela cheia) só aparece quando não
+    // há outra: jogos que só falam X11. Alguns jogos Wayland ainda abrem o
+    // X11 por um instante (ex.: GLEW) e não podem ficar escondidos atrás dele.
+    readonly property int indiceAtual: {
+        for (let i = superficies.length - 1; i >= 0; --i)
+            if (!Execucao.ehXwayland(superficies[i].surface.client.processId)) return i
+        return superficies.length - 1
+    }
+    readonly property var superficieAtual: indiceAtual >= 0 ? superficies[indiceAtual] : null
     property var superficies: []
     signal superficieNova()
 
@@ -30,7 +38,7 @@ WaylandCompositor {
 
     // Com o jogo na frente, o teclado vai para ele.
     function focarJogo() {
-        const item = itensJogo.objectAt(superficies.length - 1)
+        const item = itensJogo.objectAt(indiceAtual)
         if (item) { item.forceActiveFocus(); item.takeFocus() }
     }
 
@@ -47,8 +55,7 @@ WaylandCompositor {
             shellSurface: modelData
             autoCreatePopupItems: true
             // Só a de cima aparece; as outras (diálogos antigos) ficam escondidas.
-            visible: index === compositor.superficies.length - 1
-            onSurfaceDestroyed: compositor.superficies = compositor.superficies.filter(s => s !== modelData)
+            visible: index === compositor.indiceAtual
             Component.onCompleted: {
                 if (modelData.toplevel)
                     modelData.toplevel.sendFullscreen(Qt.size(compositor.janela.width, compositor.janela.height))
@@ -69,8 +76,11 @@ WaylandCompositor {
 
     XdgShell {
         onToplevelCreated: (toplevel, xdgSurface) => {
-            console.info("aspis.compositor: janela nova:", toplevel.title, toplevel.appId, "pid", xdgSurface.surface.client.processId)
             compositor.superficies = compositor.superficies.concat([xdgSurface])
+            // Tirada da lista aqui (e não no item, que já pode ter sido destruído).
+            xdgSurface.surface.surfaceDestroyed.connect(() => {
+                compositor.superficies = compositor.superficies.filter(s => s !== xdgSurface)
+            })
             compositor.superficieNova()
         }
     }

@@ -12,7 +12,7 @@ Item {
     signal abrirAtalho(string id, string nome)
     signal abrirUsuario()
     signal iniciarJogo(int indice)
-    signal abrirOpcoes()
+    signal abrirOpcoes(int indice)
     signal fecharJogo()
 
     // Jogos e apps instalados ({id, nome, icone, cor}), o último usado primeiro.
@@ -101,7 +101,7 @@ Item {
         target: Entrada
         enabled: tela.ativa
         function onAcionada(acao) {
-            if (acao === Entrada.Mais) tela.abrirOpcoes()
+            if (acao === Entrada.Mais && tela.tileSelecionado && tela.atual.temJogo) tela.abrirOpcoes(tela.atual.indice)
             else if (acao === Entrada.AcaoX && tela.tileSelecionado && tela.atual.rodando) tela.fecharJogo()
         }
     }
@@ -206,18 +206,27 @@ Item {
                         font { pixelSize: 26; weight: Font.Bold }
                     }
                 }
-                // Jogo aberto: faixa embaixo, como "em andamento".
-                Rectangle {
+                // Jogo em uso: avatar de quem está usando e o selo "Em uso".
+                Row {
                     objectName: "marcaRodando"
                     visible: tile.rodando
-                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-                    height: 34
-                    color: Qt.rgba(0, 0, 0, 0.55)
-                    Text {
-                        anchors.centerIn: parent
-                        text: "Em andamento"
-                        color: "white"
-                        font { pixelSize: 15; weight: Font.Medium }
+                    anchors { left: parent.left; bottom: parent.bottom; margins: 14 }
+                    spacing: 8
+                    Avatar {
+                        tamanho: 42
+                        border { color: "white"; width: 2 }
+                    }
+                    Rectangle {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: textoEmUso.implicitWidth + 28; height: 34; radius: 17
+                        color: Qt.rgba(0, 0, 0, 0.6)
+                        Text {
+                            id: textoEmUso
+                            anchors.centerIn: parent
+                            text: "Em uso"
+                            color: "white"
+                            font { pixelSize: 16; weight: Font.Medium }
+                        }
                     }
                 }
                 // Seleção: borda de destaque com um contorno escuro por dentro.
@@ -288,8 +297,10 @@ Item {
     }
 
     Rodape {
-        dicas: tela.tileSelecionado && tela.atual.rodando
-               ? [{ botao: "X", texto: "Fechar" }, { botao: "+", texto: "Opções" }, { botao: "A", texto: "Retomar" }]
+        // Com um diálogo por cima (ex.: fechar o jogo), as dicas seguem o tile de baixo.
+        readonly property AreaFocavel tileDasDicas: tela.tileSelecionado ? tela.atual : (!tela.ativa ? tela.ultimoTile : null)
+        dicas: tileDasDicas && tileDasDicas.rodando
+               ? [{ botao: "+", texto: "Opções" }, { botao: "X", texto: "Fechar software" }, { botao: "A", texto: "Continuar" }]
                : [{ botao: "+", texto: "Opções" }, { botao: "A", texto: "Iniciar" }]
     }
 }

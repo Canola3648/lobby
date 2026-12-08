@@ -48,6 +48,9 @@ public:
 
     // pid pertence ao jogo (o próprio processo, um filho dele ou o Xwayland)?
     Q_INVOKABLE bool pidDoJogo(qint64 pid) const;
+    // pid é o Xwayland do jogo? (a janela dele só aparece se o jogo não
+    // tiver uma janela Wayland própria)
+    Q_INVOKABLE bool ehXwayland(qint64 pid) const { return pid > 0 && m_xwayland && m_xwayland->processId() == pid; }
 
     // Ambiente do jogo: Wayland primeiro, X11 de reserva.
     static QProcessEnvironment ambiente(const QProcessEnvironment &base, const QString &socket, const QString &display);
@@ -60,10 +63,11 @@ signals:
 
 private:
     void processoTerminou(int codigo);
-    // Sobe o Xwayland sem travar o compositor (ele é cliente do próprio
-    // shell) e chama abrirProcesso com o display, ou -1 se não deu.
-    bool iniciarXwayland();
-    void xwaylandPronto(int display);
+    // Display X11 "sob demanda": o shell reserva o número e abre os sockets;
+    // o Xwayland só sobe quando um cliente X11 conecta (jogos Wayland nunca
+    // pagam por ele). Devolve o número ou -1.
+    int prepararDisplayX();
+    void iniciarXwayland();
     void abrirProcesso(int display);
     void encerrarXwayland();
     void limpar();
@@ -72,9 +76,13 @@ private:
     QStringList m_comando;
     QPointer<QProcess> m_processo;
     QPointer<QProcess> m_xwayland;
-    class QSocketNotifier *m_avisoDisplay = nullptr;
-    QTimer *m_limiteXwayland = nullptr;
-    int m_fdDisplay = -1;
-    QByteArray m_numeroDisplay;
+    QList<class QSocketNotifier *> m_avisosX;
+    QList<int> m_fdsX;        // sockets de escuta (abstrato e em /tmp/.X11-unix)
+    int m_displayX = -1;
     qint64 m_pgid = 0;
+
+public:
+    // Para os testes.
+    int displayX() const { return m_displayX; }
+    bool xwaylandRodando() const { return m_xwayland != nullptr; }
 };

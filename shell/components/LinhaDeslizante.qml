@@ -9,6 +9,8 @@ AreaFocavel {
     property string nota: ""
     property int valor: 0        // 0..100
     property int passo: 5
+    // Largura da barra; -1 = automática (até 300 px, sem cobrir o rótulo).
+    property int larguraTrilho: -1
     signal mudar(int novo)
 
     capturaLados: true
@@ -34,6 +36,7 @@ AreaFocavel {
         Item {
             width: parent.width; height: 28
             Text {
+                id: rotuloTexto
                 anchors.verticalCenter: parent.verticalCenter
                 text: linha.rotulo
                 color: Theme.texto
@@ -52,7 +55,10 @@ AreaFocavel {
             Item {
                 id: trilho
                 anchors { right: pct.left; rightMargin: 16; verticalCenter: parent.verticalCenter }
-                width: 300; height: 28
+                // Até 300 px, sem nunca passar por cima do rótulo (painéis estreitos).
+                width: linha.larguraTrilho > 0 ? linha.larguraTrilho
+                       : Math.max(80, Math.min(300, parent.width - rotuloTexto.implicitWidth - pct.width - 40))
+                height: 28
                 Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width; height: 6; radius: 3

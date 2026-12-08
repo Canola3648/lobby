@@ -15,7 +15,7 @@ set_tests_properties(limpar_config PROPERTIES FIXTURES_SETUP config)
 set_tests_properties(tst_aspis_shell PROPERTIES FIXTURES_REQUIRED config)
 
 # Regras de entrada em C++ (sem QML).
-find_package(Qt6 6.8 REQUIRED COMPONENTS Test)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Test Network)
 qt_add_executable(tst_entrada tst_entrada.cpp)
 target_link_libraries(tst_entrada PRIVATE Qt6::Test aspis_shell_ui)
 add_test(NAME tst_entrada COMMAND tst_entrada)
@@ -38,6 +38,6 @@ target_link_libraries(tst_servicos PRIVATE Qt6::Test aspis_shell_ui)
 add_test(NAME tst_servicos COMMAND tst_servicos)
 
 qt_add_executable(tst_jogos tst_jogos.cpp)
-target_link_libraries(tst_jogos PRIVATE Qt6::Test aspis_shell_ui)
+target_link_libraries(tst_jogos PRIVATE Qt6::Test Qt6::Network aspis_shell_ui)
 add_test(NAME tst_jogos COMMAND tst_jogos)
 set_tests_properties(tst_jogos PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;XDG_STATE_HOME=${CMAKE_CURRENT_BINARY_DIR}/estado-teste")
