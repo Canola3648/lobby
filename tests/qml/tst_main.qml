@@ -77,6 +77,27 @@ TestCase {
         compare(MotorFoco.atual.objectName, "tile2")
     }
 
+    function test_voltarNaHomeNaoBloqueia() {
+        const janela = createTemporaryObject(componenteMain, null)
+        Entrada.acionar(Entrada.Confirmar)
+        for (let i = 0; i < 3; ++i) Entrada.acionar(Entrada.Confirmar)
+        compare(janela.tela, "home")
+        for (let i = 0; i < 4; ++i) { Entrada.acionar(Entrada.Voltar); compare(janela.tela, "home") }
+        Entrada.acionar(Entrada.Home)
+        compare(janela.tela, "home")
+        mouseClick(janela.contentItem, 640, 360, Qt.RightButton)
+        compare(janela.tela, "home")
+    }
+
+    function test_bloqueiaPorInatividade() {
+        const janela = createTemporaryObject(componenteMain, null, { tela: "home", segundosAteBloquear: 1 })
+        wait(600)
+        Entrada.acionar(Entrada.Direita) // atividade reinicia a contagem
+        wait(600)
+        compare(janela.tela, "home")
+        tryCompare(janela, "tela", "bloqueio", 2000)
+    }
+
     function test_tema() {
         compare(Theme.fundo, Qt.color("#2B2B2F"))
         compare(Theme.destaque, Qt.color("#58D8A4"))

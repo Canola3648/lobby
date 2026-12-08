@@ -221,8 +221,10 @@ void Entrada::botaoControle(int id, Botao botao, bool pressionado)
 
 void Entrada::acionar(Acao acao)
 {
-    if (acao != Nenhuma)
+    if (acao != Nenhuma) {
+        emit atividade();
         emit acionada(acao);
+    }
 }
 
 void Entrada::repetirDirecao()
@@ -284,8 +286,10 @@ bool Entrada::eventFilter(QObject *obj, QEvent *evento)
         }
         const auto *tecla = static_cast<QKeyEvent *>(evento);
         const Acao acao = acaoDaTecla(tecla->key());
-        if (acao == Nenhuma)
+        if (acao == Nenhuma) {
+            emit atividade();
             return false;
+        }
         acionar(acao);
         return true;
     }
@@ -295,6 +299,7 @@ bool Entrada::eventFilter(QObject *obj, QEvent *evento)
         if (pos != m_posMouse) {
             m_posMouse = pos;
             ++m_movimentosMouse;
+            emit atividade();
         }
         return false;
     }

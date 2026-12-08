@@ -90,6 +90,8 @@ public:
 
 signals:
     void acionada(Entrada::Acao acao);
+    // Qualquer uso (botão, tecla, mouse). Serve para o bloqueio por inatividade.
+    void atividade();
     void dispositivoChanged();
     void controlesChanged();
     void layoutForcadoChanged();

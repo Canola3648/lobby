@@ -26,12 +26,27 @@ Window {
 
     function irPara(nome) { energiaAberta = false; tela = nome }
 
+    // Depois de desbloquear, o bloqueio só volta por Energia > Modo repouso
+    // ou por inatividade. "--bloqueio-apos=<segundos>" muda o tempo (0 desliga).
+    property int segundosAteBloquear: {
+        for (const arg of Qt.application.arguments)
+            if (arg.startsWith("--bloqueio-apos=")) return parseInt(arg.slice(16))
+        return 5 * 60
+    }
+    Timer {
+        id: inatividade
+        interval: Math.max(1, janela.segundosAteBloquear) * 1000
+        running: janela.segundosAteBloquear > 0 && janela.tela !== "bloqueio"
+        onTriggered: janela.irPara("bloqueio")
+    }
+
     // Botão Home de qualquer tela desbloqueada volta para a Home.
     Connections {
         target: Entrada
         function onAcionada(acao) {
             if (acao === Entrada.Home && janela.tela !== "bloqueio") janela.irPara("home")
         }
+        function onAtividade() { if (inatividade.running) inatividade.restart() }
     }
 
     // Saída de emergência durante o desenvolvimento.
