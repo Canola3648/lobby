@@ -193,17 +193,21 @@ private slots:
         QSignalSpy acoes(&e, &Entrada::acionada);
         auto ultima = [&]() { return acoes.last().at(0).value<Entrada::Acao>(); };
         e.conectarControle(1, Entrada::Xbox);
+        // Apertar e soltar = foto (só age ao soltar).
         e.botaoControle(1, Entrada::BotaoCaptura, true);
-        QCOMPARE(ultima(), Entrada::Captura);
+        QCOMPARE(acoes.count(), 0);
         e.botaoControle(1, Entrada::BotaoCaptura, false);
+        QCOMPARE(ultima(), Entrada::Captura);
         // LB sozinho é L; com View segurado vira captura.
         e.botaoControle(1, Entrada::BotaoL, true);
         QCOMPARE(ultima(), Entrada::L);
         e.botaoControle(1, Entrada::BotaoL, false);
         e.botaoControle(1, Entrada::BotaoMenos, true);
+        acoes.clear();
         e.botaoControle(1, Entrada::BotaoL, true);
-        QCOMPARE(ultima(), Entrada::Captura);
+        QCOMPARE(acoes.count(), 0);
         e.botaoControle(1, Entrada::BotaoL, false);
+        QCOMPARE(ultima(), Entrada::Captura);
         e.botaoControle(1, Entrada::BotaoMenos, false);
         e.botaoControle(1, Entrada::BotaoL, true);
         QCOMPARE(ultima(), Entrada::L);
@@ -212,12 +216,47 @@ private slots:
         e.setModoJogo(true);
         acoes.clear();
         e.botaoControle(1, Entrada::BotaoL, true);
+        e.botaoControle(1, Entrada::BotaoL, false);
         QCOMPARE(acoes.count(), 0);
         e.botaoControle(1, Entrada::BotaoCaptura, true);
+        e.botaoControle(1, Entrada::BotaoCaptura, false);
         QCOMPARE(acoes.count(), 1);
         QTest::keyClick(&janela, Qt::Key_Print);
         QCOMPARE(acoes.count(), 2);
         QCOMPARE(ultima(), Entrada::Captura);
+        qApp->removeEventFilter(&e);
+    }
+
+    // Segurar a captura (botão, View + LB ou Print Screen) = vídeo; soltar depois não tira foto.
+    void capturaSegurada()
+    {
+        Entrada e(nullptr);
+        QWindow janela;
+        janela.resize(100, 100);
+        janela.show();
+        qApp->installEventFilter(&e);
+        QSignalSpy acoes(&e, &Entrada::acionada);
+        e.conectarControle(1, Entrada::Xbox);
+        e.setModoJogo(true);
+        e.botaoControle(1, Entrada::BotaoCaptura, true);
+        QTRY_COMPARE_WITH_TIMEOUT(acoes.count(), 1, Entrada::tempoSegurarHomeMs + 500);
+        QCOMPARE(acoes.last().at(0).value<Entrada::Acao>(), Entrada::CapturaSegurada);
+        e.botaoControle(1, Entrada::BotaoCaptura, false);
+        QCOMPARE(acoes.count(), 1);
+
+        e.botaoControle(1, Entrada::BotaoMenos, true);
+        e.botaoControle(1, Entrada::BotaoL, true);
+        QTRY_COMPARE_WITH_TIMEOUT(acoes.count(), 2, Entrada::tempoSegurarHomeMs + 500);
+        QCOMPARE(acoes.last().at(0).value<Entrada::Acao>(), Entrada::CapturaSegurada);
+        e.botaoControle(1, Entrada::BotaoL, false);
+        e.botaoControle(1, Entrada::BotaoMenos, false);
+        QCOMPARE(acoes.count(), 2);
+
+        QTest::keyPress(&janela, Qt::Key_Print);
+        QTRY_COMPARE_WITH_TIMEOUT(acoes.count(), 3, Entrada::tempoSegurarHomeMs + 500);
+        QCOMPARE(acoes.last().at(0).value<Entrada::Acao>(), Entrada::CapturaSegurada);
+        QTest::keyRelease(&janela, Qt::Key_Print);
+        QCOMPARE(acoes.count(), 3);
         qApp->removeEventFilter(&e);
     }
 

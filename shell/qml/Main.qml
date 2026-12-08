@@ -467,9 +467,29 @@ Window {
         Capturas.capturar(janela, tela === "jogo" ? Execucao.idAtivo : "")
         capturando = false
     }
+    // Segurar a captura: últimos 30 s em vídeo (Vídeos). Sem gravação
+    // rodando (nada aberto, opção desligada ou sem wf-recorder), tira foto.
+    function gravarVideo() {
+        if (tela === "repouso") return
+        if (Gravacao.salvando) return
+        if (!Gravacao.gravando || !Gravacao.salvar(Execucao.idAtivo)) janela.capturar()
+    }
+    Binding {
+        target: Gravacao
+        property: "ligada"
+        value: Execucao.rodando && Configuracoes.valor("captura/gravarVideo", Configuracoes.revisao)
+    }
     Connections {
         target: Entrada
-        function onAcionada(acao) { if (acao === Entrada.Captura) janela.capturar() }
+        function onAcionada(acao) {
+            if (acao === Entrada.Captura) janela.capturar()
+            else if (acao === Entrada.CapturaSegurada) janela.gravarVideo()
+        }
+    }
+    Connections {
+        target: Gravacao
+        function onSalvo(arquivo, miniatura) { avisoCaptura.mostrar(miniatura, "Vídeo dos últimos 30 segundos salvo em Vídeos.") }
+        function onFalhou(mensagem) { avisoCaptura.mostrar("", mensagem) }
     }
     Connections {
         target: Capturas

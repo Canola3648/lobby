@@ -173,8 +173,8 @@ Item {
                     Rectangle { anchors.fill: parent; color: Theme.painelClaro }
                     Image {
                         anchors.fill: parent
-                        visible: !item.modelData.video
-                        source: item.modelData.video ? "" : item.modelData.url
+                        visible: source != ""
+                        source: item.modelData.video ? item.modelData.miniatura : item.modelData.url
                         sourceSize: Qt.size(320, 180)
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true

@@ -20,7 +20,8 @@ Depends: ${shlibs:Depends}, ${misc:Depends},
          qt6-svg-plugins, qt6-wayland, qt6-qpa-plugins,
          lblaunch-data (= ${source:Version})
 Recommends: lblaunch-browser, network-manager, upower, fonts-inter, pipewire, pipewire-pulse, wireplumber,
-            bluez, accountsservice, polkitd, xwayland, xdg-user-dirs, power-profiles-daemon
+            bluez, accountsservice, polkitd, xwayland, xdg-user-dirs, power-profiles-daemon,
+            wf-recorder, ffmpeg
 Description: Lobby - interface no estilo console
  Interface do Lobby (Home, tela de bloqueio, primeiro boot), feita para
  ser usada com controle, com teclado e mouse como apoio.

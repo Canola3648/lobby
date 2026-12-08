@@ -73,6 +73,12 @@ Entrada::Entrada(QObject *parent)
     m_repeticao.setSingleShot(false);
     connect(&m_repeticao, &QTimer::timeout, this, &Entrada::repetirDirecao);
 
+    m_segurarCaptura.setSingleShot(true);
+    m_segurarCaptura.setInterval(tempoSegurarHomeMs);
+    connect(&m_segurarCaptura, &QTimer::timeout, this, [this] {
+        m_capturaUsada = true;
+        acionar(CapturaSegurada);
+    });
     m_segurarHome.setSingleShot(true);
     m_segurarHome.setInterval(tempoSegurarHomeMs);
     connect(&m_segurarHome, &QTimer::timeout, this, [this] {
@@ -270,6 +276,26 @@ void Entrada::homeSolto()
         acionar(Home);
 }
 
+void Entrada::capturaApertada()
+{
+    if (m_capturaApertada)
+        return;
+    m_capturaApertada = true;
+    m_capturaUsada = false;
+    m_segurarCaptura.start();
+}
+
+void Entrada::capturaSolta()
+{
+    if (!m_capturaApertada)
+        return;
+    m_capturaApertada = false;
+    m_capturaPorCombo = -1;
+    m_segurarCaptura.stop();
+    if (!m_capturaUsada)
+        acionar(Captura);
+}
+
 void Entrada::setModoJogo(bool modo)
 {
     if (modo == m_modoJogo)
@@ -298,8 +324,7 @@ void Entrada::botaoControle(int id, Botao botao, bool pressionado)
     }
     // Captura: vale em qualquer tela, também por cima do jogo.
     if (botao == BotaoCaptura) {
-        if (pressionado)
-            acionar(Captura);
+        pressionado ? capturaApertada() : capturaSolta();
         return;
     }
     if (botao == BotaoMenos) {
@@ -321,7 +346,12 @@ void Entrada::botaoControle(int id, Botao botao, bool pressionado)
         }
     }
     if (botao == BotaoL && pressionado && m_menosSegurado.contains(id)) {
-        acionar(Captura);
+        m_capturaPorCombo = id;
+        capturaApertada();
+        return;
+    }
+    if (botao == BotaoL && !pressionado && m_capturaPorCombo == id) {
+        capturaSolta();
         return;
     }
     // No jogo, os botões são só do jogo.
@@ -475,8 +505,8 @@ bool Entrada::eventFilter(QObject *obj, QEvent *evento)
         }
         // Print Screen captura em qualquer tela, também no jogo.
         if (tecla->key() == Qt::Key_Print) {
-            if (evento->type() == QEvent::KeyPress && !tecla->isAutoRepeat())
-                acionar(Captura);
+            if (!tecla->isAutoRepeat())
+                evento->type() == QEvent::KeyPress ? capturaApertada() : capturaSolta();
             return true;
         }
     }

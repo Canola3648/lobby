@@ -1,6 +1,7 @@
 #include "galeria.h"
 #include "biblioteca.h"
 #include "capturas.h"
+#include "gravacao.h"
 
 #include <QDir>
 #include <QDirIterator>
@@ -32,6 +33,7 @@ Galeria *Galeria::instancia()
         auto *g = new Galeria(pastas, nullptr);
         // A Captura acabou de gravar: aparece na hora.
         QObject::connect(Capturas::instancia(), &Capturas::salva, g, &Galeria::atualizar);
+        QObject::connect(Gravacao::instancia(), &Gravacao::salvo, g, &Galeria::atualizar);
         g->atualizar();
         return g;
     }();
@@ -94,7 +96,9 @@ void Galeria::atualizar()
                              { QStringLiteral("nome"), nome },
                              { QStringLiteral("origem"), origem.isEmpty() ? QStringLiteral("Lobby") : origem },
                              { QStringLiteral("data"), br.toString(quando, QStringLiteral("dd/MM/yyyy HH:mm")) },
-                             { QStringLiteral("video"), video } },
+                             { QStringLiteral("video"), video },
+                             { QStringLiteral("miniatura"), video && QFileInfo::exists(Gravacao::miniatura(f.fileName()))
+                                   ? QUrl::fromLocalFile(Gravacao::miniatura(f.fileName())).toString() : QString() } },
                            quando });
         }
     }
@@ -122,6 +126,8 @@ bool Galeria::apagar(const QStringList &caminhos)
             conhecido = conhecido || v.toMap().value(QStringLiteral("caminho")).toString() == c;
         if (!conhecido || !(QFile::moveToTrash(c) || QFile::remove(c)))
             tudo = false;
+        else if (ehVideo(c))
+            QFile::remove(Gravacao::miniatura(c));
     }
     atualizar();
     return tudo;

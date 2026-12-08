@@ -37,6 +37,13 @@ Column {
         }
     }
     TituloGrupo { texto: "Capturas, vídeos e downloads" }
+    LinhaSimNao {
+        objectName: "linha_gravarVideo"
+        visible: Gravacao.disponivel
+        rotulo: "Gravar os últimos 30 segundos"
+        chave: "captura/gravarVideo"
+        nota: "Com um software aberto, segure o botão de captura para salvar em Vídeos os últimos 30 segundos. Usa um pouco da GPU (ou do processador) enquanto o software está aberto."
+    }
     Repeater {
         model: Armazenamento.pastas
         LinhaConfiguracao {

@@ -27,6 +27,7 @@ qt_add_qml_module(lblaunch_ui
         backends/sistema.h backends/sistema.cpp
         backends/usuarios.h backends/usuarios.cpp
         backends/capturas.h backends/capturas.cpp
+        backends/gravacao.h backends/gravacao.cpp
         backends/galeria.h backends/galeria.cpp
         backends/novidades.h backends/novidades.cpp
         backends/tecladoremoto.h backends/tecladoremoto.cpp

@@ -352,6 +352,19 @@ TestCase {
         Brilho.definir(100)
     }
 
+    // Segurar a captura sem gravação rodando (nada aberto): tira foto.
+    function test_capturaSeguradaSemGravacao() {
+        const janela = createTemporaryObject(componenteMain, null)
+        janela.tela = "home"
+        waitForRendering(janela.contentItem)
+        verify(!Gravacao.gravando)
+        const spy = createTemporaryQmlObject('import QtTest; SignalSpy { signalName: "salva" }', janela.contentItem)
+        spy.target = Capturas
+        Entrada.acionar(Entrada.CapturaSegurada)
+        spy.wait(3000)
+        verify(spy.signalArguments[0][0].endsWith(".png"))
+    }
+
     // Galeria: a captura nova aparece; A abre o visualizador; X marca e apaga.
     function test_paginaDoUsuario() {
         const janela = createTemporaryObject(componenteMain, null)

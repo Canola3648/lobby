@@ -34,6 +34,7 @@ Configuracoes::Configuracoes(QObject *parent)
         { QStringLiteral("controles/vibracao"), true },
         { QStringLiteral("controles/layout"), 0 },
         { QStringLiteral("sistema/bateriaPorcentagem"), true },
+        { QStringLiteral("captura/gravarVideo"), true },
     };
 }
 

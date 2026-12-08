@@ -50,7 +50,8 @@ public:
         Mais, Menos, L, R, Home,
         AnalogicoEsq, // apertar o analógico esquerdo (LS)
         HomeSegurado, // segurar o Home: menu rápido
-        Captura       // botão de captura, View + LB ou Print Screen
+        Captura,      // botão de captura, View + LB ou Print Screen (apertar e soltar)
+        CapturaSegurada // segurar a captura: salva os últimos 30 s em vídeo
     };
     Q_ENUM(Acao)
 
@@ -168,6 +169,13 @@ private:
     QTimer m_segurarHome;
     bool m_homeApertado = false;
     bool m_homeUsado = false;
+    // Captura: apertar e soltar = foto; segurar = CapturaSegurada (vídeo).
+    void capturaApertada();
+    void capturaSolta();
+    QTimer m_segurarCaptura;
+    bool m_capturaApertada = false;
+    bool m_capturaUsada = false;
+    int m_capturaPorCombo = -1; // controle que fez View + LB (soltar o LB solta a captura)
     // Controles com View/Select segurado (View + LB = captura, para quem não tem o botão).
     QSet<int> m_menosSegurado;
     // Ordem dos jogadores (ids), nomes dos controles e o "Mudar ordem".
