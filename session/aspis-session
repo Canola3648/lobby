@@ -51,6 +51,10 @@ echo "aspis-session: usando $camada (${escolha#* })" >&2
 export XDG_CURRENT_DESKTOP=Aspis
 export XDG_SESSION_DESKTOP=aspis
 export XDG_SESSION_TYPE=wayland
+# Pastas padrão XDG no idioma do sistema (Imagens, Vídeos, Downloads...):
+# entrando direto pelo tty1, nenhum ambiente gráfico cria elas antes.
+command -v xdg-user-dirs-update >/dev/null 2>&1 && xdg-user-dirs-update
+
 export QT_QPA_PLATFORM=wayland
 export QT_WAYLAND_DISABLE_WINDOWDECORATION=1
 # Layout do teclado físico escolhido em Configurações > Sistema > Teclado USB
