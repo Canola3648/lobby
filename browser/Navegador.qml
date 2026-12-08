@@ -2,8 +2,9 @@
 // embaixo. Com controle: cursor na tela (analógico esquerdo ou direcional),
 // confirmar clica, voltar (ou L) volta a página, R avança, analógico direito
 // rola, botão de cima abre o endereço, botão da esquerda recarrega, + abre o
-// menu. Campos de texto da página usam o teclado virtual do shell. Teclado:
-// Alt+←/→, F5, Ctrl+L e Esc.
+// menu (favoritos, bloqueio de anúncios, limpar dados). Campos de texto da
+// página usam o teclado virtual do shell. Teclado: Alt+←/→, F5, Ctrl+L,
+// Ctrl+D (favorito) e Esc.
 import QtQuick
 import QtQuick.Window
 import QtWebEngine
@@ -17,9 +18,14 @@ Window {
     title: pagina.title || "Navegador"
 
     property string enderecoInicial: ""
+    property string avisoInicial: ""
     readonly property url paginaInicial: "qrc:/qt/qml/Lobby/Navegador/inicio.html"
-    property bool menuAberto: false
+    // Painel por cima da página: "" (nenhum), "menu", "favoritos" ou "limpar".
+    property string painel: ""
+    readonly property bool menuAberto: painel !== ""
     property int itemMenu: 0
+    readonly property bool naPaginaInicial: pagina.url.toString().startsWith("qrc:")
+    readonly property bool favorito: !naPaginaInicial && favoritos.lista && favoritos.contem(pagina.url.toString())
     // Campo da página esperando o texto do teclado do shell.
     property bool editandoCampo: false
     property bool enviarDepois: false
@@ -46,8 +52,55 @@ Window {
     function aplicarZoom() { if (Math.abs(pagina.zoomFactor - zoom) > 0.001) pagina.zoomFactor = zoom }
     onZoomChanged: aplicarZoom()
 
-    // Aviso curto no canto (downloads).
+    // Aviso curto no canto (downloads, favoritos).
     function avisar(texto) { aviso.texto = texto; aviso.visible = true; fimAviso.restart() }
+    Component.onCompleted: if (avisoInicial) avisar(avisoInicial)
+
+    function abrirPainel(nome) { itemMenu = 0; painel = nome }
+    function alternarFavorito() {
+        if (naPaginaInicial) return
+        const endereco = pagina.url.toString()
+        if (favoritos.contem(endereco)) { favoritos.remover(endereco); avisar("Removido dos favoritos.") }
+        else { favoritos.adicionar(pagina.title, endereco); avisar("Adicionado aos favoritos.") }
+    }
+
+    // --- Bloqueio de anúncios -----------------------------------------------------
+    // A rede é filtrada no C++ (Bloqueador); aqui só o CSS que esconde os
+    // espaços dos anúncios: o geral entra em todas as páginas (script do
+    // perfil) e o de cada site, quando a página termina de carregar.
+    function atualizarCssAnuncios() {
+        perfil.userScripts.clear()
+        if (!bloqueador.ativo || !bloqueador.cssGeral) return
+        const script = WebEngine.script()
+        script.name = "lblaunch-anuncios"
+        script.injectionPoint = WebEngineScript.DocumentReady
+        script.worldId = WebEngineScript.ApplicationWorld
+        script.runsOnSubFrames = false
+        script.sourceCode = "(function(){var s=document.createElement('style');s.id='lblaunch-anuncios';s.textContent="
+            + JSON.stringify(bloqueador.cssGeral) + ";(document.head||document.documentElement).appendChild(s);})()"
+        perfil.userScripts.insert(script)
+    }
+    function cssDoSite() {
+        if (!bloqueador.ativo || naPaginaInicial) return
+        const css = bloqueador.cssDoSite(pagina.url.toString().replace(/^[a-z]+:\/\/([^\/:]+).*$/i, "$1").toLowerCase())
+        if (css) pagina.runJavaScript("(function(){var s=document.createElement('style');s.textContent=" + JSON.stringify(css)
+                                      + ";(document.head||document.documentElement).appendChild(s);})()", WebEngineScript.ApplicationWorld, () => {})
+    }
+    Connections {
+        target: bloqueador
+        function onRegrasChanged() { janela.atualizarCssAnuncios() }
+        function onAtivoChanged() { janela.atualizarCssAnuncios(); pagina.reload() }
+    }
+
+    // Favoritos na página inicial (lista de links que o cursor alcança).
+    function mostrarFavoritosNoInicio() {
+        if (!naPaginaInicial) return
+        pagina.runJavaScript("window.mostrarFavoritos && window.mostrarFavoritos(" + JSON.stringify(favoritos.lista) + ")")
+    }
+    Connections {
+        target: favoritos
+        function onListaChanged() { janela.mostrarFavoritosNoInicio() }
+    }
 
     function endereco(texto) {
         const t = texto.trim()
@@ -93,14 +146,48 @@ Window {
         })(${JSON.stringify(texto)}, ${enviarDepois})`)
     }
 
-    readonly property var opcoesMenu: [
+    // Itens do painel aberto: { nome, detalhe, acao, remover }.
+    readonly property var opcoesMenu: painel === "favoritos" ? opcoesFavoritos
+                                    : painel === "limpar" ? opcoesLimpar : opcoesPrincipais
+    readonly property var opcoesPrincipais: [
         { nome: "Página inicial", acao: () => pagina.url = paginaInicial },
+        { nome: "Favoritos", detalhe: favoritos.lista.length ? String(favoritos.lista.length) : "", acao: () => janela.abrirPainel("favoritos"), manter: true },
+        naPaginaInicial ? null
+            : { nome: favorito ? "Remover dos favoritos" : "Adicionar aos favoritos", acao: () => janela.alternarFavorito() },
         { nome: "Recarregar", acao: () => pagina.reload() },
-        { nome: "Aumentar o zoom", acao: () => janela.fatorZoom = Math.min(2.5, janela.fatorZoom + 0.1) },
-        { nome: "Diminuir o zoom", acao: () => janela.fatorZoom = Math.max(0.5, janela.fatorZoom - 0.1) },
+        { nome: "Aumentar o zoom", detalhe: Math.round(zoom * 100) + "%", acao: () => janela.fatorZoom = Math.min(2.5, janela.fatorZoom + 0.1), manter: true },
+        { nome: "Diminuir o zoom", acao: () => janela.fatorZoom = Math.max(0.5, janela.fatorZoom - 0.1), manter: true },
         { nome: "Zoom normal", acao: () => janela.fatorZoom = 1.0 },
+        { nome: "Bloquear anúncios",
+          detalhe: bloqueador.ativo ? (bloqueador.bloqueadosNaPagina > 0 ? "Sim · " + bloqueador.bloqueadosNaPagina + " nesta página" : "Sim") : "Não",
+          acao: () => bloqueador.ativo = !bloqueador.ativo, manter: true },
+        { nome: "Limpar dados de navegação", acao: () => janela.abrirPainel("limpar"), manter: true },
         { nome: "Fechar o navegador", acao: () => Qt.quit() }
+    ].filter(o => o !== null)
+    readonly property var opcoesFavoritos: favoritos.lista.length === 0
+        ? [{ nome: "Nenhum favorito ainda.", detalhe: "", acao: () => {}, manter: true }]
+        : favoritos.lista.map(f => ({ nome: f.titulo, detalhe: f.endereco.replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, ""),
+                                      acao: () => pagina.url = f.endereco, remover: () => favoritos.remover(f.endereco) }))
+    readonly property var opcoesLimpar: [
+        { nome: "Cancelar", acao: () => {} },
+        { nome: "Apagar os dados", acao: () => dadosNavegacao.limparEReabrir(naPaginaInicial ? "" : pagina.url.toString()) }
     ]
+    readonly property string tituloPainel: painel === "favoritos" ? "Favoritos"
+        : painel === "limpar" ? "Apagar cookies, cache, histórico e dados salvos pelos sites? Os favoritos continuam. O navegador vai reabrir." : ""
+    function escolher(indice) {
+        const o = opcoesMenu[indice]
+        if (!o) return
+        if (!o.manter) painel = ""
+        o.acao()
+        itemMenu = Math.min(itemMenu, opcoesMenu.length - 1)
+    }
+    function removerItem(indice) {
+        const o = opcoesMenu[indice]
+        if (!o || !o.remover) return
+        o.remover()
+        itemMenu = Math.max(0, Math.min(itemMenu, opcoesMenu.length - 1))
+        avisar("Removido dos favoritos.")
+    }
 
     Connections {
         target: tecladoShell
@@ -116,10 +203,13 @@ Window {
         function onClicou() { if (!janela.menuAberto) Qt.callLater(janela.verCampo) }
         function onBotao(nome) {
             if (janela.menuAberto) {
-                if (nome === "voltar" || nome === "mais") janela.menuAberto = false
+                // Voltar: dos favoritos e do "limpar" volta ao menu; do menu, fecha.
+                if (nome === "voltar") janela.painel === "menu" ? janela.painel = "" : janela.abrirPainel("menu")
+                else if (nome === "mais") janela.painel = ""
                 else if (nome === "acima") janela.itemMenu = Math.max(0, janela.itemMenu - 1)
                 else if (nome === "abaixo") janela.itemMenu = Math.min(janela.opcoesMenu.length - 1, janela.itemMenu + 1)
-                else if (nome === "confirmar") { janela.menuAberto = false; janela.opcoesMenu[janela.itemMenu].acao() }
+                else if (nome === "confirmar") janela.escolher(janela.itemMenu)
+                else if (nome === "esquerda" && janela.painel === "favoritos") janela.removerItem(janela.itemMenu)
                 return
             }
             // Vídeo em tela cheia: voltar sai da tela cheia.
@@ -128,7 +218,7 @@ Window {
             else if (nome === "r") { if (pagina.canGoForward) pagina.goForward() }
             else if (nome === "cima") janela.abrirEndereco()
             else if (nome === "esquerda") pagina.reload()
-            else if (nome === "mais") { janela.itemMenu = 0; janela.menuAberto = true }
+            else if (nome === "mais") janela.abrirPainel("menu")
         }
     }
     // Teclado físico.
@@ -139,10 +229,16 @@ Window {
     Shortcut { sequences: ["Ctrl++", "Ctrl+="]; onActivated: janela.fatorZoom = Math.min(2.5, janela.fatorZoom + 0.1) }
     Shortcut { sequence: "Ctrl+-"; onActivated: janela.fatorZoom = Math.max(0.5, janela.fatorZoom - 0.1) }
     Shortcut { sequence: "Ctrl+0"; onActivated: janela.fatorZoom = 1.0 }
+    Shortcut { sequence: "Ctrl+D"; onActivated: janela.alternarFavorito() }
+    Shortcut { sequence: "Ctrl+B"; onActivated: janela.abrirPainel("favoritos") }
 
     WebEngineProfile {
         id: perfil
+        objectName: "perfil" // o main liga aqui o bloqueador de anúncios
         storageName: "lblaunch"
+        // Caminhos explícitos: "Limpar dados de navegação" apaga estas pastas.
+        persistentStoragePath: dadosNavegacao.pastaDados
+        cachePath: dadosNavegacao.pastaCache
         httpAcceptLanguage: "pt-BR,pt;q=0.9,en;q=0.6"
         // Downloads vão para a pasta Downloads (XDG), que é o padrão do perfil.
         onDownloadRequested: (download) => {
@@ -185,7 +281,7 @@ Window {
             }
         }
         Rectangle {
-            x: 160 * janela.s; width: parent.width - x - 16 * janela.s; height: 40 * janela.s
+            x: 160 * janela.s; width: parent.width - x - 70 * janela.s; height: 40 * janela.s
             anchors.verticalCenter: parent.verticalCenter
             color: cores.fundo
             border { color: barraEndereco.activeFocus ? cores.destaque : cores.linha; width: 2 }
@@ -209,6 +305,15 @@ Window {
                 }
             }
         }
+        // Estrela: adiciona ou tira dos favoritos (mouse; no controle, pelo menu).
+        Rectangle {
+            anchors { right: parent.right; rightMargin: 16 * janela.s; verticalCenter: parent.verticalCenter }
+            width: 40 * janela.s; height: width; radius: width / 2
+            color: areaEstrela.containsMouse ? cores.linha : "transparent"
+            opacity: janela.naPaginaInicial ? 0.35 : 1
+            Text { anchors.centerIn: parent; text: janela.favorito ? "★" : "☆"; color: janela.favorito ? cores.destaque : cores.texto; font.pixelSize: 24 * janela.s }
+            MouseArea { id: areaEstrela; anchors.fill: parent; hoverEnabled: true; onClicked: janela.alternarFavorito() }
+        }
         Rectangle {
             anchors.bottom: parent.bottom
             width: parent.width * pagina.loadProgress / 100; height: 3
@@ -228,7 +333,11 @@ Window {
         onNewWindowRequested: (pedido) => pagina.url = pedido.requestedUrl
         // O Chromium guarda o zoom por site: vale o do navegador em todos.
         onUrlChanged: Qt.callLater(janela.aplicarZoom)
-        onLoadingChanged: Qt.callLater(janela.aplicarZoom)
+        onLoadingChanged: (pedido) => {
+            Qt.callLater(janela.aplicarZoom)
+            if (pedido.status === WebEngineLoadingInfo.LoadStartedStatus) bloqueador.novaPagina()
+            else if (pedido.status === WebEngineLoadingInfo.LoadSucceededStatus) { janela.cssDoSite(); janela.mostrarFavoritosNoInicio() }
+        }
         Component.onCompleted: { janela.aplicarZoom(); forceActiveFocus() }
     }
 
@@ -243,11 +352,13 @@ Window {
             anchors { right: parent.right; rightMargin: 24 * janela.s; verticalCenter: parent.verticalCenter }
             spacing: 22 * janela.s
             Repeater {
-                model: [
-                    { b: controle.rotulos.voltar, t: "Voltar" }, { b: controle.rotulos.r, t: "Avançar" },
-                    { b: controle.rotulos.esquerda, t: "Recarregar" }, { b: controle.rotulos.cima, t: "Endereço" },
-                    { b: controle.rotulos.mais, t: "Menu" }, { b: controle.rotulos.confirmar, t: "Clicar" }
-                ]
+                model: janela.painel === "favoritos" && favoritos.lista.length > 0
+                    ? [{ b: controle.rotulos.esquerda, t: "Remover" }, { b: controle.rotulos.voltar, t: "Voltar" }, { b: controle.rotulos.confirmar, t: "Abrir" }]
+                    : janela.menuAberto
+                    ? [{ b: controle.rotulos.voltar, t: "Voltar" }, { b: controle.rotulos.confirmar, t: "OK" }]
+                    : [{ b: controle.rotulos.voltar, t: "Voltar" }, { b: controle.rotulos.r, t: "Avançar" },
+                       { b: controle.rotulos.esquerda, t: "Recarregar" }, { b: controle.rotulos.cima, t: "Endereço" },
+                       { b: controle.rotulos.mais, t: "Menu" }, { b: controle.rotulos.confirmar, t: "Clicar" }]
                 Row {
                     required property var modelData
                     spacing: 8 * janela.s
@@ -292,34 +403,61 @@ Window {
         Timer { id: fimAviso; interval: 4000; onTriggered: aviso.visible = false }
     }
 
-    // --- Menu (+) -------------------------------------------------------------------
+    // --- Painel: menu (+), favoritos e confirmação de limpar ------------------------
     Rectangle {
-        anchors.fill: parent
+        anchors { left: parent.left; right: parent.right; top: parent.top; bottom: dicas.top }
         visible: janela.menuAberto
         color: Qt.rgba(0.08, 0.08, 0.09, 0.6)
         z: 20
-        MouseArea { anchors.fill: parent; onClicked: janela.menuAberto = false }
+        MouseArea { anchors.fill: parent; onClicked: janela.painel = "" }
         Rectangle {
+            id: quadroPainel
             anchors.centerIn: parent
-            width: 420 * janela.s; height: coluna.height + 32 * janela.s
+            width: (janela.painel === "menu" ? 460 : 640) * janela.s
+            height: Math.min(parent.height - 32 * janela.s,
+                             (tituloPainel.visible ? tituloPainel.implicitHeight + 36 * janela.s : 0) + janela.opcoesMenu.length * 50 * janela.s + 32 * janela.s)
             color: "#3A3A40"
-            Column {
-                id: coluna
-                y: 16 * janela.s; width: parent.width
-                Repeater {
-                    model: janela.opcoesMenu
-                    Rectangle {
-                        required property var modelData
-                        required property int index
-                        width: coluna.width; height: 54 * janela.s
-                        color: janela.itemMenu === index ? cores.barra : "transparent"
-                        border { color: janela.itemMenu === index ? cores.destaque : "transparent"; width: 3 }
-                        Text { x: 24 * janela.s; anchors.verticalCenter: parent.verticalCenter; text: parent.modelData.nome; color: cores.texto; font.pixelSize: 18 * janela.s }
-                        MouseArea {
-                            anchors.fill: parent; hoverEnabled: true
-                            onEntered: janela.itemMenu = parent.index
-                            onClicked: { janela.menuAberto = false; parent.modelData.acao() }
-                        }
+            MouseArea { anchors.fill: parent } // clique no quadro não fecha
+            Text {
+                id: tituloPainel
+                visible: text !== ""
+                x: 24 * janela.s; y: 20 * janela.s; width: parent.width - 48 * janela.s
+                text: janela.tituloPainel
+                color: cores.texto
+                wrapMode: Text.WordWrap
+                font.pixelSize: (janela.painel === "favoritos" ? 22 : 18) * janela.s
+            }
+            ListView {
+                id: listaPainel
+                anchors { fill: parent; topMargin: 16 * janela.s + (tituloPainel.visible ? tituloPainel.implicitHeight + 36 * janela.s : 0); bottomMargin: 16 * janela.s }
+                clip: true
+                model: janela.opcoesMenu
+                currentIndex: janela.itemMenu
+                highlightMoveDuration: 0
+                boundsBehavior: Flickable.StopAtBounds
+                delegate: Rectangle {
+                    required property var modelData
+                    required property int index
+                    width: listaPainel.width; height: 50 * janela.s
+                    color: janela.itemMenu === index ? cores.barra : "transparent"
+                    border { color: janela.itemMenu === index ? cores.destaque : "transparent"; width: 3 }
+                    Text {
+                        x: 24 * janela.s; width: parent.width - x - detalhe.width - 40 * janela.s
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: parent.modelData.nome; elide: Text.ElideRight
+                        color: cores.texto; font.pixelSize: 18 * janela.s
+                    }
+                    Text {
+                        id: detalhe
+                        anchors { right: parent.right; rightMargin: 24 * janela.s; verticalCenter: parent.verticalCenter }
+                        width: Math.min(implicitWidth, parent.width * 0.45); elide: Text.ElideRight
+                        text: parent.modelData.detalhe ?? ""
+                        color: cores.suave; font.pixelSize: 16 * janela.s
+                    }
+                    MouseArea {
+                        anchors.fill: parent; hoverEnabled: true
+                        onEntered: janela.itemMenu = parent.index
+                        onClicked: janela.escolher(parent.index)
                     }
                 }
             }
