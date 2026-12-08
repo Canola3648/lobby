@@ -239,7 +239,9 @@ TestCase {
         tryCompare(janela, "tela", "home")
         tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "tile0")
         Entrada.acionar(Entrada.AcaoX)
-        // O foco começa em "Fechar": X e A fecham.
+        // O foco começa em "Cancelar" (pedido do usuário): vai para "Fechar" e confirma.
+        tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "botaoCancelar")
+        Entrada.acionar(Entrada.Direita)
         tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "botaoOk")
         Entrada.acionar(Entrada.Confirmar)
         verify(janela.dialogo === null)

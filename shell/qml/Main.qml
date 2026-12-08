@@ -253,7 +253,7 @@ Window {
     function perguntarFechar(aoConfirmar) {
         const ativo = softwareAtivo()
         dialogo = { texto: "Fechar o software em uso?", subtitulo: "Os dados não salvos serão perdidos.",
-                    textoOk: "Fechar", focoNoOk: true, imagem: ativo.icone, corImagem: ativo.cor,
+                    textoOk: "Fechar", imagem: ativo.icone, corImagem: ativo.cor,
                     aoConfirmar: aoConfirmar }
     }
     Timer {
