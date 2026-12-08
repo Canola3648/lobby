@@ -69,8 +69,18 @@ WaylandCompositor {
             required property var modelData
             required property int index
             parent: rastreador
-            anchors.fill: parent
             shellSurface: modelData
+            // O jogo pode desenhar menor que a tela (ex.: 1280×720 num monitor
+            // Full HD): a superfície é ampliada, centrada e sem distorcer, em
+            // vez de ficar num canto com bordas. A entrada é convertida pelo
+            // próprio item (as coordenadas locais não mudam com a escala).
+            readonly property real escala: width > 0 && height > 0
+                ? Math.min(rastreador.width / width, rastreador.height / height) : 1
+            transformOrigin: Item.TopLeft
+            scale: escala
+            x: Math.round((rastreador.width - width * escala) / 2)
+            y: Math.round((rastreador.height - height * escala) / 2)
+            smooth: true
             autoCreatePopupItems: true
             // Só a de cima aparece; as outras (diálogos antigos) ficam escondidas.
             visible: compositor !== null && index === compositor.indiceAtual
@@ -91,6 +101,10 @@ WaylandCompositor {
         for (const s of superficies)
             if (s.toplevel) s.toplevel.sendFullscreen(Qt.size(janela.width, janela.height))
     }
+
+    // Viewporter (backends/viewporter.h): jogos SDL que trocam de resolução em tela cheia pedem
+    // para a superfície ser mostrada no tamanho da tela (escala no compositor).
+    Viewporter {}
 
     // Pede aos clientes que não desenhem moldura própria (o jogo ocupa a tela).
     XdgDecorationManagerV1 { preferredMode: XdgToplevel.ServerSideDecoration }

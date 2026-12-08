@@ -20,6 +20,7 @@ qt_add_qml_module(lblaunch_ui
         backends/audio.h backends/audio.cpp
         backends/brilho.h backends/brilho.cpp
         backends/desempenho.h backends/desempenho.cpp
+        backends/viewporter.h
         backends/redes.h backends/redes.cpp
         backends/bluetooth.h backends/bluetooth.cpp
         backends/agentepolkit.h backends/agentepolkit.cpp
@@ -102,8 +103,9 @@ target_compile_definitions(lblaunch_ui PRIVATE LBLAUNCH_VERSAO="${PROJECT_VERSIO
 target_include_directories(lblaunch_ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/input ${CMAKE_CURRENT_SOURCE_DIR}/backends ${CMAKE_CURRENT_SOURCE_DIR}/../launcher)
 find_package(PkgConfig REQUIRED)
 find_package(PolkitQt6-1 REQUIRED)
+find_package(Qt6 6.8 REQUIRED COMPONENTS WaylandCompositor)
 pkg_check_modules(LIBDRM REQUIRED IMPORTED_TARGET libdrm)
-target_link_libraries(lblaunch_ui PUBLIC Qt6::Quick Qt6::DBus Qt6::Network PkgConfig::LIBDRM PolkitQt6-1::Agent util crypt)
+target_link_libraries(lblaunch_ui PUBLIC Qt6::Quick Qt6::DBus Qt6::WaylandCompositor Qt6::Network PkgConfig::LIBDRM PolkitQt6-1::Agent util crypt)
 
 # Ícones e desenhos próprios do Lobby (assets/), em qrc:/lblaunch/...
 file(GLOB lblaunch_svgs CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/assets/*/*.svg" "${PROJECT_SOURCE_DIR}/assets/*/*.json")
