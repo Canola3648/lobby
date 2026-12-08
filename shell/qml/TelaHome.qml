@@ -42,6 +42,12 @@ Item {
     readonly property int tilesInteiros: 4
 
     property AreaFocavel ultimoTile: null
+    // Item para selecionar ao abrir (objectName), para voltar de outra tela
+    // exatamente de onde saiu. Vazio = primeiro jogo.
+    property string selecaoInicial: ""
+    // Último item da Home selecionado (o Main guarda para a próxima vez).
+    signal selecaoMudou(string nome)
+    property bool animarRolagem: false
     property bool ativa: true
 
     readonly property AreaFocavel atual: MotorFoco.atual
@@ -50,7 +56,31 @@ Item {
 
     Component.onCompleted: {
         MotorFoco.escopo = tela
-        MotorFoco.selecionar(fileira.itemAt(0) ?? null)
+        const alvo = encontrar(selecaoInicial)
+        // O último jogo também volta, para "subir" dos atalhos cair nele.
+        const jogo = encontrar(selecaoTile)
+        if (jogo) MotorFoco.selecionar(jogo)
+        animarRolagem = true
+        MotorFoco.selecionar(alvo ?? jogo ?? fileira.itemAt(0) ?? null)
+    }
+
+    // Último tile selecionado, para restaurar junto com a seleção.
+    property string selecaoTile: ""
+
+    function encontrar(nome) {
+        if (!nome) return null
+        if (nome === botaoUsuario.objectName) return botaoUsuario
+        for (let i = 0; i < fileira.count; ++i)
+            if (fileira.itemAt(i).objectName === nome) return fileira.itemAt(i)
+        for (let i = 0; i < repetidorAtalhos.count; ++i)
+            if (repetidorAtalhos.itemAt(i).objectName === nome) return repetidorAtalhos.itemAt(i)
+        return null
+    }
+
+    onAtualChanged: {
+        const n = atual ? atual.objectName : ""
+        if (!animarRolagem) return // ainda abrindo: não sobrescreve o que o Main guardou
+        if (n === "usuario" || n.startsWith("tile") || n.startsWith("atalho_")) selecaoMudou(n)
     }
 
     // Rola o mínimo para o tile caber entre a margem esquerda e o 4º espaço.
@@ -117,7 +147,7 @@ Item {
         contentHeight: height
         interactive: false
         clip: true
-        Behavior on contentX { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+        Behavior on contentX { enabled: tela.animarRolagem; NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
 
         WheelHandler {
             onWheel: (evento) => tela.rolar(evento.angleDelta.y > 0 || evento.angleDelta.x > 0 ? -1 : 1)
@@ -191,6 +221,7 @@ Item {
         y: 448
         spacing: 18
         Repeater {
+            id: repetidorAtalhos
             model: tela.atalhos
             AreaFocavel {
                 id: atalho

@@ -7,6 +7,7 @@
 
 #include <QHash>
 #include <QObject>
+#include <QPointF>
 #include <QTimer>
 #include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
@@ -82,6 +83,11 @@ public:
 
     static Acao acaoDaTecla(int tecla);
 
+    // Conta movimentos reais do mouse. O "passar por cima" só seleciona
+    // quando o mouse mexeu de verdade (e não quando a tela rolou por baixo
+    // de um cursor parado).
+    quint64 movimentosMouse() const { return m_movimentosMouse; }
+
 signals:
     void acionada(Entrada::Acao acao);
     void dispositivoChanged();
@@ -105,4 +111,6 @@ private:
     QTimer m_repeticao;
     Acao m_direcaoSegurada = Nenhuma;
     int m_controleSegurando = -1;
+    quint64 m_movimentosMouse = 0;
+    QPointF m_posMouse;
 };

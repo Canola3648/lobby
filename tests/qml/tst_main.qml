@@ -49,6 +49,34 @@ TestCase {
         compare(janela.tela, "home")
     }
 
+    function test_voltaParaOndeSaiu() {
+        const janela = createTemporaryObject(componenteMain, null)
+        janela.tela = "home"
+        for (let i = 0; i < 2; ++i) Entrada.acionar(Entrada.Direita) // Jogo 3
+        Entrada.acionar(Entrada.Baixo)
+        verify(MotorFoco.atual.objectName.startsWith("atalho_"))
+        while (MotorFoco.atual.objectName !== "atalho_galeria")
+            Entrada.acionar(Entrada.Esquerda)
+        const atalho = MotorFoco.atual.objectName
+        Entrada.acionar(Entrada.Confirmar)
+        compare(janela.tela, "provisoria")
+        Entrada.acionar(Entrada.Voltar)
+        compare(janela.tela, "home")
+        compare(MotorFoco.atual.objectName, atalho)
+        // Subir ainda cai no jogo de onde desceu.
+        Entrada.acionar(Entrada.Cima)
+        compare(MotorFoco.atual.objectName, "tile2")
+        // Perfil: volta selecionado no ícone do usuário.
+        Entrada.acionar(Entrada.Cima)
+        compare(MotorFoco.atual.objectName, "usuario")
+        Entrada.acionar(Entrada.Confirmar)
+        compare(janela.tela, "provisoria")
+        Entrada.acionar(Entrada.Voltar)
+        compare(MotorFoco.atual.objectName, "usuario")
+        Entrada.acionar(Entrada.Baixo)
+        compare(MotorFoco.atual.objectName, "tile2")
+    }
+
     function test_tema() {
         compare(Theme.fundo, Qt.color("#2B2B2F"))
         compare(Theme.destaque, Qt.color("#58D8A4"))

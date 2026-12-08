@@ -42,17 +42,31 @@ bool AreaFocavel::alcancavel() const
     return m_habilitado && isVisible() && window() && width() > 0 && height() > 0;
 }
 
+namespace {
+// Último movimento real do mouse já usado para selecionar por cima.
+quint64 movimentoUsado = 0;
+
+bool mouseMexeu()
+{
+    const quint64 atual = Entrada::instancia()->movimentosMouse();
+    if (atual == movimentoUsado)
+        return false;
+    movimentoUsado = atual;
+    return true;
+}
+} // namespace
+
 // Mouse: passar por cima seleciona, clique confirma.
 void AreaFocavel::hoverEnterEvent(QHoverEvent *evento)
 {
-    if (alcancavel())
+    if (!m_selecionado && alcancavel() && mouseMexeu())
         MotorFoco::instancia()->selecionar(this);
     QQuickItem::hoverEnterEvent(evento);
 }
 
 void AreaFocavel::hoverMoveEvent(QHoverEvent *evento)
 {
-    if (!m_selecionado && alcancavel())
+    if (!m_selecionado && alcancavel() && mouseMexeu())
         MotorFoco::instancia()->selecionar(this);
     QQuickItem::hoverMoveEvent(evento);
 }

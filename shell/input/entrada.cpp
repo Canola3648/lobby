@@ -290,6 +290,15 @@ bool Entrada::eventFilter(QObject *obj, QEvent *evento)
         return true;
     }
 
+    if (evento->type() == QEvent::MouseMove) {
+        const QPointF pos = static_cast<QMouseEvent *>(evento)->globalPosition();
+        if (pos != m_posMouse) {
+            m_posMouse = pos;
+            ++m_movimentosMouse;
+        }
+        return false;
+    }
+
     if (evento->type() == QEvent::MouseButtonPress) {
         // Botão direito do mouse = voltar, em qualquer lugar.
         if (static_cast<QMouseEvent *>(evento)->button() == Qt::RightButton) {

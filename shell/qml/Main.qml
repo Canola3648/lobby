@@ -20,6 +20,9 @@ Window {
     }
     property string tituloProvisorio: ""
     property bool energiaAberta: false
+    // Onde a seleção estava na Home, para voltar ao mesmo lugar.
+    property string selecaoHome: ""
+    property string tileHome: ""
 
     function irPara(nome) { energiaAberta = false; tela = nome }
 
@@ -72,6 +75,12 @@ Window {
         id: telaHome
         TelaHome {
             ativa: !janela.energiaAberta
+            selecaoInicial: janela.selecaoHome
+            selecaoTile: janela.tileHome
+            onSelecaoMudou: (nome) => {
+                janela.selecaoHome = nome
+                if (nome.startsWith("tile")) janela.tileHome = nome
+            }
             onAbrirAtalho: (id, nome) => {
                 if (id === "energia") { janela.energiaAberta = true; return }
                 janela.tituloProvisorio = nome
