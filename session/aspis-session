@@ -1,0 +1,61 @@
+#!/bin/sh
+# aspis-session: inicia a sessão Aspis.
+#
+# Escolhe a camada gráfica e abre o aspis-shell dentro dela:
+#   - gamescope, se estiver instalado e a GPU tiver Vulkan de verdade
+#     (driver com conformidade certificada, não llvmpipe);
+#   - cage nos demais casos (PCs fracos, GPUs sem Vulkan, ARM sem Vulkan).
+# ASPIS_CAMADA=cage|gamescope força a escolha. "aspis-session --detectar"
+# só mostra a escolha e o motivo.
+set -u
+
+SHELL_ASPIS="${ASPIS_SHELL:-/usr/bin/aspis-shell}"
+
+vulkan_de_verdade() {
+    command -v vulkaninfo >/dev/null 2>&1 || return 1
+    # Procura um dispositivo que não seja CPU com conformidade diferente de 0.0.0.0.
+    vulkaninfo --summary 2>/dev/null | awk '
+        /deviceType/        { tipo = $3 }
+        /conformanceVersion/ { if (tipo != "PHYSICAL_DEVICE_TYPE_CPU" && $3 != "0.0.0.0") ok = 1 }
+        END { exit ok ? 0 : 1 }'
+}
+
+detectar() {
+    if [ -n "${ASPIS_CAMADA:-}" ]; then
+        echo "$ASPIS_CAMADA forçado por ASPIS_CAMADA"
+    elif ! command -v gamescope >/dev/null 2>&1; then
+        echo "cage gamescope não está instalado"
+    elif vulkan_de_verdade; then
+        echo "gamescope GPU com Vulkan completo"
+    else
+        echo "cage GPU sem Vulkan completo"
+    fi
+}
+
+if [ "${1:-}" = "--detectar" ]; then
+    detectar
+    exit 0
+fi
+
+escolha=$(detectar)
+camada=${escolha%% *}
+echo "aspis-session: usando $camada (${escolha#* })" >&2
+
+export XDG_CURRENT_DESKTOP=Aspis
+export XDG_SESSION_DESKTOP=aspis
+export XDG_SESSION_TYPE=wayland
+export QT_QPA_PLATFORM=wayland
+export QT_WAYLAND_DISABLE_WINDOWDECORATION=1
+# O shell confere o controle pelo SDL; deixe o SDL ver os controles em segundo plano.
+export SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1
+
+case "$camada" in
+    gamescope)
+        # Tela cheia na resolução nativa; o shell escala o conteúdo de 1280x720.
+        exec gamescope -f -e -- "$SHELL_ASPIS"
+        ;;
+    *)
+        # -s: permite trocar de terminal (Ctrl+Alt+F2...) para recuperação.
+        exec cage -s -d -- "$SHELL_ASPIS"
+        ;;
+esac

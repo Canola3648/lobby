@@ -1,0 +1,38 @@
+Source: aspis
+Section: x11
+Priority: optional
+Maintainer: Aspis <aspis@localhost>
+Build-Depends: debhelper-compat (= 13),
+               cmake, ninja-build, pkgconf,
+               qt6-base-dev, qt6-declarative-dev, qt6-wayland-dev,
+               libsdl2-dev, libdrm-dev,
+               qml6-module-qtquick, qml6-module-qtquick-window, qml6-module-qttest,
+               qml6-module-qtquick-shapes, qt6-svg-plugins
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+
+Package: aspis-shell
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends},
+         qml6-module-qtquick, qml6-module-qtquick-window, qml6-module-qtqml-workerscript,
+         qt6-svg-plugins, qt6-wayland, qt6-qpa-plugins,
+         aspis-data (= ${source:Version})
+Recommends: network-manager, upower, fonts-inter
+Description: Aspis - interface no estilo console
+ Interface do Aspis (Home, tela de bloqueio, primeiro boot), feita para
+ ser usada com controle, com teclado e mouse como apoio.
+
+Package: aspis-session
+Architecture: any
+Depends: ${misc:Depends}, aspis-shell (= ${binary:Version}), cage
+Recommends: vulkan-tools
+Suggests: gamescope
+Description: Aspis - sessão do sistema
+ Sessão "Aspis" para a tela de login da distribuição. Detecta a GPU e
+ abre o Aspis no gamescope (Vulkan completo) ou no cage.
+
+Package: aspis-data
+Architecture: all
+Depends: ${misc:Depends}
+Description: Aspis - dados independentes de arquitetura
+ Ícones e desenhos próprios do Aspis.

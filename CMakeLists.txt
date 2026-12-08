@@ -23,3 +23,9 @@ endif()
 if(ASPIS_BUILD_SPIKES)
     add_subdirectory(spikes/compositor)
 endif()
+
+# Sessão e dados (instalados pelos pacotes aspis-session e aspis-data).
+include(GNUInstallDirs)
+install(PROGRAMS session/aspis-session DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES session/aspis.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/wayland-sessions)
+install(DIRECTORY assets/ DESTINATION ${CMAKE_INSTALL_DATADIR}/aspis)

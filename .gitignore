@@ -1,3 +1,9 @@
 build/
 build-*/
 *.user
+debian/.debhelper/
+debian/aspis-*/
+debian/files
+debian/*.substvars
+debian/*.debhelper.log
+obj-*/

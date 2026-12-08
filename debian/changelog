@@ -1,0 +1,5 @@
+aspis (0.3.0) unstable; urgency=medium
+
+  * Fases 0 a 3: shell, entrada, Home, bloqueio, primeiro boot e sessão.
+
+ -- Aspis <aspis@localhost>  Tue, 08 Dec 2026 13:54:47 -0300
