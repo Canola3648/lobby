@@ -15,6 +15,9 @@ class AreaFocavel : public QQuickItem
     Q_PROPERTY(bool habilitado READ habilitado WRITE setHabilitado NOTIFY habilitadoChanged)
     // Recebe a seleção quando a tela abre (ou quando nada está selecionado).
     Q_PROPERTY(bool inicial MEMBER m_inicial NOTIFY inicialChanged)
+    // Quando true, Esquerda/Direita não movem a seleção: viram o sinal
+    // "lado" (ex.: barra de volume ou brilho).
+    Q_PROPERTY(bool capturaLados MEMBER m_capturaLados NOTIFY capturaLadosChanged)
     // Vizinhos fixos, quando a posição na tela não basta (ex.: voltar ao
     // último jogo selecionado ao subir dos atalhos).
     Q_PROPERTY(AreaFocavel *cima READ cima WRITE setCima NOTIFY vizinhosChanged)
@@ -30,6 +33,7 @@ public:
     bool habilitado() const { return m_habilitado; }
     void setHabilitado(bool habilitado);
     bool inicial() const { return m_inicial; }
+    bool capturaLados() const { return m_capturaLados; }
 
     // Uso interno do MotorFoco.
     void definirSelecionado(bool selecionado);
@@ -48,6 +52,9 @@ signals:
     void selecionadoChanged();
     void habilitadoChanged();
     void inicialChanged();
+    void capturaLadosChanged();
+    // -1 = esquerda, +1 = direita (só com capturaLados).
+    void lado(int direcao);
     void vizinhosChanged();
     void confirmado();
 
@@ -62,5 +69,6 @@ private:
     bool m_selecionado = false;
     bool m_habilitado = true;
     bool m_inicial = false;
+    bool m_capturaLados = false;
     QPointer<AreaFocavel> m_cima, m_baixo, m_esquerda, m_direita;
 };

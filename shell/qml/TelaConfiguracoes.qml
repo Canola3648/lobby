@@ -43,8 +43,13 @@ Item {
     // Camadas por cima: painel de escolha, diálogo e subtela.
     property var painel: null      // { titulo, nota, opcoes, atual, aoEscolher }
     property var dialogo: null     // { texto, textoOk, aoConfirmar }
-    property var subtela: null     // { titulo, componente }
-    readonly property bool camadaAberta: painel !== null || dialogo !== null || subtela !== null
+    // Subtelas empilhadas (ex.: Internet > Wi-Fi > senha). Os componentes
+    // ficam num array; o ListModel só cresce/encolhe no fim, sem recriar
+    // as páginas de baixo.
+    property var componentesSubtela: []
+    ListModel { id: pilha }
+    readonly property int totalSubtelas: pilha.count
+    readonly property bool camadaAberta: painel !== null || dialogo !== null || pilha.count > 0
 
     // --- Ações que as seções usam -------------------------------------------
     function escolher(titulo, opcoes, atual, aoEscolher, nota) {
@@ -54,7 +59,15 @@ Item {
         dialogo = { texto: texto, textoOk: textoOk, aoConfirmar: aoConfirmar }
     }
     function avisar(texto) { dialogo = { texto: texto, textoOk: "", aoConfirmar: null } }
-    function abrirSubtela(titulo, componente) { subtela = { titulo: titulo, componente: componente } }
+    function abrirSubtela(titulo, componente) {
+        componentesSubtela.push(componente)
+        pilha.append({ titulo: titulo })
+    }
+    function fecharSubtela() {
+        if (pilha.count === 0) return
+        pilha.remove(pilha.count - 1)
+        componentesSubtela.pop()
+    }
 
     // --- Foco ----------------------------------------------------------------
     function irParaMenu() {
@@ -231,20 +244,22 @@ Item {
     }
 
     Rodape {
-        visible: !tela.subtela
+        visible: pilha.count === 0
         dicas: [{ botao: "B", texto: "Voltar" }, { botao: "A", texto: "OK" }]
     }
 
     // --- Camadas -------------------------------------------------------------
-    Loader {
-        anchors.fill: parent
-        active: tela.subtela !== null
-        z: 5
-        sourceComponent: Subtela {
-            titulo: tela.subtela.titulo
-            componente: tela.subtela.componente
+    Repeater {
+        model: pilha
+        Subtela {
+            required property var model
+            required property int index
+            titulo: model.titulo
+            z: 5
+            nivel: index
+            componente: tela.componentesSubtela[index]
             configuracoes: tela
-            onFechar: tela.subtela = null
+            onFechar: tela.fecharSubtela()
         }
     }
     Loader {

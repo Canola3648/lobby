@@ -17,6 +17,10 @@ qt_add_qml_module(aspis_shell_ui
         backends/configuracoes.h backends/configuracoes.cpp
         backends/armazenamento.h backends/armazenamento.cpp
         backends/internet.h backends/internet.cpp
+        backends/audio.h backends/audio.cpp
+        backends/brilho.h backends/brilho.cpp
+        backends/redes.h backends/redes.cpp
+        backends/bluetooth.h backends/bluetooth.cpp
     QML_FILES
         qml/Main.qml
         qml/TelaTeste.qml
@@ -56,6 +60,7 @@ qt_add_qml_module(aspis_shell_ui
         components/BotaoDialogo.qml
         components/Icone.qml
         components/LinhaConfiguracao.qml
+        components/LinhaDeslizante.qml
         components/LinhaInformacao.qml
         components/LinhaSimNao.qml
         components/LinhaPreferencia.qml

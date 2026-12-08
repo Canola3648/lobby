@@ -14,6 +14,7 @@ Rectangle {
     property Component componente: null
     // A tela de Configurações, para escolher/confirmar/avisar.
     property var configuracoes: null
+    property int nivel: 0
     signal fechar()
 
     property QtObject escopoAnterior: null
@@ -29,7 +30,8 @@ Rectangle {
         MotorFoco.escopo = escopoAnterior
         if (selecaoAnterior) MotorFoco.selecionar(selecaoAnterior)
     }
-    readonly property bool coberta: configuracoes && (configuracoes.painel !== null || configuracoes.dialogo !== null)
+    readonly property bool coberta: configuracoes && (configuracoes.painel !== null || configuracoes.dialogo !== null
+                                                      || nivel < configuracoes.totalSubtelas - 1)
     Connections {
         target: Entrada
         enabled: !subtela.coberta

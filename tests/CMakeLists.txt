@@ -32,3 +32,7 @@ add_test(NAME tst_contas COMMAND tst_contas)
 qt_add_executable(tst_internet tst_internet.cpp)
 target_link_libraries(tst_internet PRIVATE Qt6::Test aspis_shell_ui)
 add_test(NAME tst_internet COMMAND tst_internet)
+
+qt_add_executable(tst_servicos tst_servicos.cpp)
+target_link_libraries(tst_servicos PRIVATE Qt6::Test aspis_shell_ui)
+add_test(NAME tst_servicos COMMAND tst_servicos)

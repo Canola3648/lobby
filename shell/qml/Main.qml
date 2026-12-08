@@ -22,7 +22,11 @@ Window {
             if (arg.startsWith("--tela=")) return arg.slice(7)
         return Usuario.primeiroBootConcluido ? "bloqueio" : "primeiroBoot"
     }
-    Component.onCompleted: if (tela === "") tela = telaInicial()
+    Component.onCompleted: {
+        if (tela === "") tela = telaInicial()
+        // O BlueZ religa o adaptador no boot; o modo avião manda.
+        if (Configuracoes.valor("aviao")) Bluetooth.ligar(false)
+    }
     property string tituloProvisorio: ""
     property bool energiaAberta: false
     // Onde a seleção estava na Home, para voltar ao mesmo lugar.

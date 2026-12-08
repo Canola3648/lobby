@@ -1,5 +1,5 @@
 // Usuario: quem está usando o Aspis (apelido, ícone, se é administrador)
-// e se o primeiro boot já foi feito. Guardado em ~/.config/Aspis/aspis.conf.
+// e se o primeiro boot já foi feito. Guardado em ~/.config/Aspis/aspis.ini.
 #pragma once
 
 #include <QColor>

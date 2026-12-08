@@ -38,7 +38,7 @@ Column {
                 }
             }
             // Precisa de um item selecionável para a página ter foco.
-            LinhaConfiguracao { estilo: "subtela"; rotulo: "Entendi"; onConfirmado: secao.tela.subtela = null }
+            LinhaConfiguracao { estilo: "subtela"; rotulo: "Entendi"; onConfirmado: secao.tela.fecharSubtela() }
         }
     }
     Component {

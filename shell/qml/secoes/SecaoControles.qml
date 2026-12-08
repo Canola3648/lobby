@@ -12,6 +12,16 @@ Column {
         onConfirmado: secao.tela.testarEntrada()
     }
     LinhaConfiguracao {
+        visible: Bluetooth.disponivel
+        rotulo: "Dessincronizar controles"
+        nota: "Esquece todos os controles sem fio pareados por Bluetooth."
+        onConfirmado: secao.tela.confirmar("Todos os controles sem fio serão dessincronizados.\nPara usá-los de novo, será preciso parear outra vez.",
+                                           "Dessincronizar", () => {
+            const n = Bluetooth.esquecerControles()
+            secao.tela.avisar(n === 0 ? "Nenhum controle pareado." : n === 1 ? "1 controle dessincronizado." : n + " controles dessincronizados.")
+        })
+    }
+    LinhaConfiguracao {
         objectName: "linha_avancado"
         rotulo: "Opções avançadas"
         onConfirmado: secao.tela.abrirSubtela("Opções avançadas", avancado)

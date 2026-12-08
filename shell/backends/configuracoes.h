@@ -1,6 +1,6 @@
 // Configuracoes: preferências do Aspis que não pertencem a um serviço do
 // sistema (tema, bloqueio, modo repouso, notificações, controles...).
-// Guardadas em ~/.config/Aspis/aspis.conf, junto com o perfil do Usuario.
+// Guardadas em ~/.config/Aspis/aspis.ini, junto com o perfil do Usuario.
 #pragma once
 
 #include <QHash>

@@ -125,6 +125,10 @@ bool MotorFoco::mover(Entrada::Acao direcao)
         selecionarInicial();
         return m_atual != nullptr;
     }
+    if (m_atual->capturaLados() && (direcao == Entrada::Esquerda || direcao == Entrada::Direita)) {
+        emit m_atual->lado(direcao == Entrada::Direita ? 1 : -1);
+        return true;
+    }
     if (AreaFocavel *fixo = m_atual->vizinhoFixo(direcao); fixo && fixo->alcancavel()) {
         selecionar(fixo);
         return true;

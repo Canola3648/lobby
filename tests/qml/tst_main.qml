@@ -6,7 +6,7 @@ import Aspis.Shell
 TestCase {
     name: "JanelaPrincipal"
 
-    function initTestCase() { Usuario.primeiroBootConcluido = true }
+    function initTestCase() { Usuario.primeiroBootConcluido = true; Configuracoes.restaurarPadroes() }
 
     Component {
         id: componenteMain

@@ -14,6 +14,7 @@ Configuracoes::Configuracoes(QObject *parent)
 {
     m_padroes = {
         { QStringLiteral("tema"), QStringLiteral("escuro") },
+        { QStringLiteral("aviao"), false },
         { QStringLiteral("bloqueio/noRepouso"), true },
         { QStringLiteral("repouso/automatico"), 10 },
         { QStringLiteral("repouso/duranteConteudo"), false },
