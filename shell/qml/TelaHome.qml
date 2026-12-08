@@ -13,13 +13,12 @@ Item {
     signal abrirUsuario()
     signal iniciarJogo(int indice)
     signal abrirOpcoes()
+    signal fecharJogo()
 
-    // Jogos de exemplo até a biblioteca real (fase 5).
-    property var jogos: [
-        { nome: "Jogo 1", cor: "#C2552B" },
-        { nome: "Jogo 2", cor: "#2F5FD0" },
-        { nome: "Jogo 3", cor: "#7A44C9" }
-    ]
+    // Jogos e apps instalados ({id, nome, icone, cor}), o último usado primeiro.
+    // O jogo aberto, por ter sido o último usado, fica no primeiro tile.
+    property var jogos: Biblioteca.jogos
+    readonly property string idRodando: Execucao.idAtivo
 
     readonly property var atalhos: [
         { id: "navegador", nome: "Navegador" },
@@ -103,6 +102,7 @@ Item {
         enabled: tela.ativa
         function onAcionada(acao) {
             if (acao === Entrada.Mais) tela.abrirOpcoes()
+            else if (acao === Entrada.AcaoX && tela.tileSelecionado && tela.atual.rodando) tela.fecharJogo()
         }
     }
 
@@ -163,6 +163,8 @@ Item {
                 required property int index
                 readonly property int indice: index
                 readonly property bool temJogo: index < tela.jogos.length
+                readonly property var jogo: temJogo ? tela.jogos[index] : null
+                readonly property bool rodando: jogo !== null && jogo.id !== undefined && jogo.id === tela.idRodando
                 objectName: "tile" + index
                 inicial: index === 0
                 x: tela.margemFileira + index * tela.passo
@@ -180,22 +182,42 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     visible: tile.temJogo
-                    color: tile.temJogo ? tela.jogos[tile.index].cor : "transparent"
-                    Column {
+                    color: tile.jogo?.cor ?? "transparent"
+                    // Ícone do jogo no centro; sem ícone, o nome.
+                    Image {
+                        id: iconeJogo
                         anchors.centerIn: parent
-                        spacing: 6
-                        Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: tile.temJogo ? tela.jogos[tile.index].nome : ""
-                            color: "white"
-                            font { pixelSize: 26; weight: Font.Bold }
-                        }
-                        Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: "[capa do jogo]"
-                            color: Qt.rgba(1, 1, 1, 0.8)
-                            font.pixelSize: 13
-                        }
+                        width: 150; height: 150
+                        sourceSize: Qt.size(256, 256)
+                        fillMode: Image.PreserveAspectFit
+                        smooth: true
+                        asynchronous: true
+                        source: tile.jogo?.icone ?? ""
+                        visible: status === Image.Ready
+                    }
+                    Text {
+                        anchors.centerIn: parent
+                        width: parent.width - 32
+                        visible: !iconeJogo.visible
+                        text: tile.jogo?.nome ?? ""
+                        color: "white"
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.Wrap
+                        font { pixelSize: 26; weight: Font.Bold }
+                    }
+                }
+                // Jogo aberto: faixa embaixo, como "em andamento".
+                Rectangle {
+                    objectName: "marcaRodando"
+                    visible: tile.rodando
+                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                    height: 34
+                    color: Qt.rgba(0, 0, 0, 0.55)
+                    Text {
+                        anchors.centerIn: parent
+                        text: "Em andamento"
+                        color: "white"
+                        font { pixelSize: 15; weight: Font.Medium }
                     }
                 }
                 // Seleção: borda de destaque com um contorno escuro por dentro.
@@ -266,9 +288,8 @@ Item {
     }
 
     Rodape {
-        dicas: [
-            { botao: "+", texto: "Opções" },
-            { botao: "A", texto: "Iniciar" }
-        ]
+        dicas: tela.tileSelecionado && tela.atual.rodando
+               ? [{ botao: "X", texto: "Fechar" }, { botao: "+", texto: "Opções" }, { botao: "A", texto: "Retomar" }]
+               : [{ botao: "+", texto: "Opções" }, { botao: "A", texto: "Iniciar" }]
     }
 }

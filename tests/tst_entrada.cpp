@@ -144,6 +144,71 @@ private slots:
         QTest::qWait(300);
         QCOMPARE(acoes.count(), total);
     }
+
+    // Home: apertar e soltar = Home; segurar = HomeSegurado (menu rápido).
+    void homeApertarESegurar()
+    {
+        Entrada e(nullptr);
+        QSignalSpy acoes(&e, &Entrada::acionada);
+        e.conectarControle(1, Entrada::Xbox);
+        e.botaoControle(1, Entrada::BotaoHome, true);
+        QCOMPARE(acoes.count(), 0); // só age ao soltar
+        e.botaoControle(1, Entrada::BotaoHome, false);
+        QCOMPARE(acoes.count(), 1);
+        QCOMPARE(acoes.at(0).at(0).value<Entrada::Acao>(), Entrada::Home);
+
+        acoes.clear();
+        e.botaoControle(1, Entrada::BotaoHome, true);
+        QTRY_COMPARE_WITH_TIMEOUT(acoes.count(), 1, Entrada::tempoSegurarHomeMs + 500);
+        QCOMPARE(acoes.at(0).at(0).value<Entrada::Acao>(), Entrada::HomeSegurado);
+        e.botaoControle(1, Entrada::BotaoHome, false);
+        QCOMPARE(acoes.count(), 1); // soltar depois de segurar não vira Home
+    }
+
+    // Super no teclado segue a mesma regra.
+    void superApertarESegurar()
+    {
+        Entrada e(nullptr);
+        QWindow janela;
+        janela.resize(100, 100);
+        janela.show();
+        qApp->installEventFilter(&e);
+        QSignalSpy acoes(&e, &Entrada::acionada);
+        QTest::keyPress(&janela, Qt::Key_Super_L);
+        QTest::keyRelease(&janela, Qt::Key_Super_L);
+        QCOMPARE(acoes.count(), 1);
+        QCOMPARE(acoes.at(0).at(0).value<Entrada::Acao>(), Entrada::Home);
+        qApp->removeEventFilter(&e);
+    }
+
+    // Com o jogo na frente: teclas e botões vão para o jogo; só o Home fica.
+    void modoJogoSoEscutaHome()
+    {
+        Entrada e(nullptr);
+        QWindow janela;
+        janela.resize(100, 100);
+        janela.show();
+        qApp->installEventFilter(&e);
+        e.setModoJogo(true);
+        QSignalSpy acoes(&e, &Entrada::acionada);
+        QSignalSpy atividade(&e, &Entrada::atividade);
+        QTest::keyClick(&janela, Qt::Key_Return);
+        QTest::keyClick(&janela, Qt::Key_Escape);
+        QTest::keyClick(&janela, Qt::Key_Left);
+        e.conectarControle(2, Entrada::Xbox);
+        e.botaoControle(2, Entrada::FaceBaixo, true);
+        e.botaoControle(2, Entrada::FaceBaixo, false);
+        QCOMPARE(acoes.count(), 0);
+        QVERIFY(atividade.count() > 0); // ainda conta como uso
+        e.botaoControle(2, Entrada::BotaoHome, true);
+        e.botaoControle(2, Entrada::BotaoHome, false);
+        QCOMPARE(acoes.count(), 1);
+        QCOMPARE(acoes.at(0).at(0).value<Entrada::Acao>(), Entrada::Home);
+        e.setModoJogo(false);
+        QTest::keyClick(&janela, Qt::Key_Return);
+        QCOMPARE(acoes.count(), 2);
+        qApp->removeEventFilter(&e);
+    }
 };
 
 QTEST_MAIN(TstEntrada)

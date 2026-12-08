@@ -145,6 +145,90 @@ TestCase {
         compare(MotorFoco.atual.objectName, "atalho_energia")
     }
 
+    // Segurar o Home abre o menu rápido; Home ou B fecham.
+    function test_menuRapido() {
+        const janela = createTemporaryObject(componenteMain, null)
+        janela.tela = "home"
+        wait(30)
+        Entrada.acionar(Entrada.HomeSegurado)
+        verify(janela.menuRapidoAberto)
+        tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "rapido_repouso")
+        verify(findChild(janela.contentItem, "horaMenuRapido").text !== "")
+        Entrada.acionar(Entrada.Home)
+        verify(!janela.menuRapidoAberto)
+        wait(30)
+        compare(janela.tela, "home")
+        Entrada.acionar(Entrada.HomeSegurado)
+        verify(janela.menuRapidoAberto)
+        Entrada.acionar(Entrada.Voltar)
+        verify(!janela.menuRapidoAberto)
+        Entrada.acionar(Entrada.HomeSegurado)
+        tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "rapido_repouso")
+        Entrada.acionar(Entrada.Confirmar)
+        tryCompare(janela, "tela", "repouso")
+        verify(!janela.menuRapidoAberto)
+    }
+
+    // Critério da fase 5: abrir pela Home, voltar com Home e retomar.
+    function test_jogoPelaHome() {
+        const janela = createTemporaryObject(componenteMain, null)
+        janela.tela = "home"
+        tryVerify(() => Biblioteca.jogos.length > 0)
+        compare(Biblioteca.jogos[0].nome, "Jogo de teste")
+        tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "tile0")
+        compare(findChild(janela.contentItem, "nomeJogo").text, "Jogo de teste")
+        Entrada.acionar(Entrada.Confirmar)
+        verify(Execucao.rodando)
+        tryCompare(janela, "tela", "jogo")
+        verify(Entrada.modoJogo)
+        verify(findChild(janela.contentItem, "camadaJogo").visible)
+        verify(!findChild(janela.contentItem, "palco").visible)
+        // Home: volta para a Home com o jogo aberto no primeiro tile.
+        Entrada.acionar(Entrada.Home)
+        tryCompare(janela, "tela", "home")
+        verify(!Entrada.modoJogo)
+        tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "tile0")
+        verify(MotorFoco.atual.rodando)
+        // Home de novo (ou A no tile) retoma.
+        Entrada.acionar(Entrada.Home)
+        tryCompare(janela, "tela", "jogo")
+        Entrada.acionar(Entrada.Home)
+        tryCompare(janela, "tela", "home")
+        tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "tile0")
+        Entrada.acionar(Entrada.Confirmar)
+        tryCompare(janela, "tela", "jogo")
+        // Menu rápido por cima do jogo: o shell volta a ouvir os botões.
+        Entrada.acionar(Entrada.HomeSegurado)
+        verify(janela.menuRapidoAberto)
+        verify(!Entrada.modoJogo)
+        verify(findChild(janela.contentItem, "palco").visible)
+        Entrada.acionar(Entrada.Voltar)
+        verify(Entrada.modoJogo)
+        // X fecha, com confirmação.
+        Entrada.acionar(Entrada.Home)
+        tryCompare(janela, "tela", "home")
+        tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "tile0")
+        Entrada.acionar(Entrada.AcaoX)
+        verify(janela.dialogo !== null)
+        const dialogo = findChild(janela.contentItem, "dialogoConfirmacao")
+        verify(dialogo)
+        dialogo.ok()
+        tryVerify(() => !Execucao.rodando, 3000)
+        compare(janela.tela, "home")
+    }
+
+    // O jogo saiu sozinho: volta para a Home.
+    function test_jogoTerminaVoltaParaHome() {
+        const janela = createTemporaryObject(componenteMain, null)
+        janela.tela = "home"
+        tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "tile0")
+        Entrada.acionar(Entrada.Confirmar)
+        tryCompare(janela, "tela", "jogo")
+        Execucao.fechar()
+        tryCompare(janela, "tela", "home", 3000)
+        verify(!Entrada.modoJogo)
+    }
+
     function test_tema() {
         compare(Theme.fundo, Qt.color("#2B2B2F"))
         compare(Theme.destaque, Qt.color("#58D8A4"))

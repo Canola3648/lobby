@@ -15,11 +15,11 @@ Package: aspis-shell
 Architecture: any
 Depends: ${shlibs:Depends}, ${misc:Depends},
          qml6-module-qtquick, qml6-module-qtquick-window, qml6-module-qtqml-workerscript,
-         qml6-module-qtquick-effects,
+         qml6-module-qtquick-effects, qml6-module-qtwayland-compositor, qml6-module-qtqml,
          qt6-svg-plugins, qt6-wayland, qt6-qpa-plugins,
          aspis-data (= ${source:Version})
 Recommends: network-manager, upower, fonts-inter, pipewire, pipewire-pulse, wireplumber,
-            bluez, accountsservice, polkitd
+            bluez, accountsservice, polkitd, xwayland
 Description: Aspis - interface no estilo console
  Interface do Aspis (Home, tela de bloqueio, primeiro boot), feita para
  ser usada com controle, com teclado e mouse como apoio.

@@ -24,6 +24,8 @@ qt_add_qml_module(aspis_shell_ui
         backends/agentepolkit.h backends/agentepolkit.cpp
         backends/sistema.h backends/sistema.cpp
         backends/usuarios.h backends/usuarios.cpp
+        ../launcher/biblioteca.h ../launcher/biblioteca.cpp
+        ../launcher/execucao.h ../launcher/execucao.cpp
     QML_FILES
         qml/Main.qml
         qml/TelaTeste.qml
@@ -35,6 +37,8 @@ qt_add_qml_module(aspis_shell_ui
         qml/TelaPrimeiroBoot.qml
         qml/TelaConfiguracoes.qml
         qml/Subtela.qml
+        qml/CompositorJogos.qml
+        qml/MenuRapido.qml
         qml/secoes/SecaoAssistencia.qml
         qml/secoes/SecaoAvatar.qml
         qml/secoes/SecaoAviao.qml
@@ -75,7 +79,7 @@ qt_add_qml_module(aspis_shell_ui
         components/DialogoConfirmacao.qml
 )
 target_compile_definitions(aspis_shell_ui PRIVATE ASPIS_VERSAO="${PROJECT_VERSION}")
-target_include_directories(aspis_shell_ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/input ${CMAKE_CURRENT_SOURCE_DIR}/backends)
+target_include_directories(aspis_shell_ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/input ${CMAKE_CURRENT_SOURCE_DIR}/backends ${CMAKE_CURRENT_SOURCE_DIR}/../launcher)
 find_package(PkgConfig REQUIRED)
 find_package(PolkitQt6-1 REQUIRED)
 pkg_check_modules(LIBDRM REQUIRED IMPORTED_TARGET libdrm)

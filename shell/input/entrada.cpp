@@ -73,6 +73,15 @@ Entrada::Entrada(QObject *parent)
     m_repeticao.setSingleShot(false);
     connect(&m_repeticao, &QTimer::timeout, this, &Entrada::repetirDirecao);
 
+    m_segurarHome.setSingleShot(true);
+    m_segurarHome.setInterval(tempoSegurarHomeMs);
+    connect(&m_segurarHome, &QTimer::timeout, this, [this] {
+        if (m_homeApertado) {
+            m_homeUsado = true;
+            acionar(HomeSegurado);
+        }
+    });
+
     m_esconderCursor.setSingleShot(true);
     m_esconderCursor.setInterval(5000);
     connect(&m_esconderCursor, &QTimer::timeout, this, [this] { definirCursorVisivel(false); });
@@ -217,9 +226,56 @@ void Entrada::desconectarControle(int id)
     atualizarDispositivo();
 }
 
+void Entrada::homeApertado()
+{
+    if (m_homeApertado)
+        return;
+    m_homeApertado = true;
+    m_homeUsado = false;
+    m_segurarHome.start();
+}
+
+void Entrada::homeSolto()
+{
+    if (!m_homeApertado)
+        return;
+    m_homeApertado = false;
+    m_segurarHome.stop();
+    if (!m_homeUsado)
+        acionar(Home);
+}
+
+void Entrada::setModoJogo(bool modo)
+{
+    if (modo == m_modoJogo)
+        return;
+    m_modoJogo = modo;
+    m_repeticao.stop();
+    m_direcaoSegurada = Nenhuma;
+    // No jogo o cursor é dele: o shell não esconde nem mostra.
+    if (modo) {
+        m_esconderCursor.stop();
+        definirCursorVisivel(true);
+    } else {
+        m_esconderCursor.start();
+    }
+    emit modoJogoChanged();
+}
+
 void Entrada::botaoControle(int id, Botao botao, bool pressionado)
 {
     if (!m_controles.contains(id))
+        return;
+    if (botao == BotaoHome) {
+        if (m_ultimoControle != id && pressionado) {
+            m_ultimoControle = id;
+            atualizarDispositivo();
+        }
+        pressionado ? homeApertado() : homeSolto();
+        return;
+    }
+    // No jogo, os botões são só do jogo.
+    if (m_modoJogo)
         return;
     const Acao acao = acaoDoBotao(m_controles.value(id), botao, m_layout);
     const bool direcao = acao == Cima || acao == Baixo || acao == Esquerda || acao == Direita;
@@ -300,6 +356,21 @@ bool Entrada::eventFilter(QObject *obj, QEvent *evento)
     // Só no nível da janela, para cada evento ser tratado uma vez.
     if (!obj->isWindowType())
         return false;
+
+    // Super é o Home do teclado (apertar ou segurar), também durante o jogo.
+    if (evento->type() == QEvent::KeyPress || evento->type() == QEvent::KeyRelease) {
+        const auto *tecla = static_cast<QKeyEvent *>(evento);
+        if (acaoDaTecla(tecla->key()) == Home) {
+            if (!tecla->isAutoRepeat())
+                evento->type() == QEvent::KeyPress ? homeApertado() : homeSolto();
+            return true;
+        }
+    }
+    if (m_modoJogo) {
+        if (evento->type() == QEvent::KeyPress)
+            emit atividade();
+        return false;
+    }
 
     if (evento->type() == QEvent::KeyPress) {
         // Campo de texto com foco recebe as teclas normalmente.

@@ -1,0 +1,66 @@
+// Biblioteca: jogos e apps instalados, lidos dos atalhos .desktop das pastas
+// XDG (inclui os criados pela Steam e pelo Flatpak). Vira os tiles da Home,
+// do mais recente para o mais antigo. Steam só existe no x64; no ARM os
+// atalhos dela simplesmente não aparecem.
+#pragma once
+
+#include <QDateTime>
+#include <QFileSystemWatcher>
+#include <QObject>
+#include <QVariantList>
+#include <QtQml/qqmlregistration.h>
+
+class QQmlEngine;
+class QJSEngine;
+
+struct EntradaDesktop
+{
+    QString id;          // nome do arquivo sem .desktop
+    QString nome;
+    QStringList comando; // já sem os códigos %f, %u...
+    QString icone;       // caminho do arquivo ou nome do tema
+    QStringList categorias;
+    bool valida = false; // Type=Application, visível, com Exec
+};
+
+class Biblioteca : public QObject
+{
+    Q_OBJECT
+    QML_ELEMENT
+    QML_SINGLETON
+
+    // [{ id, nome, icone (url ou ""), cor }] em ordem de uso.
+    Q_PROPERTY(QVariantList jogos READ jogos NOTIFY jogosChanged)
+
+public:
+    Biblioteca(const QStringList &pastasDeDados, QObject *parent);
+    static Biblioteca *instancia();
+    static Biblioteca *create(QQmlEngine *, QJSEngine *);
+
+    QVariantList jogos() const { return m_jogos; }
+    Q_INVOKABLE void atualizar();
+    // Comando para abrir (vazio se o id não existe).
+    QStringList comando(const QString &id) const;
+    QString nome(const QString &id) const;
+    // Marca o uso (o jogo vai para o primeiro tile).
+    Q_INVOKABLE void marcarUso(const QString &id);
+
+    static EntradaDesktop lerDesktop(const QByteArray &conteudo, const QString &id);
+    static QStringList limparComando(const QString &exec);
+    static bool ehJogo(const EntradaDesktop &e);
+    // Pastas XDG de dados (XDG_DATA_HOME + XDG_DATA_DIRS + Flatpak).
+    static QStringList pastasPadrao();
+
+signals:
+    void jogosChanged();
+
+private:
+    QString acharIcone(const QString &nome) const;
+    QString corDoIcone(const QString &arquivo);
+
+    QStringList m_pastas;
+    QVariantList m_jogos;
+    QHash<QString, EntradaDesktop> m_entradas;
+    QHash<QString, QString> m_cores;
+    QFileSystemWatcher m_vigia;
+};

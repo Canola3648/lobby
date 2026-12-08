@@ -30,6 +30,9 @@ class Entrada : public QObject
     Q_PROPERTY(QVariantMap glifos READ glifos NOTIFY glifosChanged)
     // O cursor some depois de alguns segundos parado e volta ao mexer o mouse.
     Q_PROPERTY(bool cursorVisivel READ cursorVisivel NOTIFY cursorVisivelChanged)
+    // Com um jogo na frente, teclado, mouse e botões vão para o jogo; o shell
+    // só escuta o Home (apertar ou segurar).
+    Q_PROPERTY(bool modoJogo READ modoJogo WRITE setModoJogo NOTIFY modoJogoChanged)
 
 public:
     enum Acao {
@@ -39,7 +42,8 @@ public:
         AcaoX,   // botão de cima (X no padrão Nintendo)
         AcaoY,   // botão da esquerda (Y no padrão Nintendo)
         Mais, Menos, L, R, Home,
-        AnalogicoEsq // apertar o analógico esquerdo (LS)
+        AnalogicoEsq, // apertar o analógico esquerdo (LS)
+        HomeSegurado  // segurar o Home: menu rápido
     };
     Q_ENUM(Acao)
 
@@ -92,6 +96,10 @@ public:
     quint64 movimentosMouse() const { return m_movimentosMouse; }
 
     bool cursorVisivel() const { return m_cursorVisivel; }
+    bool modoJogo() const { return m_modoJogo; }
+    void setModoJogo(bool modo);
+    // O Home age ao soltar; segurando por este tempo vira HomeSegurado.
+    static constexpr int tempoSegurarHomeMs = 500;
     // Tempo parado até esconder o cursor (padrão 5 s).
     void setTempoEsconderCursor(int ms) { m_esconderCursor.setInterval(ms); }
 
@@ -104,6 +112,7 @@ signals:
     void layoutForcadoChanged();
     void glifosChanged();
     void cursorVisivelChanged();
+    void modoJogoChanged();
 
 protected:
     bool eventFilter(QObject *obj, QEvent *evento) override;
@@ -126,4 +135,12 @@ private:
     QTimer m_esconderCursor;
     bool m_cursorVisivel = true;
     QPointF m_posMouse;
+    bool m_modoJogo = false;
+
+    // Home: apertar e soltar = Home; segurar = HomeSegurado.
+    void homeApertado();
+    void homeSolto();
+    QTimer m_segurarHome;
+    bool m_homeApertado = false;
+    bool m_homeUsado = false;
 };
