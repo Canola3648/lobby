@@ -61,3 +61,9 @@ Máquinas de teste: PC fraco (x64, cage), PC médio com GPU dedicada (x64, games
 - [ ] O que serão a Loja Aspis, o Aspis Online e os Cartuchos digitais no Linux.
 - [ ] Se a Loja, o Aspis Online e o código de atendimento continuam na Home, nas Notificações e em Novidades.
 - [ ] Telas que faltam no mockup: Navegador, Loja, Jogo compartilhado, usuários bloqueados, menu rápido, cartão de senha estilo iOS, seleção de usuário.
+
+## Pendências anotadas (para depois)
+
+- [ ] Resolução do jogo igual à do monitor, talvez como opção do software (Opções do tile). No monitor aparece um quadrado, como uma marca d'água, que não sai na captura de tela (pedido do usuário em 2026-12-08, fase 5).
+- [ ] Captura de vídeo: segurar o botão de captura grava os últimos 30 s.
+- [ ] Outros usuários no "Quem vai usar o software?" (hoje só o usuário da sessão).
