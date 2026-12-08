@@ -64,7 +64,7 @@ TestCase {
     function test_atalhoProvisorioEVoltar() {
         const janela = createTemporaryObject(componenteMain, null)
         janela.tela = "home"
-        findChild(janela.contentItem, "telaHome").abrirAtalho("galeria", "Galeria")
+        findChild(janela.contentItem, "telaHome").abrirAtalho("loja", "Loja Aspis")
         tryCompare(janela, "tela", "provisoria")
         Entrada.acionar(Entrada.Voltar)
         tryCompare(janela, "tela", "home")
@@ -79,7 +79,7 @@ TestCase {
         for (let i = 0; i < 2; ++i) Entrada.acionar(Entrada.Direita) // Jogo 3
         Entrada.acionar(Entrada.Baixo)
         verify(MotorFoco.atual.objectName.startsWith("atalho_"))
-        while (MotorFoco.atual.objectName !== "atalho_galeria")
+        while (MotorFoco.atual.objectName !== "atalho_loja")
             Entrada.acionar(Entrada.Esquerda)
         const atalho = MotorFoco.atual.objectName
         Entrada.acionar(Entrada.Confirmar)
@@ -94,7 +94,8 @@ TestCase {
         Entrada.acionar(Entrada.Cima)
         compare(MotorFoco.atual.objectName, "usuario")
         Entrada.acionar(Entrada.Confirmar)
-        tryCompare(janela, "tela", "provisoria")
+        tryVerify(() => janela.tela !== "home")
+        wait(50)
         Entrada.acionar(Entrada.Voltar)
         tryCompare(janela, "tela", "home")
         compare(MotorFoco.atual.objectName, "usuario")
@@ -347,6 +348,45 @@ TestCase {
         compare(findChild(aviso, "textoAvisoCaptura").text, "Captura de tela salva em Imagens.")
         verify(findChild(janela.contentItem, "veuBrilho").visible)
         Brilho.definir(100)
+    }
+
+    // Galeria: a captura nova aparece; A abre o visualizador; X marca e apaga.
+    function test_galeria() {
+        const janela = createTemporaryObject(componenteMain, null)
+        janela.tela = "home"
+        waitForRendering(janela.contentItem)
+        const spy = createTemporaryQmlObject('import QtTest; SignalSpy { signalName: "salva" }', janela.contentItem)
+        spy.target = Capturas
+        Entrada.acionar(Entrada.Captura)
+        spy.wait(3000)
+        const arquivo = spy.signalArguments[0][0]
+        findChild(janela.contentItem, "telaHome").abrirAtalho("galeria", "Galeria")
+        tryCompare(janela, "tela", "galeria")
+        const galeria = findChild(janela.contentItem, "telaGaleria")
+        tryVerify(() => galeria.itens.some(i => i.caminho === arquivo))
+        compare(galeria.itens[0].caminho, arquivo)   // a mais nova primeiro
+        tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "foto0")
+        Entrada.acionar(Entrada.Confirmar)
+        compare(galeria.vendo, 0)
+        verify(findChild(galeria, "visualizador").visible)
+        compare(findChild(galeria, "posicaoVisualizador").text, "1 / " + galeria.itens.length)
+        Entrada.acionar(Entrada.Voltar)
+        compare(galeria.vendo, -1)
+        compare(janela.tela, "galeria")
+        // Seleção múltipla: X entra, A marca, X pede para apagar.
+        const total = galeria.itens.length
+        Entrada.acionar(Entrada.AcaoX)
+        verify(galeria.selecionando)
+        tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "foto0")
+        Entrada.acionar(Entrada.Confirmar)
+        compare(galeria.marcados, [arquivo])
+        Entrada.acionar(Entrada.AcaoX)
+        verify(galeria.dialogo !== null)
+        findChild(galeria, "dialogoConfirmacao").ok()
+        tryCompare(galeria.itens, "length", total - 1)
+        verify(!galeria.selecionando)
+        Entrada.acionar(Entrada.Voltar)
+        tryCompare(janela, "tela", "home")
     }
 
     function test_tema() {

@@ -9,6 +9,7 @@
 
 #include "biblioteca.h"
 #include "execucao.h"
+#include "galeria.h"
 
 class TstJogos : public QObject
 {
@@ -144,6 +145,16 @@ private slots:
         QCOMPARE(Biblioteca::pastaDeDados(QStringLiteral("supertux"), { QStringLiteral("/usr/games/supertux2") }, casa.path()),
                  casa.path() + QStringLiteral("/.local/share/supertux2"));
         QVERIFY(Biblioteca::pastaDeDados(QStringLiteral("nada"), { QStringLiteral("nada") }, casa.path()).isEmpty());
+    }
+
+    void origemDaCaptura()
+    {
+        QCOMPARE(Galeria::origemDoArquivo(QStringLiteral("/x/supertux2_2026-12-08_15-46-28-707.png")), QStringLiteral("supertux2"));
+        QCOMPARE(Galeria::origemDoArquivo(QStringLiteral("Aspis_2026-12-08_15-46-28.png")), QStringLiteral("Aspis"));
+        QVERIFY(Galeria::origemDoArquivo(QStringLiteral("ferias.jpg")).isEmpty());
+        QVERIFY(Galeria::ehImagem(QStringLiteral("a.JPG")));
+        QVERIFY(Galeria::ehVideo(QStringLiteral("a.mp4")));
+        QVERIFY(!Galeria::ehImagem(QStringLiteral("a.txt")));
     }
 
     void comandoInexistente()
