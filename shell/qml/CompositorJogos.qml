@@ -42,6 +42,24 @@ WaylandCompositor {
         if (item) { item.forceActiveFocus(); item.takeFocus() }
     }
 
+    // Os jogos ficam dentro do rastreador do mouse, para o cursor que o jogo
+    // pede (seta, mãozinha, texto ou nenhum) ser desenhado onde está o mouse.
+    // O cursor do sistema fica em branco no jogo (Entrada) e este some depois
+    // de 5 s parado, como no resto do shell.
+    WaylandMouseTracker {
+        id: rastreador
+        parent: compositor.camada
+        anchors.fill: parent
+        windowSystemCursorEnabled: true
+        WaylandCursorItem {
+            seat: compositor.defaultSeat
+            x: rastreador.mouseX
+            y: rastreador.mouseY
+            z: 100
+            visible: surface !== null && rastreador.containsMouse && Entrada.cursorVisivel
+        }
+    }
+
     // Instantiator (e não Repeater): o compositor não é um Item. Cada
     // ShellSurfaceItem vai para a camada da janela.
     Instantiator {
@@ -50,12 +68,12 @@ WaylandCompositor {
         delegate: ShellSurfaceItem {
             required property var modelData
             required property int index
-            parent: compositor.camada
+            parent: rastreador
             anchors.fill: parent
             shellSurface: modelData
             autoCreatePopupItems: true
             // Só a de cima aparece; as outras (diálogos antigos) ficam escondidas.
-            visible: index === compositor.indiceAtual
+            visible: compositor !== null && index === compositor.indiceAtual
             Component.onCompleted: {
                 if (modelData.toplevel)
                     modelData.toplevel.sendFullscreen(Qt.size(compositor.janela.width, compositor.janela.height))
@@ -73,6 +91,9 @@ WaylandCompositor {
         for (const s of superficies)
             if (s.toplevel) s.toplevel.sendFullscreen(Qt.size(janela.width, janela.height))
     }
+
+    // Pede aos clientes que não desenhem moldura própria (o jogo ocupa a tela).
+    XdgDecorationManagerV1 { preferredMode: XdgToplevel.ServerSideDecoration }
 
     XdgShell {
         onToplevelCreated: (toplevel, xdgSurface) => {

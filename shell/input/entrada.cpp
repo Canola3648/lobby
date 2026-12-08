@@ -89,15 +89,24 @@ Entrada::Entrada(QObject *parent)
 
 void Entrada::definirCursorVisivel(bool visivel)
 {
-    if (visivel == m_cursorVisivel)
+    if (visivel != m_cursorVisivel) {
+        m_cursorVisivel = visivel;
+        emit cursorVisivelChanged();
+    }
+    aplicarCursor();
+}
+
+void Entrada::aplicarCursor()
+{
+    const bool emBranco = m_modoJogo || !m_cursorVisivel;
+    if (emBranco == m_cursorEmBranco)
         return;
-    m_cursorVisivel = visivel;
+    m_cursorEmBranco = emBranco;
     // O cursor em branco vale para todas as janelas do shell (no eglfs, esconde o do KMS).
-    if (visivel)
-        QGuiApplication::restoreOverrideCursor();
-    else
+    if (emBranco)
         QGuiApplication::setOverrideCursor(QCursor(Qt::BlankCursor));
-    emit cursorVisivelChanged();
+    else
+        QGuiApplication::restoreOverrideCursor();
 }
 
 Entrada *Entrada::instancia()
@@ -268,13 +277,10 @@ void Entrada::setModoJogo(bool modo)
     m_modoJogo = modo;
     m_repeticao.stop();
     m_direcaoSegurada = Nenhuma;
-    // No jogo o cursor é dele: o shell não esconde nem mostra.
-    if (modo) {
-        m_esconderCursor.stop();
-        definirCursorVisivel(true);
-    } else {
-        m_esconderCursor.start();
-    }
+    // No jogo, o cursor é o que o jogo pede (desenhado pelo compositor dos
+    // jogos) e também some depois de 5 s parado.
+    m_esconderCursor.start();
+    aplicarCursor();
     emit modoJogoChanged();
 }
 
@@ -477,6 +483,15 @@ bool Entrada::eventFilter(QObject *obj, QEvent *evento)
     if (m_modoJogo) {
         if (evento->type() == QEvent::KeyPress)
             emit atividade();
+        if (evento->type() == QEvent::MouseMove) {
+            const QPointF pos = static_cast<QMouseEvent *>(evento)->globalPosition();
+            if (pos != m_posMouse) {
+                m_posMouse = pos;
+                definirCursorVisivel(true);
+                m_esconderCursor.start();
+                emit atividade();
+            }
+        }
         return false;
     }
 

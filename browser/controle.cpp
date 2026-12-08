@@ -1,9 +1,12 @@
 #include "controle.h"
 
 #include <QGuiApplication>
+#include <QKeyEvent>
 #include <QMouseEvent>
 #include <QPointingDevice>
+#include <QDateTime>
 #include <QQuickWindow>
+#include <QSettings>
 #include <QWheelEvent>
 #include <QtMath>
 
@@ -33,6 +36,9 @@ Controle::Controle(QObject *parent)
     SDL_SetHint(SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS, "0");
     SDL_SetHint(SDL_HINT_NO_SIGNAL_HANDLERS, "1");
     SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
+    // Layout forçado em Controles e sensores (mesma configuração do shell).
+    m_layoutForcado = QSettings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("lblaunch"), QStringLiteral("lblaunch"))
+                          .value(QStringLiteral("controles/layout"), 0).toInt();
     if (SDL_Init(SDL_INIT_GAMECONTROLLER | SDL_INIT_EVENTS) != 0) {
         qWarning("lblaunch-browser: SDL não iniciou, sem controle: %s", SDL_GetError());
         return;
@@ -58,14 +64,68 @@ void Controle::setJanela(QQuickWindow *janela)
 
 QVariantMap Controle::rotulos() const
 {
-    // Posição → rótulo impresso no controle.
-    if (m_nintendo)
-        return { { QStringLiteral("confirmar"), QStringLiteral("A") }, { QStringLiteral("voltar"), QStringLiteral("B") },
-                 { QStringLiteral("cima"), QStringLiteral("X") }, { QStringLiteral("esquerda"), QStringLiteral("Y") },
-                 { QStringLiteral("mais"), QStringLiteral("+") } };
-    return { { QStringLiteral("confirmar"), QStringLiteral("A") }, { QStringLiteral("voltar"), QStringLiteral("B") },
-             { QStringLiteral("cima"), QStringLiteral("Y") }, { QStringLiteral("esquerda"), QStringLiteral("X") },
-             { QStringLiteral("mais"), QStringLiteral("≡") } };
+    // Rótulo de cada posição (baixo, direita, esquerda, cima) pela família,
+    // como no rodapé do shell; confirmar/voltar seguem o layout.
+    const Familia f = m_familias.value(m_ultimo, m_familias.isEmpty() ? Generico : m_familias.cbegin().value());
+    QString baixo = QStringLiteral("A"), direita = QStringLiteral("B"), esquerda = QStringLiteral("X"), cima = QStringLiteral("Y");
+    QString mais = QStringLiteral("≡"), l = QStringLiteral("L"), r = QStringLiteral("R");
+    if (f == PlayStation) {
+        baixo = QStringLiteral("✕"); direita = QStringLiteral("○"); esquerda = QStringLiteral("□"); cima = QStringLiteral("△");
+        mais = QStringLiteral("OPT"); l = QStringLiteral("L1"); r = QStringLiteral("R1");
+    } else if (f == Nintendo) {
+        baixo = QStringLiteral("B"); direita = QStringLiteral("A"); esquerda = QStringLiteral("Y"); cima = QStringLiteral("X");
+        mais = QStringLiteral("+");
+    } else if (f == Xbox) {
+        l = QStringLiteral("LB"); r = QStringLiteral("RB");
+    }
+    const bool aDireita = confirmaADireita(m_ultimo);
+    return { { QStringLiteral("confirmar"), aDireita ? direita : baixo }, { QStringLiteral("voltar"), aDireita ? baixo : direita },
+             { QStringLiteral("cima"), cima }, { QStringLiteral("esquerda"), esquerda }, { QStringLiteral("mais"), mais },
+             { QStringLiteral("l"), l }, { QStringLiteral("r"), r } };
+}
+
+bool Controle::confirmaADireita(int instancia) const
+{
+    if (m_layoutForcado == 1)
+        return false;
+    if (m_layoutForcado == 2)
+        return true;
+    return m_familias.value(instancia, Generico) == Nintendo;
+}
+
+void Controle::zerarEixos()
+{
+    m_ex = m_ey = m_rx = m_ry = 0;
+    m_dx = m_dy = 0;
+    m_direcaoMenu = 0;
+}
+
+void Controle::tecla(int codigo)
+{
+    if (!m_janela)
+        return;
+    QKeyEvent apertar(QEvent::KeyPress, codigo, Qt::NoModifier);
+    QGuiApplication::sendEvent(m_janela, &apertar);
+    QKeyEvent soltar(QEvent::KeyRelease, codigo, Qt::NoModifier);
+    QGuiApplication::sendEvent(m_janela, &soltar);
+}
+
+void Controle::setModoLista(bool l)
+{
+    if (m_lista == l)
+        return;
+    m_lista = l;
+    zerarEixos();
+    emit modoListaChanged();
+}
+
+void Controle::setModoMenu(bool m)
+{
+    if (m_menu == m)
+        return;
+    m_menu = m;
+    zerarEixos();
+    emit modoMenuChanged();
 }
 
 void Controle::setPausado(bool p)
@@ -73,13 +133,15 @@ void Controle::setPausado(bool p)
     if (m_pausado == p)
         return;
     m_pausado = p;
-    m_ex = m_ey = m_rx = m_ry = 0;
-    m_dx = m_dy = 0;
+    zerarEixos();
     emit pausadoChanged();
 }
 
 bool Controle::eventFilter(QObject *obj, QEvent *evento)
 {
+    // Clique do mouse de verdade: a lista se resolve pelo mouse.
+    if (!m_sintetico && evento->type() == QEvent::MouseButtonPress)
+        setModoLista(false);
     // Mouse de verdade: esconde o cursor do controle e segue o mouse.
     if (!m_sintetico && evento->type() == QEvent::MouseMove) {
         m_cursor = static_cast<QMouseEvent *>(evento)->position();
@@ -98,16 +160,40 @@ void Controle::ler()
         switch (e.type) {
         case SDL_CONTROLLERDEVICEADDED:
             if (auto *c = SDL_GameControllerOpen(e.cdevice.which)) {
-                m_controles.insert(SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(c)), c);
-                const auto tipo = SDL_GameControllerGetType(c);
-                m_nintendo = tipo == SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_PRO || tipo == SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_PAIR
-                    || tipo == SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_LEFT || tipo == SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_RIGHT;
+                const int id = SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(c));
+                m_controles.insert(id, c);
+                Familia f = Generico;
+                switch (SDL_GameControllerGetType(c)) {
+                case SDL_CONTROLLER_TYPE_XBOX360:
+                case SDL_CONTROLLER_TYPE_XBOXONE: f = Xbox; break;
+                case SDL_CONTROLLER_TYPE_PS3:
+                case SDL_CONTROLLER_TYPE_PS4:
+                case SDL_CONTROLLER_TYPE_PS5: f = PlayStation; break;
+                case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_PRO:
+                case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_LEFT:
+                case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_RIGHT:
+                case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_PAIR: f = Nintendo; break;
+                default: break;
+                }
+                m_familias.insert(id, f);
+                if (m_ultimo < 0)
+                    m_ultimo = id;
+                // Com controle, o cursor aparece logo (o mouse de verdade esconde).
+                m_cursorVisivel = true;
+                emit cursorChanged();
                 emit conectadoChanged();
             }
             break;
         case SDL_CONTROLLERDEVICEREMOVED:
             if (auto *c = m_controles.take(e.cdevice.which)) {
                 SDL_GameControllerClose(c);
+                m_familias.remove(e.cdevice.which);
+                if (m_ultimo == e.cdevice.which)
+                    m_ultimo = m_controles.isEmpty() ? -1 : m_controles.cbegin().key();
+                if (m_controles.isEmpty() && m_cursorVisivel) {
+                    m_cursorVisivel = false;
+                    emit cursorChanged();
+                }
                 emit conectadoChanged();
             }
             break;
@@ -117,6 +203,11 @@ void Controle::ler()
                 break;
             const bool aperto = e.type == SDL_CONTROLLERBUTTONDOWN;
             const auto b = SDL_GameControllerButton(e.cbutton.button);
+            // Cada controle segue o próprio padrão; os rótulos seguem o último usado.
+            if (aperto && e.cbutton.which != m_ultimo) {
+                m_ultimo = e.cbutton.which;
+                emit conectadoChanged();
+            }
             // Direcional: move o cursor enquanto segurado.
             if (b == SDL_CONTROLLER_BUTTON_DPAD_LEFT || b == SDL_CONTROLLER_BUTTON_DPAD_RIGHT)
                 m_dx = aperto ? (b == SDL_CONTROLLER_BUTTON_DPAD_LEFT ? -1 : 1) : 0;
@@ -126,28 +217,21 @@ void Controle::ler()
                 break;
             // A/B do SDL são posições (baixo/direita). Nintendo confirma à direita.
             const bool baixo = b == SDL_CONTROLLER_BUTTON_A, direita = b == SDL_CONTROLLER_BUTTON_B;
-            if ((baixo && !m_nintendo) || (direita && m_nintendo)) {
-                if (!m_cursorVisivel) {
-                    m_cursorVisivel = true;
-                    emit cursorChanged();
-                    break; // o primeiro A só mostra o cursor
-                }
-                clicar();
-                emit clicou();
-                emit botao(QStringLiteral("confirmar"));
-            } else if (baixo || direita) {
-                emit botao(QStringLiteral("voltar"));
-            } else if (b == SDL_CONTROLLER_BUTTON_Y) {
-                emit botao(QStringLiteral("cima"));
-            } else if (b == SDL_CONTROLLER_BUTTON_X) {
-                emit botao(QStringLiteral("esquerda"));
-            } else if (b == SDL_CONTROLLER_BUTTON_LEFTSHOULDER) {
-                emit botao(QStringLiteral("l"));
-            } else if (b == SDL_CONTROLLER_BUTTON_RIGHTSHOULDER) {
-                emit botao(QStringLiteral("r"));
-            } else if (b == SDL_CONTROLLER_BUTTON_START) {
-                emit botao(QStringLiteral("mais"));
-            }
+            const bool aDireita = confirmaADireita(e.cbutton.which);
+            if ((baixo && !aDireita) || (direita && aDireita))
+                apertar(QStringLiteral("confirmar"));
+            else if (baixo || direita)
+                apertar(QStringLiteral("voltar"));
+            else if (b == SDL_CONTROLLER_BUTTON_Y)
+                apertar(QStringLiteral("cima"));
+            else if (b == SDL_CONTROLLER_BUTTON_X)
+                apertar(QStringLiteral("esquerda"));
+            else if (b == SDL_CONTROLLER_BUTTON_LEFTSHOULDER)
+                apertar(QStringLiteral("l"));
+            else if (b == SDL_CONTROLLER_BUTTON_RIGHTSHOULDER)
+                apertar(QStringLiteral("r"));
+            else if (b == SDL_CONTROLLER_BUTTON_START)
+                apertar(QStringLiteral("mais"));
             break;
         }
         case SDL_CONTROLLERAXISMOTION:
@@ -168,13 +252,88 @@ void Controle::ler()
     passo();
 }
 
+void Controle::apertar(const QString &nome)
+{
+    if (m_lista && !m_menu) {
+        if (nome == QLatin1String("confirmar") || nome == QLatin1String("voltar")) {
+            tecla(nome == QLatin1String("confirmar") ? Qt::Key_Return : Qt::Key_Escape);
+            setModoLista(false);
+        }
+        return;
+    }
+    if (nome == QLatin1String("confirmar") && !m_menu) {
+        if (!m_cursorVisivel) {
+            m_cursorVisivel = true;
+            emit cursorChanged();
+        }
+        clicar();
+        emit clicou();
+    }
+    emit botao(nome);
+}
+
+void Controle::roteiro(const QString &texto)
+{
+    // Desenvolvimento: "ms:acao[:a:b],..." — acao = mover:x:y, rolar:dx:dy,
+    // captura:arquivo.png, abrir:endereço, sair ou um botão (confirmar, voltar, l, r, cima, esquerda, mais).
+    for (const QString &passo : texto.split(u',', Qt::SkipEmptyParts)) {
+        const QStringList p = passo.split(u':');
+        QTimer::singleShot(p.value(0).toInt(), this, [this, p] {
+            const QString acao = p.value(1);
+            if (acao == QLatin1String("mover")) {
+                m_cursorVisivel = true;
+                moverPara(QPointF(p.value(2).toDouble(), p.value(3).toDouble()));
+            } else if (acao == QLatin1String("rolar")) {
+                rolar(p.value(2).toDouble(), p.value(3).toDouble());
+            } else if (acao == QLatin1String("captura")) {
+                if (m_janela)
+                    m_janela->grabWindow().save(p.mid(2).join(u':'));
+            } else if (acao == QLatin1String("abrir")) {
+                if (m_janela)
+                    QMetaObject::invokeMethod(m_janela, "abrir", Q_ARG(QVariant, p.mid(2).join(u':')));
+            } else if (acao == QLatin1String("sair")) {
+                QCoreApplication::quit();
+            } else if (acao == QLatin1String("acima") || acao == QLatin1String("abaixo")) {
+                if (m_lista && !m_menu)
+                    tecla(acao == QLatin1String("abaixo") ? Qt::Key_Down : Qt::Key_Up);
+                else
+                    emit botao(acao);
+            } else if (!m_pausado) {
+                apertar(acao);
+            }
+        });
+    }
+}
+
 void Controle::passo()
 {
     if (!m_janela || m_pausado)
         return;
+    const bool lista = m_lista && !m_menu;
+    if (m_menu || lista) {
+        // Escolha no menu ou na lista: um passo ao apertar e repetição ao segurar.
+        const int d = m_dy != 0 ? m_dy : (m_ey > 0.25 ? 1 : (m_ey < -0.25 ? -1 : 0));
+        const qint64 agora = QDateTime::currentMSecsSinceEpoch();
+        bool passo = false;
+        if (d != m_direcaoMenu) {
+            m_direcaoMenu = d;
+            m_proximaRepeticao = agora + 400;
+            passo = d != 0;
+        } else if (d != 0 && agora >= m_proximaRepeticao) {
+            m_proximaRepeticao = agora + 150;
+            passo = true;
+        }
+        if (passo && lista)
+            tecla(d > 0 ? Qt::Key_Down : Qt::Key_Up);
+        else if (passo)
+            emit botao(d > 0 ? QStringLiteral("abaixo") : QStringLiteral("acima"));
+        return;
+    }
     const qreal dt = intervaloMs / 1000.0;
-    const qreal vx = m_ex * velocidadeMax + m_dx * velocidadeDirecional;
-    const qreal vy = m_ey * velocidadeMax + m_dy * velocidadeDirecional;
+    // Velocidades pensadas para 1280×720: crescem com a tela.
+    const qreal escala = qMax(1.0, qMin(m_janela->width() / 1280.0, m_janela->height() / 720.0));
+    const qreal vx = (m_ex * velocidadeMax + m_dx * velocidadeDirecional) * escala;
+    const qreal vy = (m_ey * velocidadeMax + m_dy * velocidadeDirecional) * escala;
     if (vx != 0 || vy != 0) {
         m_cursorVisivel = true;
         moverPara(m_cursor + QPointF(vx * dt, vy * dt));

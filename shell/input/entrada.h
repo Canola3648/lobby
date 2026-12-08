@@ -155,6 +155,10 @@ private:
     void definirCursorVisivel(bool visivel);
     QTimer m_esconderCursor;
     bool m_cursorVisivel = true;
+    // Cursor do sistema em branco: parado há 5 s ou no jogo (lá o compositor
+    // desenha o cursor que o próprio jogo pede).
+    bool m_cursorEmBranco = false;
+    void aplicarCursor();
     QPointF m_posMouse;
     bool m_modoJogo = false;
 

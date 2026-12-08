@@ -86,9 +86,10 @@ QProcessEnvironment Execucao::ambiente(const QProcessEnvironment &base, const QS
     env.insert(QStringLiteral("GDK_BACKEND"), QStringLiteral("wayland,x11"));
     env.insert(QStringLiteral("MOZ_ENABLE_WAYLAND"), QStringLiteral("1"));
     env.insert(QStringLiteral("ELECTRON_OZONE_PLATFORM_HINT"), QStringLiteral("auto"));
-    // Variáveis do próprio shell que não valem para o jogo.
+    // Variáveis do próprio shell que não valem para o jogo (as LBLAUNCH_NAV_
+    // são do navegador, para os testes).
     for (const QString &k : env.keys())
-        if (k.startsWith(QLatin1String("LBLAUNCH_")))
+        if (k.startsWith(QLatin1String("LBLAUNCH_")) && !k.startsWith(QLatin1String("LBLAUNCH_NAV_")))
             env.remove(k);
     env.remove(QStringLiteral("QT_QUICK_BACKEND"));
     env.remove(QStringLiteral("QT_WAYLAND_DISABLE_WINDOWDECORATION"));

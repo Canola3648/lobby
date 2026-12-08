@@ -14,6 +14,8 @@ int main(int argc, char *argv[])
 {
     QCoreApplication::setOrganizationName(QStringLiteral("lblaunch"));
     QCoreApplication::setApplicationName(QStringLiteral("lblaunch-browser"));
+    // Tela cheia no compositor do shell: sem a moldura (barra de título) do Qt.
+    qputenv("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1");
     QtWebEngineQuick::initialize();
     QGuiApplication app(argc, argv);
     QGuiApplication::setFont(QFont(QStringLiteral("Inter")));
@@ -33,5 +35,6 @@ int main(int argc, char *argv[])
     if (!janela)
         return 1;
     controle.setJanela(janela);
+    controle.roteiro(qEnvironmentVariable("LBLAUNCH_NAV_ROTEIRO"));
     return app.exec();
 }

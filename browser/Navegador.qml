@@ -1,7 +1,9 @@
 // Janela do navegador: barra de endereço em cima, página no meio e dicas
-// embaixo. Com controle: cursor na tela (analógico esquerdo), A clica,
-// analógico direito rola, L/R voltam/avançam, botão de cima abre o endereço,
-// + abre o menu. Campos de texto da página usam o teclado virtual do shell.
+// embaixo. Com controle: cursor na tela (analógico esquerdo ou direcional),
+// confirmar clica, voltar (ou L) volta a página, R avança, analógico direito
+// rola, botão de cima abre o endereço, botão da esquerda recarrega, + abre o
+// menu. Campos de texto da página usam o teclado virtual do shell. Teclado:
+// Alt+←/→, F5, Ctrl+L e Esc.
 import QtQuick
 import QtQuick.Window
 import QtWebEngine
@@ -35,6 +37,17 @@ Window {
     }
 
     Binding { target: controle; property: "pausado"; value: tecladoShell.aberto }
+    Binding { target: controle; property: "modoMenu"; value: janela.menuAberto }
+
+    // Zoom: as páginas são mostradas como numa tela de 1280×720 (no Full HD,
+    // 150%), para ler de longe; o menu aumenta ou diminui a partir daí.
+    property real fatorZoom: 1.0
+    readonly property real zoom: Math.max(0.5, Math.min(4, Math.max(1, janela.s) * fatorZoom))
+    function aplicarZoom() { if (Math.abs(pagina.zoomFactor - zoom) > 0.001) pagina.zoomFactor = zoom }
+    onZoomChanged: aplicarZoom()
+
+    // Aviso curto no canto (downloads).
+    function avisar(texto) { aviso.texto = texto; aviso.visible = true; fimAviso.restart() }
 
     function endereco(texto) {
         const t = texto.trim()
@@ -44,6 +57,7 @@ Window {
         if (!/\s/.test(t) && /^[^\/]+\.[a-z]{2,}(\/.*)?$/i.test(t)) return "https://" + t
         return "https://duckduckgo.com/?q=" + encodeURIComponent(t)
     }
+    function abrir(texto) { const e = endereco(String(texto)); if (e) pagina.url = e }
     function abrirEndereco() {
         editandoCampo = false
         if (!tecladoShell.pedir("Insira um endereço ou pesquise.", pagina.url.toString().startsWith("qrc:") ? "" : pagina.url.toString(), false))
@@ -54,6 +68,7 @@ Window {
         pagina.runJavaScript(`(function () {
             var e = document.activeElement; if (!e) return null;
             var t = (e.tagName || '').toLowerCase(), tipo = (e.type || '').toLowerCase();
+            if (t === 'select') return (e.multiple || e.size > 1) ? null : { lista: true };
             var texto = ['text', 'search', 'email', 'url', 'password', 'tel', 'number', ''];
             if (!(e.isContentEditable || t === 'textarea' || (t === 'input' && texto.indexOf(tipo) >= 0))) return null;
             var nome = (e.name || '').toLowerCase();
@@ -62,6 +77,7 @@ Window {
                      enviar: !!e.form && (tipo === 'search' || ['q', 'query', 'search', 's'].indexOf(nome) >= 0) };
         })()`, (r) => {
             if (!r) return
+            if (r.lista) { controle.modoLista = true; return }
             editandoCampo = true
             enviarDepois = r.enviar
             if (!tecladoShell.pedir(r.rotulo || (r.senha ? "Insira a senha." : "Insira o texto."), r.valor, r.senha)) editandoCampo = false
@@ -80,8 +96,9 @@ Window {
     readonly property var opcoesMenu: [
         { nome: "Página inicial", acao: () => pagina.url = paginaInicial },
         { nome: "Recarregar", acao: () => pagina.reload() },
-        { nome: "Aumentar o zoom", acao: () => pagina.zoomFactor = Math.min(3, pagina.zoomFactor + 0.1) },
-        { nome: "Diminuir o zoom", acao: () => pagina.zoomFactor = Math.max(0.5, pagina.zoomFactor - 0.1) },
+        { nome: "Aumentar o zoom", acao: () => janela.fatorZoom = Math.min(2.5, janela.fatorZoom + 0.1) },
+        { nome: "Diminuir o zoom", acao: () => janela.fatorZoom = Math.max(0.5, janela.fatorZoom - 0.1) },
+        { nome: "Zoom normal", acao: () => janela.fatorZoom = 1.0 },
         { nome: "Fechar o navegador", acao: () => Qt.quit() }
     ]
 
@@ -100,9 +117,13 @@ Window {
         function onBotao(nome) {
             if (janela.menuAberto) {
                 if (nome === "voltar" || nome === "mais") janela.menuAberto = false
+                else if (nome === "acima") janela.itemMenu = Math.max(0, janela.itemMenu - 1)
+                else if (nome === "abaixo") janela.itemMenu = Math.min(janela.opcoesMenu.length - 1, janela.itemMenu + 1)
                 else if (nome === "confirmar") { janela.menuAberto = false; janela.opcoesMenu[janela.itemMenu].acao() }
                 return
             }
+            // Vídeo em tela cheia: voltar sai da tela cheia.
+            if (nome === "voltar" && pagina.isFullScreen) { pagina.triggerWebAction(WebEngineView.ExitFullScreen); return }
             if (nome === "voltar" || nome === "l") { if (pagina.canGoBack) pagina.goBack() }
             else if (nome === "r") { if (pagina.canGoForward) pagina.goForward() }
             else if (nome === "cima") janela.abrirEndereco()
@@ -110,31 +131,38 @@ Window {
             else if (nome === "mais") { janela.itemMenu = 0; janela.menuAberto = true }
         }
     }
-    // No menu, o cursor não anda: o analógico/direcional escolhe a opção.
-    Timer {
-        interval: 180; repeat: true
-        running: janela.menuAberto
-        property real ultimoY: controle.cursor.y
-        onTriggered: {
-            const d = controle.cursor.y - ultimoY
-            if (Math.abs(d) > 6) janela.itemMenu = Math.max(0, Math.min(janela.opcoesMenu.length - 1, janela.itemMenu + (d > 0 ? 1 : -1)))
-            ultimoY = controle.cursor.y
-        }
-    }
+    // Teclado físico.
+    Shortcut { sequences: ["Alt+Left", StandardKey.Back]; onActivated: if (pagina.canGoBack) pagina.goBack() }
+    Shortcut { sequences: ["Alt+Right", StandardKey.Forward]; onActivated: if (pagina.canGoForward) pagina.goForward() }
+    Shortcut { sequences: ["F5", "Ctrl+R"]; onActivated: pagina.reload() }
+    Shortcut { sequences: ["Ctrl+L", "F6"]; onActivated: { barraEndereco.forceActiveFocus(); barraEndereco.selectAll() } }
+    Shortcut { sequences: ["Ctrl++", "Ctrl+="]; onActivated: janela.fatorZoom = Math.min(2.5, janela.fatorZoom + 0.1) }
+    Shortcut { sequence: "Ctrl+-"; onActivated: janela.fatorZoom = Math.max(0.5, janela.fatorZoom - 0.1) }
+    Shortcut { sequence: "Ctrl+0"; onActivated: janela.fatorZoom = 1.0 }
 
     WebEngineProfile {
         id: perfil
         storageName: "lblaunch"
-        offTheRecord: false
         httpAcceptLanguage: "pt-BR,pt;q=0.9,en;q=0.6"
         // Downloads vão para a pasta Downloads (XDG), que é o padrão do perfil.
-        onDownloadRequested: (download) => download.accept()
+        onDownloadRequested: (download) => {
+            download.accept()
+            janela.avisar("Baixando " + download.downloadFileName + "…")
+        }
+        onDownloadFinished: (download) => {
+            if (download.state === WebEngineDownloadRequest.DownloadCompleted)
+                janela.avisar(download.downloadFileName + " foi salvo em Downloads.")
+            else if (download.state === WebEngineDownloadRequest.DownloadInterrupted)
+                janela.avisar("Não foi possível baixar " + download.downloadFileName + ".")
+        }
     }
 
     // --- Barra de endereço ------------------------------------------------------
     Rectangle {
         id: barra
-        width: parent.width; height: 56 * janela.s
+        // Some com o vídeo em tela cheia.
+        width: parent.width; height: pagina.isFullScreen ? 0 : 56 * janela.s
+        visible: height > 0
         color: cores.barra
         z: 2
         Row {
@@ -171,6 +199,7 @@ Window {
                 clip: true
                 selectByMouse: true
                 onAccepted: { const e = janela.endereco(text); if (e) pagina.url = e; pagina.forceActiveFocus() }
+                Keys.onEscapePressed: { text = Qt.binding(() => pagina.url.toString().startsWith("qrc:") ? "" : pagina.url.toString()); pagina.forceActiveFocus() }
                 Text {
                     visible: !barraEndereco.text && !barraEndereco.activeFocus
                     anchors.verticalCenter: parent.verticalCenter
@@ -197,7 +226,10 @@ Window {
         onFullScreenRequested: (pedido) => pedido.accept()
         // Janelas novas (target=_blank) abrem na mesma aba.
         onNewWindowRequested: (pedido) => pagina.url = pedido.requestedUrl
-        Component.onCompleted: forceActiveFocus()
+        // O Chromium guarda o zoom por site: vale o do navegador em todos.
+        onUrlChanged: Qt.callLater(janela.aplicarZoom)
+        onLoadingChanged: Qt.callLater(janela.aplicarZoom)
+        Component.onCompleted: { janela.aplicarZoom(); forceActiveFocus() }
     }
 
     // --- Dicas ------------------------------------------------------------------
@@ -212,7 +244,8 @@ Window {
             spacing: 22 * janela.s
             Repeater {
                 model: [
-                    { b: "L", t: "Voltar" }, { b: "R", t: "Avançar" }, { b: controle.rotulos.cima, t: "Endereço" },
+                    { b: controle.rotulos.voltar, t: "Voltar" }, { b: controle.rotulos.r, t: "Avançar" },
+                    { b: controle.rotulos.esquerda, t: "Recarregar" }, { b: controle.rotulos.cima, t: "Endereço" },
                     { b: controle.rotulos.mais, t: "Menu" }, { b: controle.rotulos.confirmar, t: "Clicar" }
                 ]
                 Row {
@@ -231,12 +264,32 @@ Window {
     }
 
     // --- Cursor do controle -------------------------------------------------------
+    // Centrado no ponto do clique; contorno escuro para aparecer em página clara.
     Item {
         z: 10
         visible: controle.cursorVisivel && !janela.menuAberto
-        x: controle.cursor.x - 6; y: controle.cursor.y - 6
-        Rectangle { width: 24 * janela.s; height: 24 * janela.s; radius: width / 2; color: Qt.rgba(0.35, 0.85, 0.64, 0.35); border { color: "white"; width: 2 } }
-        Rectangle { x: (12 * janela.s) - 3; y: (12 * janela.s) - 3; width: 6; height: 6; radius: 3; color: "white" }
+        x: controle.cursor.x; y: controle.cursor.y
+        Rectangle {
+            anchors.centerIn: parent
+            width: 30 * janela.s; height: width; radius: width / 2
+            color: Qt.rgba(0.35, 0.85, 0.64, 0.30)
+            border { color: Qt.rgba(0, 0, 0, 0.55); width: 1 }
+            Rectangle { anchors.centerIn: parent; width: parent.width - 2; height: width; radius: width / 2; color: "transparent"; border { color: "white"; width: Math.max(2, 2 * janela.s) } }
+        }
+        Rectangle { anchors.centerIn: parent; width: 8 * janela.s; height: width; radius: width / 2; color: "white"; border { color: Qt.rgba(0, 0, 0, 0.6); width: 1 } }
+    }
+
+    // --- Aviso (downloads) ----------------------------------------------------------
+    Rectangle {
+        id: aviso
+        property string texto
+        visible: false
+        z: 15
+        anchors { left: parent.left; bottom: dicas.top; margins: 16 * janela.s }
+        width: textoAviso.width + 40 * janela.s; height: 52 * janela.s
+        color: "#3A3A40"
+        Text { id: textoAviso; anchors.centerIn: parent; text: aviso.texto; color: cores.texto; font.pixelSize: 16 * janela.s }
+        Timer { id: fimAviso; interval: 4000; onTriggered: aviso.visible = false }
     }
 
     // --- Menu (+) -------------------------------------------------------------------

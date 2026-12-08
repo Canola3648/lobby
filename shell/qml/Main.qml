@@ -193,17 +193,19 @@ Window {
         }
     }
 
-    // A no tile: o jogo aberto volta direto; os outros perguntam antes quem vai usar.
+    // Só um software aberto por vez. A no tile: o jogo aberto volta direto;
+    // com outro aberto, primeiro a tela de fechar o software em uso; depois
+    // (ou sem nada aberto) a pergunta de quem vai usar.
     function iniciarJogo(indice) {
         const jogo = Biblioteca.jogos[indice]
         if (!jogo) return
         if (jogo.id === Execucao.idAtivo) { irPara("jogo"); return }
-        escolhaJogo = indice
+        trocarPara(() => { escolhaJogo = indice })
     }
     function abrirJogo(indice) {
         const jogo = Biblioteca.jogos[indice]
         if (!jogo) return
-        trocarPara(jogo.nome, () => {
+        trocarPara(() => {
             if (!Execucao.iniciar(jogo.id)) return
             // O jogo vira o primeiro tile (último usado); a seleção vai junto.
             selecaoHome = "tile0"
@@ -214,30 +216,34 @@ Window {
     // Navegador (processo à parte): ocupa o lugar do jogo, como um software.
     function abrirNavegador(endereco) {
         if (Execucao.idAtivo === "lblaunch-browser" && !endereco) { irPara("jogo"); return }
-        trocarPara("o Navegador", () => { if (Execucao.iniciarNavegador(endereco ?? "")) irPara("jogo") })
+        trocarPara(() => { if (Execucao.iniciarNavegador(endereco ?? "")) irPara("jogo") })
     }
-    // Abre na hora ou, com outro software aberto, pergunta antes de fechá-lo.
-    function trocarPara(nome, abrir) {
-        if (Execucao.rodando) {
-            const ativo = Biblioteca.jogos.find(j => j.id === Execucao.idAtivo)
-            dialogo = { texto: "Fechar " + Execucao.nomeAtivo + " e abrir " + nome + "?",
-                        subtitulo: "Os dados não salvos serão perdidos.",
-                        imagem: ativo?.icone ?? "", corImagem: ativo?.cor ?? Theme.painelClaro,
-                        textoOk: "Fechar e abrir", focoNoOk: true,
-                        aoConfirmar: () => {
-                            Execucao.fechar()
-                            // Espera o anterior sair de vez antes de abrir o novo.
-                            esperarFechar.aoFechar = abrir
-                            esperarFechar.start()
-                        } }
+    // Ícone e cor do software aberto, para os diálogos.
+    function softwareAtivo() {
+        if (Execucao.idAtivo === "lblaunch-browser")
+            return { icone: "qrc:/lblaunch/icones/navegador.svg", cor: Theme.fundo }
+        const jogo = Biblioteca.jogos.find(j => j.id === Execucao.idAtivo)
+        return { icone: jogo?.icone ?? "", cor: jogo?.cor ?? Theme.fundo }
+    }
+    // Abre na hora ou, com outro software aberto, mostra antes a tela de
+    // fechar o software em uso: confirmou, fecha e abre; cancelou, nada muda.
+    function trocarPara(abrir) {
+        if (Execucao.rodando || esperarFechar.running) {
+            if (esperarFechar.running) { esperarFechar.aoFechar = abrir; return }
+            perguntarFechar(() => {
+                esperarFechar.aoFechar = abrir
+                Execucao.fechar()
+                // Espera o anterior sair de vez antes de abrir o novo.
+                esperarFechar.start()
+            })
         } else abrir()
     }
-    function fecharJogo() {
-        const jogo = Biblioteca.jogos.find(j => j.id === Execucao.idAtivo)
+    function fecharJogo() { perguntarFechar(() => Execucao.fechar()) }
+    function perguntarFechar(aoConfirmar) {
+        const ativo = softwareAtivo()
         dialogo = { texto: "Fechar o software em uso?", subtitulo: "Os dados não salvos serão perdidos.",
-                    textoOk: "Fechar", focoNoOk: true,
-                    imagem: jogo?.icone ?? "", corImagem: jogo?.cor ?? Theme.painelClaro,
-                    aoConfirmar: () => Execucao.fechar() }
+                    textoOk: "Fechar", focoNoOk: true, imagem: ativo.icone, corImagem: ativo.cor,
+                    aoConfirmar: aoConfirmar }
     }
     Timer {
         id: esperarFechar
