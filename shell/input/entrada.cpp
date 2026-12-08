@@ -1,5 +1,6 @@
 #include "entrada.h"
 
+#include <QCursor>
 #include <QGuiApplication>
 #include <QInputMethodQueryEvent>
 #include <QKeyEvent>
@@ -68,6 +69,23 @@ Entrada::Entrada(QObject *parent)
 {
     m_repeticao.setSingleShot(false);
     connect(&m_repeticao, &QTimer::timeout, this, &Entrada::repetirDirecao);
+
+    m_esconderCursor.setSingleShot(true);
+    m_esconderCursor.setInterval(5000);
+    connect(&m_esconderCursor, &QTimer::timeout, this, [this] { definirCursorVisivel(false); });
+}
+
+void Entrada::definirCursorVisivel(bool visivel)
+{
+    if (visivel == m_cursorVisivel)
+        return;
+    m_cursorVisivel = visivel;
+    // O cursor em branco vale para todas as janelas do shell (no eglfs, esconde o do KMS).
+    if (visivel)
+        QGuiApplication::restoreOverrideCursor();
+    else
+        QGuiApplication::setOverrideCursor(QCursor(Qt::BlankCursor));
+    emit cursorVisivelChanged();
 }
 
 Entrada *Entrada::instancia()
@@ -75,6 +93,7 @@ Entrada *Entrada::instancia()
     static Entrada *unica = [] {
         auto *e = new Entrada(qApp);
         qApp->installEventFilter(e);
+        e->m_esconderCursor.start();
         return e;
     }();
     return unica;
@@ -299,6 +318,8 @@ bool Entrada::eventFilter(QObject *obj, QEvent *evento)
         if (pos != m_posMouse) {
             m_posMouse = pos;
             ++m_movimentosMouse;
+            definirCursorVisivel(true);
+            m_esconderCursor.start();
             emit atividade();
         }
         return false;

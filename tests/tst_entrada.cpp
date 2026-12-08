@@ -1,6 +1,8 @@
 // Regras de entrada: confirmar/voltar por família, glifos e prioridade do controle.
 #include <QSignalSpy>
 #include <QTest>
+#include <QCursor>
+#include <QGuiApplication>
 #include <QWindow>
 
 #include "entrada.h"
@@ -95,6 +97,24 @@ private slots:
         QCOMPARE(acoes.count(), 1);
         QCOMPARE(acoes.at(0).at(0).value<Entrada::Acao>(), Entrada::Confirmar);
         QCOMPARE(e.dispositivo(), Entrada::Xbox);
+        qApp->removeEventFilter(&e);
+    }
+
+    void cursorSomeParadoEVoltaAoMexer()
+    {
+        Entrada e(nullptr);
+        e.setTempoEsconderCursor(200);
+        QWindow janela;
+        janela.resize(200, 200);
+        janela.show();
+        qApp->installEventFilter(&e);
+        QTest::mouseMove(&janela, QPoint(10, 10));
+        QVERIFY(e.cursorVisivel());
+        QTRY_VERIFY_WITH_TIMEOUT(!e.cursorVisivel(), 1000);
+        QCOMPARE(QGuiApplication::overrideCursor()->shape(), Qt::BlankCursor);
+        QTest::mouseMove(&janela, QPoint(50, 60));
+        QVERIFY(e.cursorVisivel());
+        QVERIFY(!QGuiApplication::overrideCursor());
         qApp->removeEventFilter(&e);
     }
 

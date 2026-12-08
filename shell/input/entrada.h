@@ -28,6 +28,8 @@ class Entrada : public QObject
     Q_PROPERTY(Layout layoutForcado READ layoutForcado WRITE setLayoutForcado NOTIFY layoutForcadoChanged)
     // Glifos das dicas do rodapé, pelas chaves do mockup: A, B, X, Y, +, L, R.
     Q_PROPERTY(QVariantMap glifos READ glifos NOTIFY glifosChanged)
+    // O cursor some depois de alguns segundos parado e volta ao mexer o mouse.
+    Q_PROPERTY(bool cursorVisivel READ cursorVisivel NOTIFY cursorVisivelChanged)
 
 public:
     enum Acao {
@@ -88,6 +90,10 @@ public:
     // de um cursor parado).
     quint64 movimentosMouse() const { return m_movimentosMouse; }
 
+    bool cursorVisivel() const { return m_cursorVisivel; }
+    // Tempo parado até esconder o cursor (padrão 5 s).
+    void setTempoEsconderCursor(int ms) { m_esconderCursor.setInterval(ms); }
+
 signals:
     void acionada(Entrada::Acao acao);
     // Qualquer uso (botão, tecla, mouse). Serve para o bloqueio por inatividade.
@@ -96,6 +102,7 @@ signals:
     void controlesChanged();
     void layoutForcadoChanged();
     void glifosChanged();
+    void cursorVisivelChanged();
 
 protected:
     bool eventFilter(QObject *obj, QEvent *evento) override;
@@ -114,5 +121,8 @@ private:
     Acao m_direcaoSegurada = Nenhuma;
     int m_controleSegurando = -1;
     quint64 m_movimentosMouse = 0;
+    void definirCursorVisivel(bool visivel);
+    QTimer m_esconderCursor;
+    bool m_cursorVisivel = true;
     QPointF m_posMouse;
 };
