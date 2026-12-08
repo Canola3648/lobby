@@ -428,6 +428,38 @@ TestCase {
         tryCompare(janela, "tela", "home")
     }
 
+    function test_novidades() {
+        const janela = createTemporaryObject(componenteMain, null)
+        janela.tela = "home"
+        waitForRendering(janela.contentItem)
+        findChild(janela.contentItem, "telaHome").abrirAtalho("novidades", "Novidades")
+        tryCompare(janela, "tela", "novidades")
+        const tela = findChild(janela.contentItem, "telaNovidades")
+        verify(tela.itens.length >= 4)   // o canal do Aspis vem junto
+        tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "noticia0")
+        Entrada.acionar(Entrada.Confirmar)
+        compare(tela.modo, "noticia")
+        compare(findChild(tela, "tituloNoticia").text, tela.itens[0].titulo)
+        Entrada.acionar(Entrada.Voltar)
+        compare(tela.modo, "lista")
+        tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "noticia0")
+        // Lista de canais: A deixa de seguir o canal do Aspis.
+        Entrada.acionar(Entrada.AcaoY)
+        compare(tela.modo, "canais")
+        tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "canal_aspis")
+        const antes = tela.itens.length
+        Entrada.acionar(Entrada.Confirmar)
+        verify(tela.itens.length < antes)
+        // A lista se refaz; a seleção volta para o mesmo canal.
+        tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "canal_aspis" && MotorFoco.atual.modelData.seguindo === false)
+        Entrada.acionar(Entrada.Confirmar)
+        compare(tela.itens.length, antes)
+        Entrada.acionar(Entrada.Voltar)
+        compare(tela.modo, "lista")
+        Entrada.acionar(Entrada.Voltar)
+        tryCompare(janela, "tela", "home")
+    }
+
     function test_galeria() {
         const janela = createTemporaryObject(componenteMain, null)
         janela.tela = "home"

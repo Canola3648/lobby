@@ -26,6 +26,7 @@ qt_add_qml_module(aspis_shell_ui
         backends/usuarios.h backends/usuarios.cpp
         backends/capturas.h backends/capturas.cpp
         backends/galeria.h backends/galeria.cpp
+        backends/novidades.h backends/novidades.cpp
         ../launcher/biblioteca.h ../launcher/biblioteca.cpp
         ../launcher/execucao.h ../launcher/execucao.cpp
     QML_FILES
@@ -62,6 +63,7 @@ qt_add_qml_module(aspis_shell_ui
         qml/secoes/SecaoUsuarios.qml
         qml/TelaUsuario.qml
         qml/TelaControles.qml
+        qml/TelaNovidades.qml
         qml/perfil/EditarApelido.qml
         qml/perfil/PerfilPerfil.qml
         qml/perfil/PerfilAmigos.qml
@@ -98,10 +100,10 @@ target_include_directories(aspis_shell_ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${C
 find_package(PkgConfig REQUIRED)
 find_package(PolkitQt6-1 REQUIRED)
 pkg_check_modules(LIBDRM REQUIRED IMPORTED_TARGET libdrm)
-target_link_libraries(aspis_shell_ui PUBLIC Qt6::Quick Qt6::DBus PkgConfig::LIBDRM PolkitQt6-1::Agent util crypt)
+target_link_libraries(aspis_shell_ui PUBLIC Qt6::Quick Qt6::DBus Qt6::Network PkgConfig::LIBDRM PolkitQt6-1::Agent util crypt)
 
 # Ícones e desenhos próprios do Aspis (assets/), em qrc:/aspis/...
-file(GLOB aspis_svgs CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/assets/*/*.svg")
+file(GLOB aspis_svgs CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/assets/*/*.svg" "${PROJECT_SOURCE_DIR}/assets/*/*.json")
 qt_add_resources(aspis_shell_ui "aspis_assets"
     PREFIX "/aspis"
     BASE "${PROJECT_SOURCE_DIR}/assets"
