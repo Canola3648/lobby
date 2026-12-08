@@ -1,0 +1,57 @@
+#!/bin/sh
+# aspis-autologin: entra direto no Aspis pelo tty1, sem tela de login.
+#
+#   aspis-autologin ativar USUARIO   liga o login automático no tty1
+#   aspis-autologin desativar        volta ao login normal
+#   aspis-autologin estado           mostra se está ligado e para quem
+#
+# Precisa de root. Para sair do Aspis para um terminal: Ctrl+Alt+F2.
+set -eu
+
+DROPIN_DIR=/etc/systemd/system/getty@tty1.service.d
+DROPIN="$DROPIN_DIR/aspis-autologin.conf"
+MARCA=/etc/aspis/autologin
+
+uso() {
+    echo "uso: aspis-autologin ativar USUARIO | desativar | estado" >&2
+    exit 2
+}
+
+precisa_root() {
+    [ "$(id -u)" -eq 0 ] || { echo "aspis-autologin: rode como root (sudo)." >&2; exit 1; }
+}
+
+case "${1:-}" in
+    ativar)
+        [ -n "${2:-}" ] || uso
+        precisa_root
+        usuario=$2
+        id "$usuario" >/dev/null 2>&1 || { echo "aspis-autologin: usuário '$usuario' não existe." >&2; exit 1; }
+        mkdir -p "$DROPIN_DIR" /etc/aspis
+        cat > "$DROPIN" <<FIM
+# Criado por aspis-autologin. Remova com: aspis-autologin desativar
+[Service]
+ExecStart=
+ExecStart=-/sbin/agetty --autologin $usuario --noclear %I \$TERM
+FIM
+        echo "$usuario" > "$MARCA"
+        systemctl daemon-reload
+        echo "Login automático no Aspis ligado para '$usuario'. Vale a partir do próximo boot"
+        echo "(ou agora, com: systemctl restart getty@tty1)."
+        ;;
+    desativar)
+        precisa_root
+        rm -f "$DROPIN" "$MARCA"
+        rmdir "$DROPIN_DIR" 2>/dev/null || true
+        systemctl daemon-reload
+        echo "Login automático no Aspis desligado."
+        ;;
+    estado)
+        if [ -f "$MARCA" ]; then
+            echo "ligado para $(cat "$MARCA")"
+        else
+            echo "desligado"
+        fi
+        ;;
+    *) uso ;;
+esac

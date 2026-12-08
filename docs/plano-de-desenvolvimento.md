@@ -4,7 +4,7 @@ Versão online (com diagrama de arquitetura): https://claude.ai/artifact/5gaCQU2
 
 ## Arquitetura
 
-- **aspis-session:** no boot, checa a GPU. Com Vulkan, sobe o gamescope; sem Vulkan, o cage. Depois inicia o shell dentro dele.
+- **aspis-session:** sobe o cage e inicia o shell dentro dele, em qualquer PC. O gamescope não existe no Debian 13; quando instalado e com Vulkan completo, é usado só por jogo, pelo launcher. Entrada: sessão "Aspis" na tela de login da distro ou login automático no tty1 (`aspis-autologin ativar USUARIO`).
 - **aspis-shell (Qt 6 + QML):** telas QML; entrada (motor de foco, SDL2, teclado, mouse, glifos por controle); backends (ponte D-Bus com os serviços); launcher (lista e abre jogos e apps dentro da mesma camada gráfica).
 - **Serviços do sistema:** NetworkManager, PipeWire, BlueZ, UPower e logind, polkit.
 - **Jogos e apps:** Steam (só x64), Flatpak, emuladores, jogos nativos.

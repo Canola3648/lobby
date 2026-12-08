@@ -16,7 +16,7 @@ Leia também:
 | Base | Debian (amd64 e arm64) |
 | Interface | Qt 6 + QML, lógica em C++20 |
 | Build | CMake |
-| Camada gráfica | gamescope por padrão; cage em PCs fracos/sem Vulkan (detecção automática no boot) |
+| Camada gráfica | cage para o ambiente em todos os PCs (o gamescope não existe no Debian 13); gamescope opcional por jogo, só se instalado e com Vulkan completo. Mais tarde o shell vira o próprio compositor (QtWaylandCompositor) |
 | Controles | SDL2 (tipo/família do controle, rótulos dos botões) |
 | Serviços | NetworkManager, PipeWire, BlueZ, UPower e logind, via QtDBus |
 | Permissões | polkit; o shell é o agente de autenticação (polkit-qt) |
@@ -50,7 +50,7 @@ aspis/
 │   ├── components/ # tiles, botões redondos, rodapé, linhas de configuração, diálogos, ícone de usuário
 │   ├── input/      # motor de foco, SDL2, teclado, mouse, glifos por dispositivo
 │   └── backends/   # NetworkManager, BlueZ, PipeWire, UPower, logind, polkit
-├── session/      # aspis-session: escolhe gamescope ou cage e inicia o shell
+├── session/      # aspis-session (cage + shell), aspis-autologin (entrada direta pelo tty1)
 ├── launcher/     # lista e abre jogos e apps
 ├── browser/      # aspis-browser (QtWebEngine)
 ├── assets/       # ícones, sons, fontes, glifos próprios
@@ -63,7 +63,7 @@ aspis/
 
 ## Próximo passo
 
-Fases 0 e 1 concluídas. Fase 2: `TelaBloqueio`, `TelaHome`, `DialogoEnergia` e backends em `shell/backends/` (EstadoSistema: hora/rede/bateria via NetworkManager e UPower, com /sys de reserva; Usuario). `aspis-shell --tela=home` pula o bloqueio. Fase 1 (entrada e foco): `shell/input/` tem a Entrada (ações, dispositivo, glifos), o MotorFoco (navegação pela posição) e o backend SDL2; tela de teste em `shell/qml/TelaTeste.qml`. Rodar no monitor: `scripts/rodar-no-monitor.sh`. Depois, fase 3: sessão do sistema e primeiro boot.
+Fases 0 a 3 concluídas no código (fase 3: primeiro boot, teclado virtual, `aspis-session`, `aspis-autologin`, `debian/`). Ficam para o final, a pedido do usuário: gerar os .deb (precisa de debhelper), instalar e testar a entrada direta pelo tty1. Fase 4: Configurações (16 seções ligadas aos serviços reais). `aspis-shell --tela=home` pula o bloqueio. Rodar no monitor: `scripts/rodar-no-monitor.sh`.
 
 ## Repositório e build
 

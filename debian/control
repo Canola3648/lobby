@@ -28,8 +28,8 @@ Depends: ${misc:Depends}, aspis-shell (= ${binary:Version}), cage
 Recommends: vulkan-tools
 Suggests: gamescope
 Description: Aspis - sessão do sistema
- Sessão "Aspis" para a tela de login da distribuição. Detecta a GPU e
- abre o Aspis no gamescope (Vulkan completo) ou no cage.
+ Sessão "Aspis" para a tela de login da distribuição, rodando no cage.
+ Inclui aspis-autologin, que liga a entrada direta no Aspis pelo tty1.
 
 Package: aspis-data
 Architecture: all

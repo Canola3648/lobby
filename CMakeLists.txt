@@ -28,4 +28,7 @@ endif()
 include(GNUInstallDirs)
 install(PROGRAMS session/aspis-session DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES session/aspis.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/wayland-sessions)
+# Login automático no tty1 (opcional, ligado com "aspis-autologin ativar USUARIO").
+install(PROGRAMS session/aspis-autologin DESTINATION ${CMAKE_INSTALL_SBINDIR})
+install(FILES session/aspis-perfil.sh DESTINATION ${CMAKE_INSTALL_SYSCONFDIR}/profile.d RENAME aspis.sh)
 install(DIRECTORY assets/ DESTINATION ${CMAKE_INSTALL_DATADIR}/aspis)

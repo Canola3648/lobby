@@ -1,15 +1,15 @@
 #!/bin/sh
 # aspis-session: inicia a sessão Aspis.
 #
-# Escolhe a camada gráfica e abre o aspis-shell dentro dela:
-#   - gamescope, se estiver instalado e a GPU tiver Vulkan de verdade
-#     (driver com conformidade certificada, não llvmpipe);
-#   - cage nos demais casos (PCs fracos, GPUs sem Vulkan, ARM sem Vulkan).
-# ASPIS_CAMADA=cage|gamescope força a escolha. "aspis-session --detectar"
-# só mostra a escolha e o motivo.
+# O ambiente roda sempre no cage (leve, funciona em qualquer GPU com
+# OpenGL ES). O gamescope não existe no Debian 13; quando estiver instalado
+# e a GPU tiver Vulkan de verdade, ele é usado por jogo, pelo launcher, e
+# não pela sessão. ASPIS_CAMADA=gamescope ainda força a sessão inteira no
+# gamescope, para testes. "aspis-session --detectar" mostra a escolha, o
+# motivo e se o gamescope por jogo está disponível.
 set -u
 
-SHELL_ASPIS="${ASPIS_SHELL:-/usr/bin/aspis-shell}"
+SHELL_ASPIS="${ASPIS_SHELL:-$(command -v aspis-shell || echo /usr/bin/aspis-shell)}"
 
 vulkan_de_verdade() {
     command -v vulkaninfo >/dev/null 2>&1 || return 1
@@ -23,17 +23,24 @@ vulkan_de_verdade() {
 detectar() {
     if [ -n "${ASPIS_CAMADA:-}" ]; then
         echo "$ASPIS_CAMADA forçado por ASPIS_CAMADA"
-    elif ! command -v gamescope >/dev/null 2>&1; then
-        echo "cage gamescope não está instalado"
-    elif vulkan_de_verdade; then
-        echo "gamescope GPU com Vulkan completo"
     else
-        echo "cage GPU sem Vulkan completo"
+        echo "cage padrão do ambiente"
+    fi
+}
+
+gamescope_por_jogo() {
+    if ! command -v gamescope >/dev/null 2>&1; then
+        echo "não (gamescope não está instalado)"
+    elif vulkan_de_verdade; then
+        echo "sim"
+    else
+        echo "não (GPU sem Vulkan completo)"
     fi
 }
 
 if [ "${1:-}" = "--detectar" ]; then
     detectar
+    echo "gamescope por jogo: $(gamescope_por_jogo)"
     exit 0
 fi
 
