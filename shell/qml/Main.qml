@@ -143,7 +143,7 @@ Window {
     }
     onTelaChanged: {
         if (tela === "jogo" && compositor) Qt.callLater(compositor.focarJogo)
-        talvezPedirSenhaOnline()
+        talvezConectarOnline()
     }
     Connections {
         target: janela.compositor
@@ -313,7 +313,8 @@ Window {
             }
         }
 
-        // Entrar no Serviço online: senha do usuário, uma vez por boot.
+        // Serviço online: cofre criado antes com a senha do Linux pede essa
+        // senha uma única vez; depois abre sozinho, com a chave guardada.
         Loader {
             anchors.fill: parent
             active: janela.pedindoSenhaOnline && !AgentePolkit.pedindo
@@ -321,21 +322,17 @@ Window {
             sourceComponent: CartaoSenha {
                 id: cartaoOnline
                 objectName: "cartaoSenhaOnline"
-                titulo: janela.senhaAntigaOnline ? "Senha antiga" : "Serviço online"
-                mensagem: janela.senhaAntigaOnline
-                          ? "A senha deste usuário mudou. Digite a senha antiga uma vez para atualizar o seu cofre de conversas."
-                          : Social.cofreExiste ? "Entre para ficar online e conversar com seus amigos."
-                                               : "Para conversar com seus amigos, entre com a senha deste usuário. Ela também protege o seu cofre de conversas."
-                instrucao: janela.senhaAntigaOnline ? "" : "Digite a senha de " + Usuario.login + "."
-                pergunta: janela.senhaAntigaOnline ? "Insira a senha antiga." : "Insira a sua senha."
+                titulo: "Serviço online"
+                mensagem: "O seu cofre de conversas foi criado com a senha deste usuário. Digite essa senha uma última vez: depois disso o Lobby conecta sozinho."
+                instrucao: "Digite a senha de " + Usuario.login + "."
+                pergunta: "Insira a sua senha."
                 textoCancelar: "Agora não"
                 conferindo: Social.abrindo
-                onEnviada: (senha) => janela.senhaAntigaOnline ? Social.entrarComSenhaAntiga(senha) : Social.entrar(senha)
-                onCancelada: { janela.pedindoSenhaOnline = false; janela.senhaAntigaOnline = false }
+                onEnviada: (senha) => Social.entrarComSenhaAntiga(senha)
+                onCancelada: janela.pedindoSenhaOnline = false
                 Connections {
                     target: Social
                     function onSenhaErrada(mensagem) { cartaoOnline.errou(mensagem) }
-                    function onPrecisaSenhaAntiga() { janela.senhaAntigaOnline = true; cartaoOnline.limpar() }
                 }
             }
         }
@@ -497,25 +494,25 @@ Window {
     }
 
     // --- Serviço online ------------------------------------------------------
-    // A senha do usuário abre o cofre do TermChat: o cartão aparece sozinho
-    // uma vez por boot, ao chegar na Home; "Agora não" deixa offline até a
-    // Página do usuário pedir de novo.
+    // O Serviço online conecta sozinho a partir da primeira chegada na Home
+    // (e de novo sempre que o termchatd voltar trancado, ex.: reiniciou).
+    property bool onlineLiberado: false
     property bool pedindoSenhaOnline: false
     Binding { target: Entrada; property: "cartaoAberto"; value: AgentePolkit.pedindo || janela.pedindoSenhaOnline }
-    property bool senhaAntigaOnline: false
-    function talvezPedirSenhaOnline() {
-        if (tela !== "home" || Social.estado !== "trancado" || Social.jaPerguntouNesteBoot()) return
-        Social.marcarPerguntado()
-        pedindoSenhaOnline = true
+    function talvezConectarOnline() {
+        if (tela === "home") onlineLiberado = true
+        if (onlineLiberado && Social.estado === "trancado") Social.conectar()
     }
     Connections {
         target: Social
         function onEstadoChanged() {
             if (Social.estado !== "trancado") janela.pedindoSenhaOnline = false
-            janela.talvezPedirSenhaOnline()
+            janela.talvezConectarOnline()
         }
-        function onEntradaPedida() { if (Social.estado === "trancado") janela.pedindoSenhaOnline = true }
-        function onEntrou() { janela.pedindoSenhaOnline = false; janela.senhaAntigaOnline = false }
+        function onEntradaPedida() { if (Social.estado === "trancado") Social.conectar() }
+        // Só quando a Home já apareceu: o cartão nunca cobre o bloqueio.
+        function onPrecisaSenhaAntiga() { if (janela.onlineLiberado) janela.pedindoSenhaOnline = true }
+        function onEntrou() { janela.pedindoSenhaOnline = false }
     }
 
     // --- Captura de tela -----------------------------------------------------
@@ -556,6 +553,10 @@ Window {
         target: Capturas
         function onSalva(arquivo) { avisoCaptura.mostrar(arquivo, "Captura de tela salva em Imagens.") }
         function onFalhou(mensagem) { avisoCaptura.mostrar("", mensagem) }
+    }
+    Connections {
+        target: EstadoSistema
+        function onEnergiaFalhou(mensagem) { avisoCaptura.mostrar("", mensagem) }
     }
     // Aviso rápido no canto, por cima de tudo (no tamanho do palco).
     Item {

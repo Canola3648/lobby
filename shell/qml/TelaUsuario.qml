@@ -12,11 +12,12 @@ TelaConfiguracoes {
     secoes: [
         { id: "perfil", nome: "Perfil" },
         { id: "amigos", nome: "Lista de amigos" },
+        { id: "conversas", nome: "Conversas" },
         { id: "populares", nome: "Populares" },
         { id: "convites", nome: "Convites para jogar online" },
         { id: "sugestoes", nome: "Sugestões de amizade" },
         { id: "adicionar", nome: "Adicionar amigo" },
         { id: "configuracoes", nome: "Configurações de usuário" }
     ]
-    divisorias: [0, 5]
+    divisorias: [0, 6]
 }

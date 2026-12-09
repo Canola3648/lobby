@@ -4,10 +4,12 @@
 // por pedido/evento (third_party/termchat/docs/DAEMON.md). Assim um problema
 // no chat não derruba o compositor, e o Tor continua ligado se o shell reiniciar.
 //
-// O cofre do TermChat tem o nome do login do Linux e abre com a senha do
-// usuário. O ID do usuário (LB-...) passa a ser derivado da chave do cofre.
+// O cofre do TermChat ("lobby") abre sozinho ao chegar na Home, com uma
+// chave aleatória guardada num arquivo que só o usuário lê (0600), como uma
+// chave SSH sem senha. O ID do usuário (LB-...) é derivado da chave do cofre.
 #pragma once
 
+#include <QColor>
 #include <QHash>
 #include <QJsonObject>
 #include <QLocalSocket>
@@ -66,16 +68,13 @@ public:
     // Só testes: o termchatd --teste-direto responde a porta onde escuta.
     int portaDireta() const { return m_portaDireta; }
 
-    // Abre o cofre com a senha do usuário (cria na primeira vez).
-    // Confere a senha no sistema (unix_chkpwd, o mesmo do PAM) e abre o cofre.
-    // Se a senha do Linux mudou desde a criação do cofre, pede a antiga
-    // (precisaSenhaAntiga) e troca a do cofre com entrarComSenhaAntiga.
-    Q_INVOKABLE void entrar(const QString &senha);
+    // Abre o cofre com a chave guardada (cria cofre e chave na primeira vez).
+    // Cofre criado antes com a senha do Linux (sem a chave): pede essa senha
+    // uma única vez (precisaSenhaAntiga) e entrarComSenhaAntiga troca a senha
+    // do cofre pela chave.
+    Q_INVOKABLE void conectar();
     Q_INVOKABLE void entrarComSenhaAntiga(const QString &antiga);
-    // Pedir a senha uma vez por boot: a marca fica em XDG_RUNTIME_DIR (memória).
-    Q_INVOKABLE bool jaPerguntouNesteBoot() const;
-    Q_INVOKABLE void marcarPerguntado();
-    // Alguma tela pede o cartão de senha do Serviço online (o Main mostra).
+    // Alguma tela pede para ficar online (o Main conecta).
     Q_INVOKABLE void pedirEntrada() { emit entradaPedida(); }
     Q_INVOKABLE void sair();
     // nome: como o amigo aparece aqui até ele mandar o perfil (o TermChat exige um).
@@ -88,11 +87,24 @@ public:
     Q_INVOKABLE void pedirHistorico(const QString &id, int maximo = 100);
     Q_INVOKABLE void marcarLido(const QString &id);
     Q_INVOKABLE QVariantMap amigo(const QString &id) const;
+    // Trocar IDs sem digitar 113 caracteres no controle: o meu vai para um
+    // .txt em Downloads; os .txt de Downloads com um ID tc1: viram opções.
+    Q_INVOKABLE QString exportarMeuId();
+    // [{ arquivo, nome, id }] (nome = o do arquivo, sem "ID do Lobby - " e .txt)
+    Q_INVOKABLE QVariantList idsNosDownloads() const;
+    Q_INVOKABLE static QString extrairId(const QString &texto);
+    // Cor do círculo do amigo (o perfil com avatar chega na Fase 4).
+    Q_INVOKABLE static QColor corDoAmigo(const QString &id);
 
     // "LB-0000-0000-0000" a partir da chave de identidade (hex).
     static QString idCurto(const QString &chaveHex);
     // Senha do cofre a partir da senha do usuário (o cofre exige 8 caracteres).
+    // Só para abrir cofres antigos, criados com a senha do Linux.
     static QString senhaDoCofre(const QString &senha);
+    // Arquivo da chave do cofre ($XDG_DATA_HOME/lblaunch/online/chave-do-cofre).
+    static QString arquivoDaChave();
+    // Lê a chave; sem arquivo e com criar, gera 32 bytes aleatórios e grava (0600).
+    static QString chaveDoCofre(bool criar);
     static QString caminhoDoSocket();
 
 signals:
@@ -124,9 +136,8 @@ private:
     void setAbrindo(bool a);
     void erroDoPedido(const QJsonObject &resp);
     void lembrarChave(const QString &chaveHex);
-    void conferirSenha(const QString &senha, std::function<void(bool ok, bool conferiu)> fim);
-    void abrirCofre(const QString &senha, bool senhaConferida);
-    QString m_senhaNova; // senha do sistema conferida, esperando a antiga do cofre
+    void abrirCofre(const QString &chave);
+    void depoisDeAbrir(const QJsonObject &r);
 
     QString m_caminho;
     QLocalSocket m_socket;

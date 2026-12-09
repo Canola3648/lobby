@@ -74,6 +74,8 @@ qt_add_qml_module(lblaunch_ui
         qml/perfil/EditarApelido.qml
         qml/perfil/PerfilPerfil.qml
         qml/perfil/PerfilAmigos.qml
+        qml/perfil/PerfilConversas.qml
+        qml/perfil/Conversa.qml
         qml/perfil/PerfilPopulares.qml
         qml/perfil/PerfilConvites.qml
         qml/perfil/PerfilSugestoes.qml
@@ -99,6 +101,9 @@ qt_add_qml_module(lblaunch_ui
         components/LinhaPreferencia.qml
         components/TituloGrupo.qml
         components/Mensagem.qml
+        components/AvatarAmigo.qml
+        components/LinhaAmigo.qml
+        components/SemOnline.qml
         components/PainelEscolha.qml
         components/DialogoConfirmacao.qml
 )

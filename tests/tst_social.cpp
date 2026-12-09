@@ -1,6 +1,8 @@
 // Serviço online contra dois termchatd de verdade em modo direto (sem Tor):
-// entrar com a senha, ID LB- derivado da chave, pedido de amizade, aceitar,
+// conectar com a chave guardada, ID LB- derivado da chave, pedido de amizade, aceitar,
 // presença e mensagem com acentos. O caminho do termchatd vem do CMake.
+#include <QFile>
+#include <QFileInfo>
 #include <QProcess>
 #include <QSignalSpy>
 #include <QTemporaryDir>
@@ -61,8 +63,8 @@ private slots:
     {
         // O perfil (Usuario) nunca deve ir para o ~/.config de verdade.
         qputenv("XDG_CONFIG_HOME", m_dir.filePath(QStringLiteral("config")).toUtf8());
-        // As senhas aqui são de teste: quem confere é o cofre.
-        qputenv("LBLAUNCH_SEM_CHKPWD", "1");
+        // A chave do cofre também fica na pasta do teste.
+        qputenv("XDG_DATA_HOME", m_dir.filePath(QStringLiteral("dados")).toUtf8());
     }
 
     void cleanupTestCase()
@@ -107,48 +109,64 @@ private slots:
         QTRY_COMPARE(b.estado(), QStringLiteral("trancado"));
         QVERIFY(!a.cofreExiste());
 
-        // Primeira vez cria o cofre; a senha curta do Linux também serve.
+        // Primeira vez cria o cofre e a chave (só o usuário lê), sem senha.
+        QVERIFY(!QFile::exists(Social::arquivoDaChave()));
         QSignalSpy entrouA(&a, &Social::entrou), erradaA(&a, &Social::senhaErrada);
-        a.entrar(QStringLiteral("abc"));
+        a.conectar();
         QVERIFY(entrouA.wait(15000));
         QVERIFY(a.cofreExiste());
         QTRY_COMPARE(a.estado(), QStringLiteral("online"));
         QVERIFY(a.meuId().startsWith(QStringLiteral("tc1:")));
         QCOMPARE(Usuario::instancia()->idUsuario(), Social::idCurto(a.minhaChave()));
+        const QString chave = Social::chaveDoCofre(false);
+        QCOMPARE(chave.size(), 43);
+        const auto outros = QFile::ReadGroup | QFile::WriteGroup | QFile::ExeGroup | QFile::ReadOther | QFile::WriteOther | QFile::ExeOther;
+        QCOMPARE(QFile::permissions(Social::arquivoDaChave()) & outros, QFileDevice::Permissions());
+        QCOMPARE(QFile::permissions(QFileInfo(Social::arquivoDaChave()).absolutePath()) & outros, QFileDevice::Permissions());
 
-        // Trancar e abrir de novo: senha errada falha, a certa abre.
+        // Trancar e conectar de novo: abre sozinho com a mesma chave.
         a.sair();
         QTRY_COMPARE(a.estado(), QStringLiteral("trancado"));
-        a.entrar(QStringLiteral("errada"));
-        QVERIFY(erradaA.wait(15000));
-        QCOMPARE(erradaA.last().at(0).toString(), QStringLiteral("Senha incorreta. Tente de novo."));
-        a.entrar(QStringLiteral("abc"));
+        a.conectar();
         QVERIFY(entrouA.wait(15000));
+        QCOMPARE(Social::chaveDoCofre(false), chave);
 
-        // A senha do sistema mudou depois de criar o cofre: pede a antiga uma vez
-        // e o cofre passa a abrir com a nova.
+        // Cofre antigo, criado com a senha do Linux (sem a chave): pede a
+        // senha uma vez e passa a abrir com uma chave nova.
         a.sair();
         QTRY_COMPARE(a.estado(), QStringLiteral("trancado"));
-        qputenv("LBLAUNCH_SENHA_SISTEMA_TESTE", "senha-nova");
-        const int erros = erradaA.count();
-        a.entrar(QStringLiteral("abc"));                 // o sistema não aceita mais a antiga
-        QTRY_COMPARE(erradaA.count(), erros + 1);
+        QVERIFY(QFile::remove(Social::arquivoDaChave()));
         QSignalSpy antiga(&a, &Social::precisaSenhaAntiga);
-        a.entrar(QStringLiteral("senha-nova"));
-        QVERIFY(antiga.wait(15000));
+        a.conectar();
+        QCOMPARE(antiga.count(), 1);
         a.entrarComSenhaAntiga(QStringLiteral("errada"));
         QVERIFY(erradaA.wait(15000));
-        QCOMPARE(erradaA.last().at(0).toString(), QStringLiteral("A senha antiga não confere."));
-        a.entrarComSenhaAntiga(QStringLiteral("abc"));
+        QCOMPARE(erradaA.last().at(0).toString(), QStringLiteral("A senha não confere. Tente de novo."));
+        a.entrarComSenhaAntiga(chave);
         QVERIFY(entrouA.wait(15000));
+        const QString nova = Social::chaveDoCofre(false);
+        QVERIFY(!nova.isEmpty() && nova != chave);
         a.sair();
         QTRY_COMPARE(a.estado(), QStringLiteral("trancado"));
-        a.entrar(QStringLiteral("senha-nova"));
+        a.conectar();
         QVERIFY(entrouA.wait(15000));
-        qunsetenv("LBLAUNCH_SENHA_SISTEMA_TESTE");
+
+        // Chave que não abre o cofre (ex.: arquivo trocado): também pede a senha.
+        a.sair();
+        QTRY_COMPARE(a.estado(), QStringLiteral("trancado"));
+        {
+            QFile f(Social::arquivoDaChave());
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(QByteArray(43, 'x'));
+        }
+        a.conectar();
+        QVERIFY(antiga.wait(15000));
+        QVERIFY(a.estado() == QStringLiteral("trancado"));
+        a.entrarComSenhaAntiga(nova);
+        QVERIFY(entrouA.wait(15000));
 
         QSignalSpy entrouB(&b, &Social::entrou);
-        b.entrar(QStringLiteral("senha-da-bia"));
+        b.conectar();
         QVERIFY(entrouB.wait(15000));
         QTRY_COMPARE(b.estado(), QStringLiteral("online"));
 

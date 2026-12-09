@@ -61,7 +61,7 @@ Column {
                 id: linhaOnline
                 objectName: "linhaOnline"
                 width: parent.width; height: 56
-                // Desconectado: A pede a senha para entrar.
+                // Desconectado: A conecta de novo.
                 onConfirmado: if (Social.estado === "trancado") Social.pedirEntrada()
                 Rectangle {
                     anchors.fill: parent
