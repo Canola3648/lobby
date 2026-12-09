@@ -8,7 +8,7 @@ target_compile_definitions(tst_lblaunch PRIVATE
 add_test(NAME tst_lblaunch COMMAND tst_lblaunch)
 # Sem tela: roda com a plataforma offscreen e o renderizador por software.
 set_tests_properties(tst_lblaunch PROPERTIES
-    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;LBLAUNCH_SEM_POLKIT=1;LBLAUNCH_SEM_SOCIAL=1;LBLAUNCH_NOVIDADES_SEM_REDE=1;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/config-teste;XDG_DATA_HOME=${CMAKE_CURRENT_BINARY_DIR}/dados-teste;XDG_DATA_DIRS=${CMAKE_CURRENT_SOURCE_DIR}/dados;XDG_STATE_HOME=${CMAKE_CURRENT_BINARY_DIR}/estado-teste;LBLAUNCH_PASTA_CAPTURAS=${CMAKE_CURRENT_BINARY_DIR}/config-teste/capturas")
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;LBLAUNCH_SEM_POLKIT=1;LBLAUNCH_SEM_ENERGIA=1;LBLAUNCH_SEM_SOCIAL=1;LBLAUNCH_NOVIDADES_SEM_REDE=1;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/config-teste;XDG_DATA_HOME=${CMAKE_CURRENT_BINARY_DIR}/dados-teste;XDG_DATA_DIRS=${CMAKE_CURRENT_SOURCE_DIR}/dados;XDG_STATE_HOME=${CMAKE_CURRENT_BINARY_DIR}/estado-teste;LBLAUNCH_PASTA_CAPTURAS=${CMAKE_CURRENT_BINARY_DIR}/config-teste/capturas")
 # Configuração limpa a cada execução (primeiro boot, perfil).
 add_test(NAME limpar_config COMMAND ${CMAKE_COMMAND} -E rm -rf ${CMAKE_CURRENT_BINARY_DIR}/config-teste)
 set_tests_properties(limpar_config PROPERTIES FIXTURES_SETUP config)

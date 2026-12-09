@@ -48,6 +48,32 @@ TestCase {
         tryCompare(janela, "tela", "bloqueio")
     }
 
+    // Energia > Desligar e Reiniciar pedem ao logind (nos testes só anota).
+    function test_energiaDesligarReiniciar() {
+        const janela = createTemporaryObject(componenteMain, null)
+        tryCompare(janela, "tela", "bloqueio")
+        for (let i = 0; i < 4; ++i) Entrada.acionar(Entrada.Confirmar)
+        tryCompare(janela, "tela", "home")
+        const home = findChild(janela.contentItem, "telaHome")
+        home.abrirAtalho("energia", "Energia")
+        tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "opcao_repouso")
+        Entrada.acionar(Entrada.Baixo)
+        tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName.startsWith("opcao_") && MotorFoco.atual.objectName !== "opcao_repouso")
+        // Desligar fica embaixo de Modo repouso (direita); Reiniciar à esquerda.
+        if (MotorFoco.atual.objectName !== "opcao_desligar") Entrada.acionar(Entrada.Direita)
+        compare(MotorFoco.atual.objectName, "opcao_desligar")
+        Entrada.acionar(Entrada.Confirmar)
+        compare(EstadoSistema.ultimaEnergia(), "PowerOff")
+        tryVerify(() => !janela.energiaAberta)
+        home.abrirAtalho("energia", "Energia")
+        tryVerify(() => MotorFoco.atual && MotorFoco.atual.objectName === "opcao_repouso")
+        Entrada.acionar(Entrada.Baixo)
+        Entrada.acionar(Entrada.Esquerda)
+        compare(MotorFoco.atual.objectName, "opcao_reiniciar")
+        Entrada.acionar(Entrada.Confirmar)
+        compare(EstadoSistema.ultimaEnergia(), "Reboot")
+    }
+
     // "Começar" no fim do primeiro boot vai direto para a Home, não para o bloqueio.
     function test_primeiroBootVaiParaHome() {
         Usuario.primeiroBootConcluido = false

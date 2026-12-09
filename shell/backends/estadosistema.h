@@ -49,15 +49,23 @@ public:
     QString fusoHorario() const;
 
     Q_INVOKABLE void atualizar();
+    // Desliga ou reinicia o computador pelo logind (PowerOff/Reboot, com o
+    // polkit perguntando se precisar). LBLAUNCH_SEM_ENERGIA=1 (testes) só
+    // anota o pedido em ultimaEnergia, sem desligar nada.
+    Q_INVOKABLE void desligarComputador() { energia(QStringLiteral("PowerOff")); }
+    Q_INVOKABLE void reiniciarComputador() { energia(QStringLiteral("Reboot")); }
+    Q_INVOKABLE QString ultimaEnergia() const { return m_ultimaEnergia; }
     // Relê a hora (também depois de mudar o fuso).
     void atualizarHora();
 
 signals:
+    void energiaFalhou(const QString &mensagem);
     void horaChanged();
     void redeChanged();
     void bateriaChanged();
 
 private:
+    void energia(const QString &metodo);
     void definirRede(Rede rede, int sinal, const QString &nome = {});
     void definirBateria(bool presente, int percentual, bool carregando);
 
@@ -83,4 +91,5 @@ private:
     int m_bateria = 0;
     bool m_carregando = false;
     QString m_nomeRede;
+    QString m_ultimaEnergia;
 };

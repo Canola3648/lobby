@@ -2,6 +2,9 @@
 
 #include <QDBusConnection>
 #include <QDBusInterface>
+#include <QDebug>
+#include <QDBusPendingCallWatcher>
+#include <QDBusPendingReply>
 #include <QDBusObjectPath>
 #include <QDBusReply>
 #include <QDateTime>
@@ -233,4 +236,26 @@ QString EstadoSistema::fusoHorario() const
     // "America/Sao_Paulo" -> "Sao Paulo"
     QString cidade = QString::fromUtf8(fuso.id()).section(QLatin1Char('/'), -1).replace(QLatin1Char('_'), QLatin1Char(' '));
     return QStringLiteral("(%1) %2").arg(deslocamento, cidade);
+}
+
+void EstadoSistema::energia(const QString &metodo)
+{
+    m_ultimaEnergia = metodo;
+    if (qEnvironmentVariableIntValue("LBLAUNCH_SEM_ENERGIA"))
+        return;
+    // Assíncrono: o agente do polkit está neste mesmo processo e pode precisar
+    // mostrar o cartão de senha (ex.: outro usuário com sessão aberta).
+    auto msg = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.login1"), QStringLiteral("/org/freedesktop/login1"),
+                                              QStringLiteral("org.freedesktop.login1.Manager"), metodo);
+    msg << true; // interactive
+    auto *w = new QDBusPendingCallWatcher(QDBusConnection::systemBus().asyncCall(msg, 120000), this);
+    connect(w, &QDBusPendingCallWatcher::finished, this, [this, metodo](QDBusPendingCallWatcher *w) {
+        w->deleteLater();
+        QDBusPendingReply<> r = *w;
+        if (r.isError()) {
+            qWarning() << "logind" << metodo << r.error().message();
+            emit energiaFalhou(metodo == QLatin1String("Reboot") ? QStringLiteral("Não foi possível reiniciar o computador.")
+                                                                 : QStringLiteral("Não foi possível desligar o computador."));
+        }
+    });
 }

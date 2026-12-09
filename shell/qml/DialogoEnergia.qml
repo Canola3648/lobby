@@ -1,5 +1,5 @@
-// Diálogo do atalho Energia: modo repouso (vai para a tela de bloqueio).
-// Reiniciar e Desligar chegam com a tela Energia (fase 6).
+// Diálogo do atalho Energia: modo repouso (vai para a tela de bloqueio),
+// e embaixo Reiniciar e Desligar o computador (logind).
 import QtQuick
 import Lobby.Shell
 
@@ -100,11 +100,40 @@ Rectangle {
             Rectangle { width: parent.width; height: 1; color: Theme.divisoria }
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
-                height: 48
-                spacing: 32
-                Text { anchors.verticalCenter: parent.verticalCenter; text: "Reiniciar"; color: Theme.textoDesativado; font.pixelSize: 15 }
-                Text { anchors.verticalCenter: parent.verticalCenter; text: "Desligar"; color: Theme.textoDesativado; font.pixelSize: 15 }
+                height: 52
+                spacing: 16
+                Repeater {
+                    model: [
+                        { nome: "Reiniciar", id: "reiniciar" },
+                        { nome: "Desligar", id: "desligar" }
+                    ]
+                    AreaFocavel {
+                        id: energia
+                        required property var modelData
+                        objectName: "opcao_" + modelData.id
+                        width: 150; height: 40
+                        anchors.verticalCenter: parent.verticalCenter
+                        onConfirmado: {
+                            if (modelData.id === "desligar") EstadoSistema.desligarComputador()
+                            else EstadoSistema.reiniciarComputador()
+                            dialogo.fechar()
+                        }
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: height / 2
+                            color: energia.selecionado ? Theme.selecionado : "transparent"
+                            border { color: energia.selecionado ? Theme.destaque : "transparent"; width: 3 }
+                        }
+                        Text {
+                            anchors.centerIn: parent
+                            text: energia.modelData.nome
+                            color: energia.selecionado ? Theme.texto : Theme.textoSuave
+                            font.pixelSize: 15
+                        }
+                    }
+                }
             }
+            Item { width: 1; height: 6 }
         }
     }
 
