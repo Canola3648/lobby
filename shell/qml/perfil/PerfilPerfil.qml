@@ -59,7 +59,21 @@ Column {
             }
             Item {
                 width: parent.width; height: 56
-                Text { x: 18; anchors.verticalCenter: parent.verticalCenter; text: "Offline"; color: Theme.textoSuave; font.pixelSize: 18 }
+                // Estado no Serviço online (TermChat): ponto verde quando online.
+                Rectangle {
+                    id: pontoOnline
+                    x: 18; anchors.verticalCenter: parent.verticalCenter
+                    width: 12; height: 12; radius: 6
+                    color: Social.estado === "online" ? Theme.destaque : "transparent"
+                    border { color: Social.estado === "online" ? Theme.destaque : Theme.textoSuave; width: 2 }
+                }
+                Text {
+                    objectName: "estadoOnline"
+                    anchors { left: pontoOnline.right; leftMargin: 10; verticalCenter: parent.verticalCenter }
+                    text: Social.textoEstado
+                    color: Social.estado === "online" ? Theme.texto : Theme.textoSuave
+                    font.pixelSize: 18
+                }
                 Rectangle { anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: 1; color: Theme.linha }
             }
             Text {

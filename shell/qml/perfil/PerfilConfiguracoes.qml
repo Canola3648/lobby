@@ -37,11 +37,6 @@ Column {
     LinhaConfiguracao { rotulo: "Gerenciar lista de usuários bloqueados"; onConfirmado: secao.tela.avisar("Nenhum usuário bloqueado.") }
     TituloGrupo { texto: "Galeria" }
     LinhaConfiguracao { rotulo: "Publicações em redes sociais"; onConfirmado: secao.tela.avisar(secao.semServico) }
-    TituloGrupo { texto: "Ajuda ao usuário" }
-    LinhaConfiguracao {
-        rotulo: "Código para o serviço de atendimento"
-        onConfirmado: secao.tela.avisar("Seu código: " + Usuario.idUsuario.replace(/^[A-Z]+-/, "") + "\nInforme este código se pedir ajuda.")
-    }
 
     Component { id: editarApelido; EditarApelido { tela: secao.tela } }
     Component { id: editarIcone; SecaoAvatar { tela: secao.tela } }
@@ -99,6 +94,8 @@ Column {
             }
             LinhaConfiguracao {
                 objectName: "linha_novoId"
+                // Com o Serviço online, o ID é a chave do cofre: trocar seria perder os amigos.
+                visible: !Social.cofreExiste
                 estilo: "subtela"
                 rotulo: "Emitir novo ID do usuário"
                 onConfirmado: secao.tela.confirmar("Emitir um novo ID do usuário?\nO ID atual deixará de funcionar e não será possível receber outro ID por 30 dias.",

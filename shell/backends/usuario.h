@@ -24,7 +24,8 @@ class Usuario : public QObject
     // Ícone: cor de fundo e desenho (letra, escudo, estrela, raio, coracao, controle).
     Q_PROPERTY(QColor corIcone READ corIcone WRITE setCorIcone NOTIFY perfilChanged)
     Q_PROPERTY(QString desenhoIcone READ desenhoIcone WRITE setDesenhoIcone NOTIFY perfilChanged)
-    // ID do usuário (LB-0000-0000-0000): criado na primeira vez, guardado no perfil.
+    // ID do usuário (LB-0000-0000-0000): sorteado na primeira vez e, com o
+    // Serviço online, derivado da chave do cofre (Social::idCurto).
     Q_PROPERTY(QString idUsuario READ idUsuario NOTIFY perfilChanged)
     Q_PROPERTY(bool primeiroBootConcluido READ primeiroBootConcluido WRITE setPrimeiroBootConcluido NOTIFY primeiroBootConcluidoChanged)
 
@@ -47,8 +48,10 @@ public:
     void setPrimeiroBootConcluido(bool concluido);
 
     QString idUsuario() const;
-    // Troca o ID do usuário por um novo.
+    // Troca o ID do usuário por um novo (sem o Serviço online).
     Q_INVOKABLE void emitirNovoId();
+    // Com o Serviço online, o ID vem da chave do cofre do TermChat.
+    void definirIdDaChave(const QString &id);
     static QString gerarId();
 
     // Lê de novo os grupos (depois de virar administrador).

@@ -111,6 +111,15 @@ void Usuario::emitirNovoId()
     emit perfilChanged();
 }
 
+void Usuario::definirIdDaChave(const QString &id)
+{
+    if (id.isEmpty() || m_config->value(QStringLiteral("perfil/idUsuario")).toString() == id)
+        return;
+    m_config->setValue(QStringLiteral("perfil/idUsuario"), id);
+    m_config->setValue(QStringLiteral("perfil/idDaChave"), true);
+    emit perfilChanged();
+}
+
 QColor Usuario::corIcone() const
 {
     return m_config->value(QStringLiteral("perfil/cor"), corPadrao).value<QColor>();
