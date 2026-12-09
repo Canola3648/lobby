@@ -61,6 +61,8 @@ private slots:
     {
         // O perfil (Usuario) nunca deve ir para o ~/.config de verdade.
         qputenv("XDG_CONFIG_HOME", m_dir.filePath(QStringLiteral("config")).toUtf8());
+        // As senhas aqui são de teste: quem confere é o cofre.
+        qputenv("LBLAUNCH_SEM_CHKPWD", "1");
     }
 
     void cleanupTestCase()
@@ -106,7 +108,7 @@ private slots:
         QVERIFY(!a.cofreExiste());
 
         // Primeira vez cria o cofre; a senha curta do Linux também serve.
-        QSignalSpy entrouA(&a, &Social::entrou), falhouA(&a, &Social::falhou);
+        QSignalSpy entrouA(&a, &Social::entrou), erradaA(&a, &Social::senhaErrada);
         a.entrar(QStringLiteral("abc"));
         QVERIFY(entrouA.wait(15000));
         QVERIFY(a.cofreExiste());
@@ -118,10 +120,32 @@ private slots:
         a.sair();
         QTRY_COMPARE(a.estado(), QStringLiteral("trancado"));
         a.entrar(QStringLiteral("errada"));
-        QVERIFY(falhouA.wait(15000));
-        QCOMPARE(falhouA.last().at(0).toString(), QStringLiteral("Senha incorreta."));
+        QVERIFY(erradaA.wait(15000));
+        QCOMPARE(erradaA.last().at(0).toString(), QStringLiteral("Senha incorreta. Tente de novo."));
         a.entrar(QStringLiteral("abc"));
         QVERIFY(entrouA.wait(15000));
+
+        // A senha do sistema mudou depois de criar o cofre: pede a antiga uma vez
+        // e o cofre passa a abrir com a nova.
+        a.sair();
+        QTRY_COMPARE(a.estado(), QStringLiteral("trancado"));
+        qputenv("LBLAUNCH_SENHA_SISTEMA_TESTE", "senha-nova");
+        const int erros = erradaA.count();
+        a.entrar(QStringLiteral("abc"));                 // o sistema não aceita mais a antiga
+        QTRY_COMPARE(erradaA.count(), erros + 1);
+        QSignalSpy antiga(&a, &Social::precisaSenhaAntiga);
+        a.entrar(QStringLiteral("senha-nova"));
+        QVERIFY(antiga.wait(15000));
+        a.entrarComSenhaAntiga(QStringLiteral("errada"));
+        QVERIFY(erradaA.wait(15000));
+        QCOMPARE(erradaA.last().at(0).toString(), QStringLiteral("A senha antiga não confere."));
+        a.entrarComSenhaAntiga(QStringLiteral("abc"));
+        QVERIFY(entrouA.wait(15000));
+        a.sair();
+        QTRY_COMPARE(a.estado(), QStringLiteral("trancado"));
+        a.entrar(QStringLiteral("senha-nova"));
+        QVERIFY(entrouA.wait(15000));
+        qunsetenv("LBLAUNCH_SENHA_SISTEMA_TESTE");
 
         QSignalSpy entrouB(&b, &Social::entrou);
         b.entrar(QStringLiteral("senha-da-bia"));

@@ -60,7 +60,7 @@ Item {
 
     Connections {
         target: Entrada
-        enabled: !tela.camadaAberta && !AgentePolkit.pedindo
+        enabled: !tela.camadaAberta && !Entrada.cartaoAberto
         function onAcionada(acao) {
             if (tela.vendo >= 0) {
                 const video = player.funcionando ? player.item : null

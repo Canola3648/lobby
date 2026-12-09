@@ -113,7 +113,7 @@ Item {
 
     Connections {
         target: MotorFoco
-        enabled: !tela.camadaAberta && !AgentePolkit.pedindo
+        enabled: !tela.camadaAberta && !Entrada.cartaoAberto
         function onAtualChanged() {
             const a = MotorFoco.atual
             if (!a) return
@@ -133,7 +133,7 @@ Item {
     }
     Connections {
         target: Entrada
-        enabled: !tela.camadaAberta && !AgentePolkit.pedindo
+        enabled: !tela.camadaAberta && !Entrada.cartaoAberto
         function onAcionada(acao) {
             if (acao === Entrada.Voltar) {
                 if (tela.naLista) tela.irParaMenu()

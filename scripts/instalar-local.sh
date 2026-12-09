@@ -18,6 +18,15 @@ sudo rm -f /usr/local/bin/aspis-shell /usr/local/bin/aspis-session /usr/local/bi
            /usr/local/sbin/aspis-autologin /usr/local/share/wayland-sessions/aspis.desktop /etc/profile.d/aspis.sh
 sudo rm -rf /usr/local/share/aspis /etc/aspis
 sudo cmake --install "$build"
+# Serviço online: termchatd (TermChat) como serviço do usuário, ligado já.
+if [ -x "$build/termchat/termchatd" ]; then
+    sudo cmake --install "$build/termchat" --prefix /usr/local
+    systemctl --user daemon-reload
+    systemctl --user enable --now termchatd
+    systemctl --user restart termchatd   # pega a versão nova se já rodava
+else
+    echo "Aviso: sem libsodium-dev o Serviço online (termchatd) não foi compilado."
+fi
 if [ "${1:-}" != "--sem-autologin" ]; then
     sudo /usr/local/sbin/lblaunch-autologin ativar "$(id -un)"
     echo

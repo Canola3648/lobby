@@ -44,7 +44,7 @@ Item {
 
     Connections {
         target: Entrada
-        enabled: tela.camada === "" && tela.aviso === null && !AgentePolkit.pedindo
+        enabled: tela.camada === "" && tela.aviso === null && !Entrada.cartaoAberto
         function onAcionada(acao) { if (acao === Entrada.Voltar) tela.voltar() }
     }
 
@@ -131,7 +131,7 @@ Item {
         MouseArea { anchors.fill: parent; hoverEnabled: true }
         Connections {
             target: Entrada
-            enabled: tela.camada === "ordem" && !AgentePolkit.pedindo
+            enabled: tela.camada === "ordem" && !Entrada.cartaoAberto
             function onAcionada(acao) { if (acao === Entrada.Voltar || acao === Entrada.Confirmar) tela.fecharCamada() }
         }
         Text {
@@ -169,7 +169,7 @@ Item {
         MouseArea { anchors.fill: parent; hoverEnabled: true }
         Connections {
             target: Entrada
-            enabled: tela.camada === "sincronizar" && tela.aviso === null && !AgentePolkit.pedindo
+            enabled: tela.camada === "sincronizar" && tela.aviso === null && !Entrada.cartaoAberto
             function onAcionada(acao) { if (acao === Entrada.Voltar) tela.fecharCamada() }
         }
         Connections {

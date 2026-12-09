@@ -41,7 +41,7 @@ Item {
 
     Connections {
         target: Entrada
-        enabled: tela.ativa && !tela.ajudaAberta && !AgentePolkit.pedindo
+        enabled: tela.ativa && !tela.ajudaAberta && !Entrada.cartaoAberto
         function onAcionada(acao) {
             if (acao === Entrada.Voltar) tela.voltar()
             else if (acao === Entrada.AcaoY) tela.porNome = !tela.porNome

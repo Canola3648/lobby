@@ -57,7 +57,7 @@ Item {
     }
     Connections {
         target: Entrada
-        enabled: !AgentePolkit.pedindo && !Teclado.aberto && !opcoes.confirmandoApagar
+        enabled: !Entrada.cartaoAberto && !Teclado.aberto && !opcoes.confirmandoApagar
         function onAcionada(acao) {
             if (acao !== Entrada.Voltar) return
             // Nas linhas da direita, B volta para a categoria; no menu, fecha.

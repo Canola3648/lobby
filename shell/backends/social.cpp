@@ -3,6 +3,8 @@
 
 #include <QCryptographicHash>
 #include <QDir>
+#include <QFile>
+#include <QProcess>
 #include <QJSEngine>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -302,23 +304,71 @@ void Social::erroDoPedido(const QJsonObject &resp)
 
 // --- Ações -----------------------------------------------------------------------
 
+void Social::conferirSenha(const QString &senha, std::function<void(bool, bool)> fim)
+{
+    // unix_chkpwd (setgid shadow, do pam_unix) confere a senha do próprio usuário:
+    // senha + '\0' na entrada, saída 0 = certa. Sem ele (ou nos testes), quem
+    // confere é o próprio cofre.
+    // Testes: senha "do sistema" falsa.
+    if (qEnvironmentVariableIsSet("LBLAUNCH_SENHA_SISTEMA_TESTE")) {
+        fim(senha == qEnvironmentVariable("LBLAUNCH_SENHA_SISTEMA_TESTE"), true);
+        return;
+    }
+    const QString chk = QStandardPaths::findExecutable(QStringLiteral("unix_chkpwd"), { QStringLiteral("/usr/sbin"), QStringLiteral("/sbin") });
+    if (chk.isEmpty() || qEnvironmentVariableIntValue("LBLAUNCH_SEM_CHKPWD")) {
+        fim(true, false);
+        return;
+    }
+    auto *p = new QProcess(this);
+    connect(p, &QProcess::finished, this, [p, fim](int codigo, QProcess::ExitStatus status) {
+        p->deleteLater();
+        fim(status == QProcess::NormalExit && codigo == 0, true);
+    });
+    connect(p, &QProcess::errorOccurred, this, [p, fim](QProcess::ProcessError e) {
+        if (e == QProcess::FailedToStart) { p->deleteLater(); fim(true, false); }
+    });
+    p->start(chk, { Usuario::instancia()->login(), QStringLiteral("nullok") });
+    QByteArray b = senha.toUtf8();
+    b.append('\0');
+    p->write(b);
+    p->closeWriteChannel();
+}
+
 void Social::entrar(const QString &senha)
 {
     if (m_abrindo || m_socket.state() != QLocalSocket::ConnectedState)
         return;
+    setAbrindo(true);
+    conferirSenha(senha, [this, senha](bool ok, bool conferiu) {
+        if (!ok) {
+            setAbrindo(false);
+            emit senhaErrada(QStringLiteral("Senha incorreta. Tente de novo."));
+            return;
+        }
+        abrirCofre(senha, conferiu);
+    });
+}
+
+void Social::abrirCofre(const QString &senha, bool senhaConferida)
+{
     setAbrindo(true);
     // Abrir o cofre leva cerca de 1 s (Argon2id); o termchatd responde depois.
     pedir({ { QStringLiteral("op"), m_cofreExiste ? QStringLiteral("unlock") : QStringLiteral("create") },
             { QStringLiteral("profile"), perfilDoCofre },
             { QStringLiteral("password"), senhaDoCofre(senha) },
             { QStringLiteral("nick"), Usuario::instancia()->apelido() } },
-          [this](const QJsonObject &r) {
+          [this, senha, senhaConferida](const QJsonObject &r) {
               setAbrindo(false);
               if (!r.value(QStringLiteral("ok")).toBool()) {
-                  if (r.value(QStringLiteral("error")).toString() == QLatin1String("password"))
-                      emit falhou(QStringLiteral("Senha incorreta."));
-                  else
+                  if (r.value(QStringLiteral("error")).toString() != QLatin1String("password")) {
                       erroDoPedido(r);
+                  } else if (senhaConferida) {
+                      // A senha do sistema está certa, mas o cofre foi criado com outra.
+                      m_senhaNova = senha;
+                      emit precisaSenhaAntiga();
+                  } else {
+                      emit senhaErrada(QStringLiteral("Senha incorreta. Tente de novo."));
+                  }
                   return;
               }
               m_cofreExiste = true;
@@ -335,6 +385,58 @@ void Social::entrar(const QString &senha)
               atualizarAmigos();
               emit entrou();
           });
+}
+
+void Social::entrarComSenhaAntiga(const QString &antiga)
+{
+    if (m_abrindo || m_senhaNova.isEmpty())
+        return;
+    setAbrindo(true);
+    pedir({ { QStringLiteral("op"), QStringLiteral("unlock") }, { QStringLiteral("profile"), perfilDoCofre },
+            { QStringLiteral("password"), senhaDoCofre(antiga) } },
+          [this, antiga](const QJsonObject &r) {
+              if (!r.value(QStringLiteral("ok")).toBool()) {
+                  setAbrindo(false);
+                  if (r.value(QStringLiteral("error")).toString() == QLatin1String("password"))
+                      emit senhaErrada(QStringLiteral("A senha antiga não confere."));
+                  else
+                      erroDoPedido(r);
+                  return;
+              }
+              // Cofre aberto com a antiga: passa a usar a senha atual do sistema.
+              pedir({ { QStringLiteral("op"), QStringLiteral("change_password") },
+                      { QStringLiteral("old"), senhaDoCofre(antiga) }, { QStringLiteral("new"), senhaDoCofre(m_senhaNova) } },
+                    [this, r](const QJsonObject &t) {
+                        setAbrindo(false);
+                        m_senhaNova.clear();
+                        if (!t.value(QStringLiteral("ok")).toBool())
+                            erroDoPedido(t);
+                        lembrarChave(r.value(QStringLiteral("contact_id")).toString());
+                        m_meuId = r.value(QStringLiteral("my_id")).toString();
+                        emit estadoChanged();
+                        atualizarAmigos();
+                        emit entrou();
+                    });
+          });
+}
+
+static QString marcaDoBoot()
+{
+    const QString rt = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
+    return rt.isEmpty() ? QString() : rt + QStringLiteral("/lblaunch-social-perguntado");
+}
+
+bool Social::jaPerguntouNesteBoot() const
+{
+    const QString m = marcaDoBoot();
+    return m.isEmpty() || QFile::exists(m);
+}
+
+void Social::marcarPerguntado()
+{
+    QFile f(marcaDoBoot());
+    if (f.open(QIODevice::WriteOnly))
+        f.close();
 }
 
 void Social::sair()

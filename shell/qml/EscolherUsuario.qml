@@ -27,7 +27,7 @@ Item {
     }
     Connections {
         target: Entrada
-        enabled: !AgentePolkit.pedindo && !Teclado.aberto
+        enabled: !Entrada.cartaoAberto && !Teclado.aberto
         function onAcionada(acao) { if (acao === Entrada.Voltar) escolha.fechar() }
     }
 

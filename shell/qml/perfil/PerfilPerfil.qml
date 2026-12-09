@@ -57,8 +57,18 @@ Column {
                 }
                 Text { anchors { right: parent.right; rightMargin: 18; verticalCenter: parent.verticalCenter } text: "✎"; color: Theme.texto; font.pixelSize: 20 }
             }
-            Item {
+            AreaFocavel {
+                id: linhaOnline
+                objectName: "linhaOnline"
                 width: parent.width; height: 56
+                // Desconectado: A pede a senha para entrar.
+                onConfirmado: if (Social.estado === "trancado") Social.pedirEntrada()
+                Rectangle {
+                    anchors.fill: parent
+                    visible: linhaOnline.selecionado
+                    color: Theme.selecionado
+                    border { color: Theme.destaque; width: 3 }
+                }
                 // Estado no Serviço online (TermChat): ponto verde quando online.
                 Rectangle {
                     id: pontoOnline

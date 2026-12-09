@@ -67,7 +67,16 @@ public:
     int portaDireta() const { return m_portaDireta; }
 
     // Abre o cofre com a senha do usuário (cria na primeira vez).
+    // Confere a senha no sistema (unix_chkpwd, o mesmo do PAM) e abre o cofre.
+    // Se a senha do Linux mudou desde a criação do cofre, pede a antiga
+    // (precisaSenhaAntiga) e troca a do cofre com entrarComSenhaAntiga.
     Q_INVOKABLE void entrar(const QString &senha);
+    Q_INVOKABLE void entrarComSenhaAntiga(const QString &antiga);
+    // Pedir a senha uma vez por boot: a marca fica em XDG_RUNTIME_DIR (memória).
+    Q_INVOKABLE bool jaPerguntouNesteBoot() const;
+    Q_INVOKABLE void marcarPerguntado();
+    // Alguma tela pede o cartão de senha do Serviço online (o Main mostra).
+    Q_INVOKABLE void pedirEntrada() { emit entradaPedida(); }
     Q_INVOKABLE void sair();
     // nome: como o amigo aparece aqui até ele mandar o perfil (o TermChat exige um).
     Q_INVOKABLE void adicionar(const QString &tcId, const QString &nome, const QString &recado = QString());
@@ -97,6 +106,9 @@ signals:
     void pedidoRecebido(const QString &id, const QString &nome);
     void amigoOnline(const QString &id, const QString &nome);
     void falhou(const QString &mensagem);
+    void senhaErrada(const QString &mensagem);
+    void precisaSenhaAntiga();
+    void entradaPedida();
     void entrou();
 
 private:
@@ -112,6 +124,9 @@ private:
     void setAbrindo(bool a);
     void erroDoPedido(const QJsonObject &resp);
     void lembrarChave(const QString &chaveHex);
+    void conferirSenha(const QString &senha, std::function<void(bool ok, bool conferiu)> fim);
+    void abrirCofre(const QString &senha, bool senhaConferida);
+    QString m_senhaNova; // senha do sistema conferida, esperando a antiga do cofre
 
     QString m_caminho;
     QLocalSocket m_socket;

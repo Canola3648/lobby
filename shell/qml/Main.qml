@@ -103,7 +103,7 @@ Window {
         target: Entrada
         function onAcionada(acao) {
             if (acao !== Entrada.Home && acao !== Entrada.HomeSegurado) return
-            if (Teclado.aberto || AgentePolkit.pedindo || janela.tela === "repouso" || janela.tela === "primeiroBoot") return
+            if (Teclado.aberto || Entrada.cartaoAberto || janela.tela === "repouso" || janela.tela === "primeiroBoot") return
             if (janela.menuRapidoAberto) { janela.menuRapidoAberto = false; return }
             if (acao === Entrada.HomeSegurado) {
                 janela.energiaAberta = false
@@ -141,7 +141,10 @@ Window {
             font.pixelSize: 28 * Math.min(janela.width / Theme.larguraReferencia, janela.height / Theme.alturaReferencia)
         }
     }
-    onTelaChanged: if (tela === "jogo" && compositor) Qt.callLater(compositor.focarJogo)
+    onTelaChanged: {
+        if (tela === "jogo" && compositor) Qt.callLater(compositor.focarJogo)
+        talvezPedirSenhaOnline()
+    }
     Connections {
         target: janela.compositor
         ignoreUnknownSignals: true
@@ -164,7 +167,7 @@ Window {
     Binding {
         target: Entrada
         property: "modoJogo"
-        value: janela.tela === "jogo" && !janela.menuRapidoAberto && !AgentePolkit.pedindo && !Teclado.aberto
+        value: janela.tela === "jogo" && !janela.menuRapidoAberto && !Entrada.cartaoAberto && !Teclado.aberto
     }
 
     // O navegador pede texto: o teclado virtual do shell abre por cima dele.
@@ -276,7 +279,7 @@ Window {
         scale: Math.min(janela.width / width, janela.height / height)
         // No jogo, o palco só aparece para o que fica por cima dele.
         visible: janela.tela !== "jogo" || janela.menuRapidoAberto || janela.dialogo !== null
-                 || AgentePolkit.pedindo || Teclado.aberto
+                 || Entrada.cartaoAberto || Teclado.aberto
 
         Loader {
             id: carregador
@@ -298,7 +301,43 @@ Window {
             anchors.fill: parent
             active: AgentePolkit.pedindo
             z: 9
-            sourceComponent: CartaoSenha {}
+            sourceComponent: CartaoSenha {
+                id: cartaoPolkit
+                mensagem: AgentePolkit.mensagem
+                instrucao: AgentePolkit.usuario === "root" ? "Digite a senha do root."
+                                                           : "Digite a senha de " + AgentePolkit.usuario + "."
+                conferindo: AgentePolkit.conferindo
+                onEnviada: (senha) => AgentePolkit.responder(senha)
+                onCancelada: AgentePolkit.cancelar()
+                Connections { target: AgentePolkit; function onSenhaErrada() { cartaoPolkit.errou() } }
+            }
+        }
+
+        // Entrar no Serviço online: senha do usuário, uma vez por boot.
+        Loader {
+            anchors.fill: parent
+            active: janela.pedindoSenhaOnline && !AgentePolkit.pedindo
+            z: 8
+            sourceComponent: CartaoSenha {
+                id: cartaoOnline
+                objectName: "cartaoSenhaOnline"
+                titulo: janela.senhaAntigaOnline ? "Senha antiga" : "Serviço online"
+                mensagem: janela.senhaAntigaOnline
+                          ? "A senha deste usuário mudou. Digite a senha antiga uma vez para atualizar o seu cofre de conversas."
+                          : Social.cofreExiste ? "Entre para ficar online e conversar com seus amigos."
+                                               : "Para conversar com seus amigos, entre com a senha deste usuário. Ela também protege o seu cofre de conversas."
+                instrucao: janela.senhaAntigaOnline ? "" : "Digite a senha de " + Usuario.login + "."
+                pergunta: janela.senhaAntigaOnline ? "Insira a senha antiga." : "Insira a sua senha."
+                textoCancelar: "Agora não"
+                conferindo: Social.abrindo
+                onEnviada: (senha) => janela.senhaAntigaOnline ? Social.entrarComSenhaAntiga(senha) : Social.entrar(senha)
+                onCancelada: { janela.pedindoSenhaOnline = false; janela.senhaAntigaOnline = false }
+                Connections {
+                    target: Social
+                    function onSenhaErrada(mensagem) { cartaoOnline.errou(mensagem) }
+                    function onPrecisaSenhaAntiga() { janela.senhaAntigaOnline = true; cartaoOnline.limpar() }
+                }
+            }
         }
 
         Loader {
@@ -381,7 +420,7 @@ Window {
     Component {
         id: telaHome
         TelaHome {
-            ativa: !janela.energiaAberta && !janela.menuRapidoAberto && janela.dialogo === null
+            ativa: !Entrada.cartaoAberto && !janela.energiaAberta && !janela.menuRapidoAberto && janela.dialogo === null
                    && janela.escolhaJogo < 0 && janela.opcoesJogo === null
             selecaoInicial: janela.selecaoHome
             selecaoTile: janela.tileHome
@@ -415,7 +454,7 @@ Window {
     Component {
         id: telaCartuchos
         TelaCartuchos {
-            ativa: !janela.menuRapidoAberto && janela.dialogo === null && janela.escolhaJogo < 0 && janela.opcoesJogo === null
+            ativa: !Entrada.cartaoAberto && !janela.menuRapidoAberto && janela.dialogo === null && janela.escolhaJogo < 0 && janela.opcoesJogo === null
             onVoltar: janela.irPara("home")
             onIniciarJogo: (indice) => janela.iniciarJogo(indice)
             onAbrirOpcoes: (indice) => janela.opcoesJogo = Biblioteca.jogos[indice] ?? null
@@ -455,6 +494,28 @@ Window {
         color: "black"
         opacity: Brilho.veu
         visible: opacity > 0 && !janela.capturando
+    }
+
+    // --- Serviço online ------------------------------------------------------
+    // A senha do usuário abre o cofre do TermChat: o cartão aparece sozinho
+    // uma vez por boot, ao chegar na Home; "Agora não" deixa offline até a
+    // Página do usuário pedir de novo.
+    property bool pedindoSenhaOnline: false
+    Binding { target: Entrada; property: "cartaoAberto"; value: AgentePolkit.pedindo || janela.pedindoSenhaOnline }
+    property bool senhaAntigaOnline: false
+    function talvezPedirSenhaOnline() {
+        if (tela !== "home" || Social.estado !== "trancado" || Social.jaPerguntouNesteBoot()) return
+        Social.marcarPerguntado()
+        pedindoSenhaOnline = true
+    }
+    Connections {
+        target: Social
+        function onEstadoChanged() {
+            if (Social.estado !== "trancado") janela.pedindoSenhaOnline = false
+            janela.talvezPedirSenhaOnline()
+        }
+        function onEntradaPedida() { if (Social.estado === "trancado") janela.pedindoSenhaOnline = true }
+        function onEntrou() { janela.pedindoSenhaOnline = false; janela.senhaAntigaOnline = false }
     }
 
     // --- Captura de tela -----------------------------------------------------

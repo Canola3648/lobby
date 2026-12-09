@@ -28,7 +28,7 @@ Item {
     }
     Connections {
         target: Entrada
-        enabled: !AgentePolkit.pedindo && !Teclado.aberto
+        enabled: !Entrada.cartaoAberto && !Teclado.aberto
         function onAcionada(acao) {
             if (acao === Entrada.Voltar) menu.fechar()  // o Home fica com o Main
         }

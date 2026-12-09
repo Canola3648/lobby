@@ -1,5 +1,6 @@
-// Cartão de senha do administrador (pedidos do polkit). Aparece por cima de
-// qualquer tela; senha errada faz o cartão balançar e limpa o campo.
+// Cartão de senha (estilo do iOS): pedidos do polkit e a entrada no Serviço
+// online. Aparece por cima de qualquer tela; senha errada faz o cartão
+// balançar e limpa o campo (quem usa chama errou()).
 import QtQuick
 import Lobby.Shell
 
@@ -8,6 +9,28 @@ Rectangle {
     objectName: "cartaoSenha"
     anchors.fill: parent
     color: Theme.veu
+
+    property string titulo: "Senha do administrador"
+    property string mensagem: ""
+    property string instrucao: ""
+    property string pergunta: "Insira a senha do administrador."
+    property string textoCancelar: "Cancelar"
+    property string textoErro: "Senha incorreta. Tente de novo."
+    property bool conferindo: false
+    signal enviada(string senha)
+    signal cancelada()
+    function limpar() {
+        campo.texto = ""
+        erro.visible = false
+        MotorFoco.selecionar(campo)
+    }
+    function errou(texto) {
+        campo.texto = ""
+        erro.text = texto || cartaoSenha.textoErro
+        erro.visible = true
+        balanco.restart()
+        MotorFoco.selecionar(campo)
+    }
 
     property QtObject escopoAnterior: null
     property AreaFocavel selecaoAnterior: null
@@ -22,24 +45,15 @@ Rectangle {
         if (selecaoAnterior) MotorFoco.selecionar(selecaoAnterior)
     }
     function enviar() {
-        if (campo.texto === "" || AgentePolkit.conferindo) return
-        AgentePolkit.responder(campo.texto)
+        if (campo.texto === "" || conferindo) return
+        enviada(campo.texto)
     }
     Connections {
         target: Entrada
         enabled: !Teclado.aberto
         function onAcionada(acao) {
-            if (acao === Entrada.Voltar) AgentePolkit.cancelar()
+            if (acao === Entrada.Voltar) cartaoSenha.cancelada()
             else if (acao === Entrada.Mais) cartaoSenha.enviar()
-        }
-    }
-    Connections {
-        target: AgentePolkit
-        function onSenhaErrada() {
-            campo.texto = ""
-            erro.visible = true
-            balanco.restart()
-            MotorFoco.selecionar(campo)
         }
     }
     MouseArea { anchors.fill: parent; hoverEnabled: true }
@@ -72,14 +86,15 @@ Rectangle {
                 spacing: 10
                 Text {
                     width: parent.width
-                    text: "Senha do administrador"
+                    text: cartaoSenha.titulo
                     color: Theme.texto
                     font { pixelSize: 21; weight: Font.Medium }
                     horizontalAlignment: Text.AlignHCenter
                 }
                 Text {
                     width: parent.width
-                    text: AgentePolkit.mensagem
+                    text: cartaoSenha.mensagem
+                    visible: text !== ""
                     color: Theme.textoSuave
                     font.pixelSize: 15
                     horizontalAlignment: Text.AlignHCenter
@@ -87,8 +102,8 @@ Rectangle {
                 }
                 Text {
                     width: parent.width
-                    text: AgentePolkit.usuario === "root" ? "Digite a senha do root."
-                                                          : "Digite a senha de " + AgentePolkit.usuario + "."
+                    text: cartaoSenha.instrucao
+                    visible: text !== ""
                     color: Theme.textoSecundario
                     font.pixelSize: 14
                     horizontalAlignment: Text.AlignHCenter
@@ -100,14 +115,14 @@ Rectangle {
                     width: parent.width
                     senha: true
                     maximo: 128
-                    pergunta: "Insira a senha do administrador."
+                    pergunta: cartaoSenha.pergunta
                     onEditado: erro.visible = false
                 }
                 Text {
                     id: erro
                     visible: false
                     width: parent.width
-                    text: "Senha incorreta. Tente de novo."
+                    text: cartaoSenha.textoErro
                     color: Theme.erro
                     font.pixelSize: 14
                     horizontalAlignment: Text.AlignHCenter
@@ -119,15 +134,15 @@ Rectangle {
                 Botao {
                     objectName: "botaoCancelarSenha"
                     width: parent.width / 2
-                    texto: "Cancelar"
-                    onConfirmado: AgentePolkit.cancelar()
+                    texto: cartaoSenha.textoCancelar
+                    onConfirmado: cartaoSenha.cancelada()
                 }
                 Botao {
                     objectName: "botaoOkSenha"
                     width: parent.width / 2
-                    texto: AgentePolkit.conferindo ? "Conferindo..." : "OK"
+                    texto: cartaoSenha.conferindo ? "Conferindo..." : "OK"
                     negrito: true
-                    habilitado: campo.texto !== "" && !AgentePolkit.conferindo
+                    habilitado: campo.texto !== "" && !cartaoSenha.conferindo
                     onConfirmado: cartaoSenha.enviar()
                 }
             }

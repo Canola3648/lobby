@@ -34,7 +34,7 @@ Rectangle {
     }
     Connections {
         target: Entrada
-        enabled: !AgentePolkit.pedindo
+        enabled: !Entrada.cartaoAberto
         function onAcionada(acao) { if (acao === Entrada.Voltar) painel.fechar() }
     }
     // Bloqueia clique e passagem do mouse nos itens de trás.

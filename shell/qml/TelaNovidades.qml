@@ -58,7 +58,7 @@ Item {
 
     Connections {
         target: Entrada
-        enabled: !AgentePolkit.pedindo
+        enabled: !Entrada.cartaoAberto
         function onAcionada(acao) {
             if (tela.modo === "noticia") {
                 if (acao === Entrada.Voltar) tela.irParaLista(tela.voltarPara)

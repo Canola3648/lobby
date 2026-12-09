@@ -30,7 +30,7 @@ Rectangle {
         MotorFoco.escopo = escopoAnterior
         if (selecaoAnterior) MotorFoco.selecionar(selecaoAnterior)
     }
-    readonly property bool coberta: AgentePolkit.pedindo || configuracoes && (configuracoes.painel !== null || configuracoes.dialogo !== null
+    readonly property bool coberta: Entrada.cartaoAberto || configuracoes && (configuracoes.painel !== null || configuracoes.dialogo !== null
                                                       || nivel < configuracoes.totalSubtelas - 1)
     Connections {
         target: Entrada

@@ -34,6 +34,9 @@ class Entrada : public QObject
     // Com um jogo na frente, teclado, mouse e botões vão para o jogo; o shell
     // só escuta o Home (apertar ou segurar).
     Q_PROPERTY(bool modoJogo READ modoJogo WRITE setModoJogo NOTIFY modoJogoChanged)
+    // Um cartão de senha (polkit ou Serviço online) está aberto: as telas por
+    // baixo não reagem aos botões. Quem liga é o Main.
+    Q_PROPERTY(bool cartaoAberto MEMBER m_cartaoAberto NOTIFY cartaoAbertoChanged)
     // Controles conectados, na ordem dos jogadores:
     // [{ id, familia ("xbox", "playstation"...), nome, jogador (1, 2...; 0 = sem número) }].
     Q_PROPERTY(QVariantList controles READ controles NOTIFY controlesChanged)
@@ -123,6 +126,7 @@ public:
     void setTempoEsconderCursor(int ms) { m_esconderCursor.setInterval(ms); }
 
 signals:
+    void cartaoAbertoChanged();
     void acionada(Entrada::Acao acao);
     // Qualquer uso (botão, tecla, mouse). Serve para o bloqueio por inatividade.
     void atividade();
@@ -162,6 +166,7 @@ private:
     void aplicarCursor();
     QPointF m_posMouse;
     bool m_modoJogo = false;
+    bool m_cartaoAberto = false;
 
     // Home: apertar e soltar = Home; segurar = HomeSegurado.
     void homeApertado();
