@@ -1,0 +1,294 @@
+// Regras de entrada: confirmar/voltar por família, glifos e prioridade do controle.
+#include <QSignalSpy>
+#include <QTest>
+#include <QCursor>
+#include <QGuiApplication>
+#include <QWindow>
+
+#include "input.h"
+
+class TstInput : public QObject
+{
+    Q_OBJECT
+
+private slots:
+    void confirmByFamily_data()
+    {
+        QTest::addColumn<Input::Device>("family");
+        QTest::addColumn<Input::Layout>("layout");
+        QTest::addColumn<Input::Button>("confirms");
+        QTest::addColumn<Input::Button>("back");
+        QTest::newRow("nintendo") << Input::Nintendo << Input::LayoutAuto << Input::FaceRight << Input::FaceDown;
+        QTest::newRow("xbox") << Input::Xbox << Input::LayoutAuto << Input::FaceDown << Input::FaceRight;
+        QTest::newRow("playstation") << Input::PlayStation << Input::LayoutAuto << Input::FaceDown << Input::FaceRight;
+        QTest::newRow("generic") << Input::Generic << Input::LayoutAuto << Input::FaceDown << Input::FaceRight;
+        QTest::newRow("xbox forçado à direita") << Input::Xbox << Input::ConfirmRight << Input::FaceRight << Input::FaceDown;
+        QTest::newRow("nintendo forçado embaixo") << Input::Nintendo << Input::ConfirmBottom << Input::FaceDown << Input::FaceRight;
+    }
+    void confirmByFamily()
+    {
+        QFETCH(Input::Device, family);
+        QFETCH(Input::Layout, layout);
+        QFETCH(Input::Button, confirms);
+        QFETCH(Input::Button, back);
+        QCOMPARE(Input::buttonAction(family, confirms, layout), Input::Confirm);
+        QCOMPARE(Input::buttonAction(family, back, layout), Input::Back);
+        // X e Y seguem a posição (cima e esquerda) em qualquer layout.
+        QCOMPARE(Input::buttonAction(family, Input::FaceUp, layout), Input::ActionX);
+        QCOMPARE(Input::buttonAction(family, Input::FaceLeft, layout), Input::ActionY);
+    }
+
+    void glyphs_data()
+    {
+        QTest::addColumn<Input::Device>("device");
+        QTest::addColumn<Input::Layout>("layout");
+        QTest::addColumn<QStringList>("expected"); // Confirmar, Voltar, X, Y, Mais
+        QTest::newRow("xbox") << Input::Xbox << Input::LayoutAuto << QStringList{"A", "B", "Y", "X", "≡"};
+        QTest::newRow("playstation") << Input::PlayStation << Input::LayoutAuto << QStringList{"✕", "○", "△", "□", "OPT"};
+        QTest::newRow("nintendo") << Input::Nintendo << Input::LayoutAuto << QStringList{"A", "B", "X", "Y", "+"};
+        QTest::newRow("keyboard") << Input::Keyboard << Input::LayoutAuto << QStringList{"Enter", "Esc", "F1", "F2", "F3"};
+        QTest::newRow("xbox forçado à direita") << Input::Xbox << Input::ConfirmRight << QStringList{"B", "A", "Y", "X", "≡"};
+    }
+    void glyphs()
+    {
+        QFETCH(Input::Device, device);
+        QFETCH(Input::Layout, layout);
+        QFETCH(QStringList, expected);
+        const QList<Input::Action> actions{Input::Confirm, Input::Back, Input::ActionX, Input::ActionY, Input::Plus};
+        for (int i = 0; i < actions.size(); ++i)
+            QCOMPARE(Input::glyph(device, actions[i], layout), expected[i]);
+    }
+
+    void controllerHasPriority()
+    {
+        Input e(nullptr);
+        QSignalSpy changed(&e, &Input::deviceChanged);
+        QCOMPARE(e.device(), Input::Keyboard);
+
+        e.connectController(1, Input::PlayStation);
+        QCOMPARE(e.device(), Input::PlayStation);
+        QCOMPARE(e.glyphs().value("A").toString(), QStringLiteral("✕"));
+
+        e.connectController(2, Input::Nintendo);
+        QCOMPARE(e.device(), Input::Nintendo);
+
+        // O rodapé segue o controle que deu o último comando.
+        e.controllerButton(1, Input::FaceDown, true);
+        QCOMPARE(e.device(), Input::PlayStation);
+        e.controllerButton(2, Input::FaceRight, true);
+        QCOMPARE(e.device(), Input::Nintendo);
+
+        e.disconnectController(2);
+        QCOMPARE(e.device(), Input::PlayStation);
+        e.disconnectController(1);
+        QCOMPARE(e.device(), Input::Keyboard);
+        QVERIFY(changed.count() >= 5);
+    }
+
+    void keyboardDoesNotSwapFooterWithController()
+    {
+        Input e(nullptr);
+        QWindow win;
+        qApp->installEventFilter(&e);
+        QSignalSpy actions(&e, &Input::actionFired);
+
+        e.connectController(7, Input::Xbox);
+        QTest::keyClick(&win, Qt::Key_Return);
+        QCOMPARE(actions.count(), 1);
+        QCOMPARE(actions.at(0).at(0).value<Input::Action>(), Input::Confirm);
+        QCOMPARE(e.device(), Input::Xbox);
+        qApp->removeEventFilter(&e);
+    }
+
+    void cursorHidesWhenIdleAndReturnsOnMove()
+    {
+        Input e(nullptr);
+        e.setCursorHideTime(200);
+        QWindow win;
+        win.resize(200, 200);
+        win.show();
+        qApp->installEventFilter(&e);
+        QTest::mouseMove(&win, QPoint(10, 10));
+        QVERIFY(e.showCursor());
+        QTRY_VERIFY_WITH_TIMEOUT(!e.showCursor(), 1000);
+        QCOMPARE(QGuiApplication::overrideCursor()->shape(), Qt::BlankCursor);
+        QTest::mouseMove(&win, QPoint(50, 60));
+        QVERIFY(e.showCursor());
+        QVERIFY(!QGuiApplication::overrideCursor());
+        qApp->removeEventFilter(&e);
+    }
+
+    void buttonForFamily()
+    {
+        Input e(nullptr);
+        QSignalSpy actions(&e, &Input::actionFired);
+        e.connectController(3, Input::Nintendo);
+        e.connectController(4, Input::Xbox);
+        e.controllerButton(3, Input::FaceRight, true); // Nintendo: direita confirma
+        e.controllerButton(4, Input::FaceRight, true); // Xbox: direita volta
+        QCOMPARE(actions.count(), 2);
+        QCOMPARE(actions.at(0).at(0).value<Input::Action>(), Input::Confirm);
+        QCOMPARE(actions.at(1).at(0).value<Input::Action>(), Input::Back);
+    }
+
+    void holdDirectionRepeats()
+    {
+        Input e(nullptr);
+        QSignalSpy actions(&e, &Input::actionFired);
+        e.connectController(5, Input::Xbox);
+        e.controllerButton(5, Input::DpadRight, true);
+        QCOMPARE(actions.count(), 1);
+        QTRY_VERIFY_WITH_TIMEOUT(actions.count() >= 3, 1000);
+        e.controllerButton(5, Input::DpadRight, false);
+        const int total = actions.count();
+        QTest::qWait(300);
+        QCOMPARE(actions.count(), total);
+    }
+
+    // Home: apertar e soltar = Home; segurar = HomeSegurado (menu rápido).
+    void homePressAndHold()
+    {
+        Input e(nullptr);
+        QSignalSpy actions(&e, &Input::actionFired);
+        e.connectController(1, Input::Xbox);
+        e.controllerButton(1, Input::HomeButton, true);
+        QCOMPARE(actions.count(), 0); // só age ao soltar
+        e.controllerButton(1, Input::HomeButton, false);
+        QCOMPARE(actions.count(), 1);
+        QCOMPARE(actions.at(0).at(0).value<Input::Action>(), Input::Home);
+
+        actions.clear();
+        e.controllerButton(1, Input::HomeButton, true);
+        QTRY_COMPARE_WITH_TIMEOUT(actions.count(), 1, Input::homeHoldTimeMs + 500);
+        QCOMPARE(actions.at(0).at(0).value<Input::Action>(), Input::HomeHeld);
+        e.controllerButton(1, Input::HomeButton, false);
+        QCOMPARE(actions.count(), 1); // soltar depois de segurar não vira Home
+    }
+
+    // Super no teclado segue a mesma regra.
+    void superPressAndHold()
+    {
+        Input e(nullptr);
+        QWindow win;
+        win.resize(100, 100);
+        win.show();
+        qApp->installEventFilter(&e);
+        QSignalSpy actions(&e, &Input::actionFired);
+        QTest::keyPress(&win, Qt::Key_Super_L);
+        QTest::keyRelease(&win, Qt::Key_Super_L);
+        QCOMPARE(actions.count(), 1);
+        QCOMPARE(actions.at(0).at(0).value<Input::Action>(), Input::Home);
+        qApp->removeEventFilter(&e);
+    }
+
+    // Captura: botão dedicado, View + LB (controles sem o botão) e Print Screen,
+    // também com o jogo na frente.
+    void capture()
+    {
+        Input e(nullptr);
+        QWindow win;
+        win.resize(100, 100);
+        win.show();
+        qApp->installEventFilter(&e);
+        QSignalSpy actions(&e, &Input::actionFired);
+        auto last = [&]() { return actions.last().at(0).value<Input::Action>(); };
+        e.connectController(1, Input::Xbox);
+        // Apertar e soltar = foto (só age ao soltar).
+        e.controllerButton(1, Input::CaptureButton, true);
+        QCOMPARE(actions.count(), 0);
+        e.controllerButton(1, Input::CaptureButton, false);
+        QCOMPARE(last(), Input::Capture);
+        // LB sozinho é L; com View segurado vira captura.
+        e.controllerButton(1, Input::LButton, true);
+        QCOMPARE(last(), Input::L);
+        e.controllerButton(1, Input::LButton, false);
+        e.controllerButton(1, Input::MinusButton, true);
+        actions.clear();
+        e.controllerButton(1, Input::LButton, true);
+        QCOMPARE(actions.count(), 0);
+        e.controllerButton(1, Input::LButton, false);
+        QCOMPARE(last(), Input::Capture);
+        e.controllerButton(1, Input::MinusButton, false);
+        e.controllerButton(1, Input::LButton, true);
+        QCOMPARE(last(), Input::L);
+        e.controllerButton(1, Input::LButton, false);
+        // No jogo: os outros botões não chegam, a captura sim.
+        e.setGameMode(true);
+        actions.clear();
+        e.controllerButton(1, Input::LButton, true);
+        e.controllerButton(1, Input::LButton, false);
+        QCOMPARE(actions.count(), 0);
+        e.controllerButton(1, Input::CaptureButton, true);
+        e.controllerButton(1, Input::CaptureButton, false);
+        QCOMPARE(actions.count(), 1);
+        QTest::keyClick(&win, Qt::Key_Print);
+        QCOMPARE(actions.count(), 2);
+        QCOMPARE(last(), Input::Capture);
+        qApp->removeEventFilter(&e);
+    }
+
+    // Segurar a captura (botão, View + LB ou Print Screen) = vídeo; soltar depois não tira foto.
+    void captureHeld()
+    {
+        Input e(nullptr);
+        QWindow win;
+        win.resize(100, 100);
+        win.show();
+        qApp->installEventFilter(&e);
+        QSignalSpy actions(&e, &Input::actionFired);
+        e.connectController(1, Input::Xbox);
+        e.setGameMode(true);
+        e.controllerButton(1, Input::CaptureButton, true);
+        QTRY_COMPARE_WITH_TIMEOUT(actions.count(), 1, Input::homeHoldTimeMs + 500);
+        QCOMPARE(actions.last().at(0).value<Input::Action>(), Input::CaptureHeld);
+        e.controllerButton(1, Input::CaptureButton, false);
+        QCOMPARE(actions.count(), 1);
+
+        e.controllerButton(1, Input::MinusButton, true);
+        e.controllerButton(1, Input::LButton, true);
+        QTRY_COMPARE_WITH_TIMEOUT(actions.count(), 2, Input::homeHoldTimeMs + 500);
+        QCOMPARE(actions.last().at(0).value<Input::Action>(), Input::CaptureHeld);
+        e.controllerButton(1, Input::LButton, false);
+        e.controllerButton(1, Input::MinusButton, false);
+        QCOMPARE(actions.count(), 2);
+
+        QTest::keyPress(&win, Qt::Key_Print);
+        QTRY_COMPARE_WITH_TIMEOUT(actions.count(), 3, Input::homeHoldTimeMs + 500);
+        QCOMPARE(actions.last().at(0).value<Input::Action>(), Input::CaptureHeld);
+        QTest::keyRelease(&win, Qt::Key_Print);
+        QCOMPARE(actions.count(), 3);
+        qApp->removeEventFilter(&e);
+    }
+
+    // Com o jogo na frente: teclas e botões vão para o jogo; só o Home fica.
+    void gameModeOnlyListensToHome()
+    {
+        Input e(nullptr);
+        QWindow win;
+        win.resize(100, 100);
+        win.show();
+        qApp->installEventFilter(&e);
+        e.setGameMode(true);
+        QSignalSpy actions(&e, &Input::actionFired);
+        QSignalSpy activity(&e, &Input::activity);
+        QTest::keyClick(&win, Qt::Key_Return);
+        QTest::keyClick(&win, Qt::Key_Escape);
+        QTest::keyClick(&win, Qt::Key_Left);
+        e.connectController(2, Input::Xbox);
+        e.controllerButton(2, Input::FaceDown, true);
+        e.controllerButton(2, Input::FaceDown, false);
+        QCOMPARE(actions.count(), 0);
+        QVERIFY(activity.count() > 0); // ainda conta como uso
+        e.controllerButton(2, Input::HomeButton, true);
+        e.controllerButton(2, Input::HomeButton, false);
+        QCOMPARE(actions.count(), 1);
+        QCOMPARE(actions.at(0).at(0).value<Input::Action>(), Input::Home);
+        e.setGameMode(false);
+        QTest::keyClick(&win, Qt::Key_Return);
+        QCOMPARE(actions.count(), 2);
+        qApp->removeEventFilter(&e);
+    }
+};
+
+QTEST_MAIN(TstInput)
+#include "tst_input.moc"

@@ -11,50 +11,50 @@ Item {
     objectName: "playerVideo"
     property url source
     // Último quadro (a miniatura da Galeria): fica na tela quando o vídeo acaba.
-    property url capa
+    property url cover
     // A tela que contém o player está visível (fora dela, pausa).
-    property bool ativo: true
+    property bool isActive: true
 
-    readonly property bool tocando: midia.playbackState === MediaPlayer.PlayingState
-    readonly property bool terminou: midia.mediaStatus === MediaPlayer.EndOfMedia
-    readonly property real duracao: midia.duration
-    readonly property real posicao: midia.position
+    readonly property bool playing: media.playbackState === MediaPlayer.PlayingState
+    readonly property bool ended: media.mediaStatus === MediaPlayer.EndOfMedia
+    readonly property real totalDuration: media.duration
+    readonly property real position: media.position
 
-    function alternar() {
-        if (tocando) midia.pause()
+    function toggle() {
+        if (playing) media.pause()
         else {
-            if (terminou) midia.setPosition(0)
-            midia.play()
+            if (ended) media.setPosition(0)
+            media.play()
         }
-        mostrarBarra()
+        showBar()
     }
-    function pular(ms) {
-        if (!midia.seekable) return
-        midia.setPosition(Math.max(0, Math.min(midia.duration - 100, midia.position + ms)))
-        mostrarBarra()
+    function skip(ms) {
+        if (!media.seekable) return
+        media.setPosition(Math.max(0, Math.min(media.duration - 100, media.position + ms)))
+        showBar()
     }
-    function mostrarBarra() { barra.opacity = 1; esconderBarra.restart() }
+    function showBar() { barColor.opacity = 1; hideBar.restart() }
 
     MediaPlayer {
-        id: midia
+        id: media
         source: player.source
-        videoOutput: saida
+        videoOutput: output
         audioOutput: AudioOutput {}
         onSourceChanged: if (source != "") play()
-        onErrorOccurred: (erro, texto) => console.warn("PlayerVideo:", texto)
+        onErrorOccurred: (error, caption) => console.warn("PlayerVideo:", caption)
     }
-    onAtivoChanged: if (!ativo) midia.pause()
-    Component.onCompleted: { if (source != "") midia.play(); mostrarBarra() }
+    onIsActiveChanged: if (!isActive) media.pause()
+    Component.onCompleted: { if (source != "") media.play(); showBar() }
 
     VideoOutput {
-        id: saida
+        id: output
         anchors.fill: parent
         fillMode: VideoOutput.PreserveAspectFit
     }
     Image {
         anchors.fill: parent
-        visible: player.terminou && source != ""
-        source: player.capa
+        visible: player.ended && source != ""
+        source: player.cover
         fillMode: Image.PreserveAspectFit
         asynchronous: true
         cache: false
@@ -63,7 +63,7 @@ Item {
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.LeftButton
-        onClicked: player.alternar()
+        onClicked: player.toggle()
     }
 
     // Ícone grande no meio quando pausado ou no fim.
@@ -71,49 +71,49 @@ Item {
         anchors.centerIn: parent
         width: 96; height: 96; radius: 48
         color: Qt.rgba(0, 0, 0, 0.55)
-        visible: !player.tocando
+        visible: !player.playing
         Text {
             anchors.centerIn: parent
-            anchors.horizontalCenterOffset: player.terminou ? 0 : 4
-            text: player.terminou ? "↻" : "▶"
+            anchors.horizontalCenterOffset: player.ended ? 0 : 4
+            text: player.ended ? "↻" : "▶"
             color: "white"
             font.pixelSize: 44
         }
     }
 
-    function tempo(ms) {
+    function formatTime(ms) {
         const s = Math.max(0, Math.floor(ms / 1000))
         return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0")
     }
 
     // Barra de tempo: aparece ao mexer e some 3 s depois enquanto toca.
     Item {
-        id: barra
-        objectName: "barraVideo"
+        id: barColor
+        objectName: "videoBar"
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; bottomMargin: 76 }
         height: 40
         Behavior on opacity { NumberAnimation { duration: 200 } }
-        Timer { id: esconderBarra; interval: 3000; onTriggered: if (player.tocando) barra.opacity = 0 }
-        Connections { target: player; function onTocandoChanged() { player.mostrarBarra() } }
+        Timer { id: hideBar; interval: 3000; onTriggered: if (player.playing) barColor.opacity = 0 }
+        Connections { target: player; function onPlayingChanged() { player.showBar() } }
 
         Text {
-            id: textoPosicao
-            objectName: "tempoVideo"
+            id: positionText
+            objectName: "videoTime"
             x: 32; anchors.verticalCenter: parent.verticalCenter
-            text: player.tempo(player.posicao)
+            text: player.formatTime(player.position)
             color: "white"
             font.pixelSize: 15
         }
         Text {
-            id: textoDuracao
+            id: durationText
             anchors { right: parent.right; rightMargin: 32; verticalCenter: parent.verticalCenter }
-            text: player.tempo(player.duracao)
+            text: player.formatTime(player.totalDuration)
             color: "#D7D7DD"
             font.pixelSize: 15
         }
         Item {
-            id: trilho
-            anchors { left: textoPosicao.right; right: textoDuracao.left; leftMargin: 16; rightMargin: 16; verticalCenter: parent.verticalCenter }
+            id: track
+            anchors { left: positionText.right; right: durationText.left; leftMargin: 16; rightMargin: 16; verticalCenter: parent.verticalCenter }
             height: 24
             Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
@@ -122,13 +122,13 @@ Item {
             }
             Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
-                width: player.duracao > 0 ? parent.width * player.posicao / player.duracao : 0
+                width: player.totalDuration > 0 ? parent.width * player.position / player.totalDuration : 0
                 height: 4; radius: 2
-                color: Theme.destaque
+                color: Theme.accent
             }
             Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
-                x: (player.duracao > 0 ? parent.width * player.posicao / player.duracao : 0) - width / 2
+                x: (player.totalDuration > 0 ? parent.width * player.position / player.totalDuration : 0) - width / 2
                 width: 14; height: 14; radius: 7
                 color: "white"
             }
@@ -136,13 +136,13 @@ Item {
             MouseArea {
                 anchors.fill: parent
                 anchors.margins: -8
-                function ir(x) {
-                    if (player.duracao > 0 && midia.seekable)
-                        midia.setPosition(Math.max(0, Math.min(1, (x - 8) / trilho.width)) * player.duracao)
-                    player.mostrarBarra()
+                function seekTo(x) {
+                    if (player.totalDuration > 0 && media.seekable)
+                        media.setPosition(Math.max(0, Math.min(1, (x - 8) / track.width)) * player.totalDuration)
+                    player.showBar()
                 }
-                onPressed: (e) => ir(e.x)
-                onPositionChanged: (e) => { if (pressed) ir(e.x) }
+                onPressed: (e) => seekTo(e.x)
+                onPositionChanged: (e) => { if (pressed) seekTo(e.x) }
             }
         }
     }

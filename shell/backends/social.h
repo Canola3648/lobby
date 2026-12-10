@@ -30,127 +30,127 @@ class Social : public QObject
     QML_SINGLETON
 
     // O termchatd respondeu (está instalado e rodando).
-    Q_PROPERTY(bool disponivel READ disponivel NOTIFY estadoChanged)
+    Q_PROPERTY(bool isAvailable READ isAvailable NOTIFY currentStateChanged)
     // "semServico", "trancado", "offline", "conectando", "online" ou "erro".
-    Q_PROPERTY(QString estado READ estado NOTIFY estadoChanged)
-    Q_PROPERTY(int progresso READ progresso NOTIFY estadoChanged)
+    Q_PROPERTY(QString currentState READ currentState NOTIFY currentStateChanged)
+    Q_PROPERTY(int progressValue READ progressValue NOTIFY currentStateChanged)
     // Texto para a tela ("Conectando (45%)", "Online"...).
-    Q_PROPERTY(QString textoEstado READ textoEstado NOTIFY estadoChanged)
-    Q_PROPERTY(bool cofreExiste READ cofreExiste NOTIFY estadoChanged)
+    Q_PROPERTY(QString stateText READ stateText NOTIFY currentStateChanged)
+    Q_PROPERTY(bool vaultExists READ vaultExists NOTIFY currentStateChanged)
     // ID completo para os amigos adicionarem (tc1:...), vazio até o Tor publicar o endereço.
-    Q_PROPERTY(QString meuId READ meuId NOTIFY estadoChanged)
+    Q_PROPERTY(QString myId READ myId NOTIFY currentStateChanged)
     // Amigos aceitos e pedidos (pending_out/pending_in), como QVariantMap:
     // id, nome, tcId, estado, online, naoLidas, naFila.
-    Q_PROPERTY(QVariantList amigos READ amigos NOTIFY amigosChanged)
-    Q_PROPERTY(QVariantList pedidos READ pedidos NOTIFY amigosChanged)
-    Q_PROPERTY(int naoLidas READ naoLidas NOTIFY amigosChanged)
-    Q_PROPERTY(bool abrindo READ abrindo NOTIFY abrindoChanged)
+    Q_PROPERTY(QVariantList friends READ friends NOTIFY friendsChanged)
+    Q_PROPERTY(QVariantList requests READ requests NOTIFY friendsChanged)
+    Q_PROPERTY(int unread READ unread NOTIFY friendsChanged)
+    Q_PROPERTY(bool opening READ opening NOTIFY openingChanged)
     // Chave de identidade (hex) do cofre aberto.
-    Q_PROPERTY(QString minhaChave READ minhaChave NOTIFY estadoChanged)
+    Q_PROPERTY(QString myKey READ myKey NOTIFY currentStateChanged)
 
 public:
     // socket: vazio = o padrão (caminhoDoSocket); os testes passam outro.
     explicit Social(QObject *parent, const QString &socket = QString());
     ~Social() override;
-    static Social *instancia();
+    static Social *instance();
     static Social *create(QQmlEngine *, QJSEngine *);
 
-    bool disponivel() const { return m_estado != QLatin1String("semServico"); }
-    QString estado() const { return m_estado; }
-    int progresso() const { return m_progresso; }
-    QString textoEstado() const;
-    bool cofreExiste() const { return m_cofreExiste; }
-    QString meuId() const { return m_meuId; }
-    QVariantList amigos() const { return m_amigos; }
-    QVariantList pedidos() const { return m_pedidos; }
-    int naoLidas() const;
-    bool abrindo() const { return m_abrindo; }
-    QString minhaChave() const { return m_minhaChave; }
+    bool isAvailable() const { return m_currentState != QLatin1String("noService"); }
+    QString currentState() const { return m_currentState; }
+    int progressValue() const { return m_progressValue; }
+    QString stateText() const;
+    bool vaultExists() const { return m_vaultExists; }
+    QString myId() const { return m_myId; }
+    QVariantList friends() const { return m_friends; }
+    QVariantList requests() const { return m_requests; }
+    int unread() const;
+    bool opening() const { return m_opening; }
+    QString myKey() const { return m_myKey; }
     // Só testes: o termchatd --teste-direto responde a porta onde escuta.
-    int portaDireta() const { return m_portaDireta; }
+    int directPort() const { return m_directPort; }
 
     // Abre o cofre com a chave guardada (cria cofre e chave na primeira vez).
     // Cofre que a chave não abre (ex.: criado antes com a senha do Linux):
     // fica guardado como está e o Lobby cria um cofre novo, com outro nome
     // ("lobby-2", ...), em vez de pedir senha.
-    Q_INVOKABLE void conectar();
+    Q_INVOKABLE void connectTo();
     // Alguma tela pede para ficar online (o Main conecta).
-    Q_INVOKABLE void pedirEntrada() { emit entradaPedida(); }
-    Q_INVOKABLE void sair();
+    Q_INVOKABLE void requestInput() { emit inputRequested(); }
+    Q_INVOKABLE void exit();
     // nome: como o amigo aparece aqui até ele mandar o perfil (o TermChat exige um).
-    Q_INVOKABLE void adicionar(const QString &tcId, const QString &nome, const QString &recado = QString());
-    Q_INVOKABLE void aceitar(const QString &id);
-    Q_INVOKABLE void recusar(const QString &id);
-    Q_INVOKABLE void remover(const QString &id);
-    Q_INVOKABLE void enviar(const QString &id, const QString &texto);
+    Q_INVOKABLE void addFriend(const QString &tcId, const QString &name, const QString &note = QString());
+    Q_INVOKABLE void accept(const QString &id);
+    Q_INVOKABLE void reject(const QString &id);
+    Q_INVOKABLE void unregister(const QString &id);
+    Q_INVOKABLE void send(const QString &id, const QString &caption);
     // Pede o histórico; chega em historicoChegou(id, mensagens).
-    Q_INVOKABLE void pedirHistorico(const QString &id, int maximo = 100);
-    Q_INVOKABLE void marcarLido(const QString &id);
-    Q_INVOKABLE QVariantMap amigo(const QString &id) const;
+    Q_INVOKABLE void requestHistory(const QString &id, int max = 100);
+    Q_INVOKABLE void markRead(const QString &id);
+    Q_INVOKABLE QVariantMap friendInfo(const QString &id) const;
     // Trocar IDs sem digitar 113 caracteres no controle: o meu vai para um
     // .txt em Downloads; os .txt de Downloads com um ID tc1: viram opções.
-    Q_INVOKABLE QString exportarMeuId();
+    Q_INVOKABLE QString exportMyId();
     // [{ arquivo, nome, id }] (nome = o do arquivo, sem "ID do Lobby - " e .txt)
-    Q_INVOKABLE QVariantList idsNosDownloads() const;
-    Q_INVOKABLE static QString extrairId(const QString &texto);
+    Q_INVOKABLE QVariantList idsInDownloads() const;
+    Q_INVOKABLE static QString extractId(const QString &caption);
     // Cor do círculo do amigo (o perfil com avatar chega na Fase 4).
-    Q_INVOKABLE static QColor corDoAmigo(const QString &id);
+    Q_INVOKABLE static QColor friendColor(const QString &id);
 
     // "LB-0000-0000-0000" a partir da chave de identidade (hex).
-    static QString idCurto(const QString &chaveHex);
+    static QString shortId(const QString &hexKey);
     // Arquivo da chave do cofre ($XDG_DATA_HOME/lblaunch/online/chave-do-cofre).
-    static QString arquivoDaChave();
+    static QString keyFile();
     // Nome do cofre em uso (arquivo "perfil" ao lado da chave; padrão "lobby").
-    static QString perfilEmUso();
+    static QString profileInUse();
     // Lê a chave; sem arquivo e com criar, gera 32 bytes aleatórios e grava (0600).
-    static QString chaveDoCofre(bool criar);
-    static QString caminhoDoSocket();
+    static QString vaultKey(bool create);
+    static QString socketPath();
 
 signals:
-    void estadoChanged();
-    void amigosChanged();
-    void abrindoChanged();
+    void currentStateChanged();
+    void friendsChanged();
+    void openingChanged();
     // mensagens: msgId, minha (bool), quando (ms), estado, texto
-    void historicoChegou(const QString &id, const QVariantList &mensagens);
-    void mensagemRecebida(const QString &id, const QString &nome, const QString &texto);
-    void mensagemMudou(const QString &id, const QString &msgId, const QString &estado);
-    void pedidoRecebido(const QString &id, const QString &nome);
-    void amigoOnline(const QString &id, const QString &nome);
-    void falhou(const QString &mensagem);
-    void entradaPedida();
-    void entrou();
+    void historyArrived(const QString &id, const QVariantList &messages);
+    void receivedMessage(const QString &id, const QString &name, const QString &caption);
+    void messageChanged(const QString &id, const QString &msgId, const QString &currentState);
+    void requestReceived(const QString &id, const QString &name);
+    void onlineFriend(const QString &id, const QString &name);
+    void failed(const QString &message);
+    void inputRequested();
+    void signedIn();
 
 private:
-    using Resposta = std::function<void(const QJsonObject &)>;
-    void pedir(QJsonObject pedido, Resposta resposta = {});
-    void conectou();
-    void desconectou();
-    void lerLinhas();
-    void evento(const QJsonObject &ev);
-    void atualizarEstado(const QJsonObject &obj);
-    void atualizarAmigos();
-    void setEstado(const QString &estado, int progresso = 0);
-    void setAbrindo(bool a);
-    void erroDoPedido(const QJsonObject &resp);
-    void lembrarChave(const QString &chaveHex);
-    void abrirCofre(const QString &chave);
-    void cofreNovo();
-    QString m_perfil = perfilEmUso();
-    void depoisDeAbrir(const QJsonObject &r);
+    using Response = std::function<void(const QJsonObject &)>;
+    void request(QJsonObject currentRequest, Response response = {});
+    void connected();
+    void disconnected();
+    void readLines();
+    void event(const QJsonObject &ev);
+    void updateState(const QJsonObject &obj);
+    void updateFriends();
+    void setCurrentState(const QString &currentState, int progressValue = 0);
+    void setOpening(bool a);
+    void requestError(const QJsonObject &resp);
+    void rememberKey(const QString &hexKey);
+    void openVault(const QString &key);
+    void newVault();
+    QString m_profile = profileInUse();
+    void afterOpen(const QJsonObject &r);
 
-    QString m_caminho;
+    QString m_path;
     QLocalSocket m_socket;
-    QTimer m_reconectar;
+    QTimer m_reconnect;
     QByteArray m_buffer;
-    int m_proximoId = 1;
-    QHash<int, Resposta> m_esperando;
-    QString m_estado = QStringLiteral("semServico");
-    int m_progresso = 0;
-    bool m_cofreExiste = false;
-    bool m_abrindo = false;
-    QString m_meuId;
-    QString m_minhaChave;
-    int m_portaDireta = 0;
-    QVariantList m_amigos;
-    QVariantList m_pedidos;
+    int m_nextId = 1;
+    QHash<int, Response> m_waiting;
+    QString m_currentState = QStringLiteral("noService");
+    int m_progressValue = 0;
+    bool m_vaultExists = false;
+    bool m_opening = false;
+    QString m_myId;
+    QString m_myKey;
+    int m_directPort = 0;
+    QVariantList m_friends;
+    QVariantList m_requests;
 };

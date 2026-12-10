@@ -9,10 +9,10 @@ int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
     QQmlApplicationEngine engine;
-    // Modo de verificação sem olhar a tela: LBLAUNCH_SPIKE_CAPTURA=<pasta> salva
+    // Modo de verificação sem olhar a tela: LBLAUNCH_SPIKE_SCREENSHOT=<pasta> salva
     // capturas do cliente e da Home por cima dele.
-    engine.setInitialProperties({{QStringLiteral("pastaCaptura"),
-                                  qEnvironmentVariable("LBLAUNCH_SPIKE_CAPTURA")}});
+    engine.setInitialProperties({{QStringLiteral("captureFolder"),
+                                  qEnvironmentVariable("LBLAUNCH_SPIKE_SCREENSHOT")}});
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
                      [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
     engine.loadFromModule("Lobby.SpikeCompositor", "Compositor");

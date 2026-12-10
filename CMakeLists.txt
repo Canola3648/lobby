@@ -52,5 +52,5 @@ install(PROGRAMS session/lblaunch-session DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES session/lblaunch.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/wayland-sessions)
 # Login automático no tty1 (opcional, ligado com "lblaunch-autologin ativar USUARIO").
 install(PROGRAMS session/lblaunch-autologin DESTINATION ${CMAKE_INSTALL_SBINDIR})
-install(FILES session/lblaunch-perfil.sh DESTINATION ${CMAKE_INSTALL_SYSCONFDIR}/profile.d RENAME lblaunch.sh)
+install(FILES session/lblaunch-profile.sh DESTINATION ${CMAKE_INSTALL_SYSCONFDIR}/profile.d RENAME lblaunch.sh)
 install(DIRECTORY assets/ DESTINATION ${CMAKE_INSTALL_DATADIR}/lblaunch)

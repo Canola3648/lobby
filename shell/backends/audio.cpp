@@ -9,12 +9,12 @@
 #include <QStandardPaths>
 
 namespace {
-const QString saidaPadrao = QStringLiteral("@DEFAULT_AUDIO_SINK@");
+const QString defaultOutput = QStringLiteral("@DEFAULT_AUDIO_SINK@");
 
-QByteArray rodar(const QString &programa, const QStringList &args, bool *ok)
+QByteArray run(const QString &program, const QStringList &args, bool *ok)
 {
     QProcess p;
-    p.start(programa, args);
+    p.start(program, args);
     *ok = p.waitForFinished(2000) && p.exitStatus() == QProcess::NormalExit && p.exitCode() == 0;
     return p.readAllStandardOutput();
 }
@@ -23,121 +23,121 @@ QByteArray rodar(const QString &programa, const QStringList &args, bool *ok)
 Audio::Audio(QObject *parent)
     : QObject(parent)
 {
-    atualizar();
+    refresh();
 }
 
-Audio *Audio::instancia()
+Audio *Audio::instance()
 {
-    static Audio *unico = new Audio(nullptr);
-    return unico;
+    static Audio *single = new Audio(nullptr);
+    return single;
 }
 
 Audio *Audio::create(QQmlEngine *, QJSEngine *)
 {
-    auto *a = instancia();
+    auto *a = instance();
     QJSEngine::setObjectOwnership(a, QJSEngine::CppOwnership);
     return a;
 }
 
-bool Audio::lerVolume(const QString &saida, int *volume, bool *mudo)
+bool Audio::readVolume(const QString &output, int *volume, bool *mute)
 {
     // "Volume: 0.40" ou "Volume: 0.40 [MUTED]"
     static const QRegularExpression re(QStringLiteral("Volume:\\s*([0-9.]+)"));
-    const auto m = re.match(saida);
+    const auto m = re.match(output);
     if (!m.hasMatch())
         return false;
     *volume = qBound(0, qRound(m.captured(1).toDouble() * 100), 100);
-    *mudo = saida.contains(QLatin1String("[MUTED]"));
+    *mute = output.contains(QLatin1String("[MUTED]"));
     return true;
 }
 
-QVariantList Audio::lerSaidas(const QByteArray &json, int *atual)
+QVariantList Audio::readOutputs(const QByteArray &json, int *current)
 {
-    QVariantList lista;
-    *atual = -1;
-    QString padrao;
-    const QJsonArray objetos = QJsonDocument::fromJson(json).array();
+    QVariantList list;
+    *current = -1;
+    QString defaultValue;
+    const QJsonArray objects = QJsonDocument::fromJson(json).array();
     // Nome da saída padrão: metadado "default.audio.sink" = {"name": "..."}.
-    for (const auto &v : objetos) {
+    for (const auto &v : objects) {
         const QJsonObject o = v.toObject();
         if (o.value(QLatin1String("type")).toString() != QLatin1String("PipeWire:Interface:Metadata"))
             continue;
         for (const auto &m : o.value(QLatin1String("metadata")).toArray()) {
             const QJsonObject mo = m.toObject();
             if (mo.value(QLatin1String("key")).toString() == QLatin1String("default.audio.sink"))
-                padrao = mo.value(QLatin1String("value")).toObject().value(QLatin1String("name")).toString();
+                defaultValue = mo.value(QLatin1String("value")).toObject().value(QLatin1String("name")).toString();
         }
     }
-    for (const auto &v : objetos) {
+    for (const auto &v : objects) {
         const QJsonObject o = v.toObject();
         if (o.value(QLatin1String("type")).toString() != QLatin1String("PipeWire:Interface:Node"))
             continue;
         const QJsonObject props = o.value(QLatin1String("info")).toObject().value(QLatin1String("props")).toObject();
         if (props.value(QLatin1String("media.class")).toString() != QLatin1String("Audio/Sink"))
             continue;
-        const QString nome = props.value(QLatin1String("node.name")).toString();
-        QString descricao = props.value(QLatin1String("node.description")).toString();
-        if (descricao.isEmpty())
-            descricao = nome;
-        if (nome == padrao)
-            *atual = lista.size();
-        lista.append(QVariantMap{ { QStringLiteral("id"), o.value(QLatin1String("id")).toInt() },
-                                  { QStringLiteral("nome"), descricao } });
+        const QString name = props.value(QLatin1String("node.name")).toString();
+        QString description = props.value(QLatin1String("node.description")).toString();
+        if (description.isEmpty())
+            description = name;
+        if (name == defaultValue)
+            *current = list.size();
+        list.append(QVariantMap{ { QStringLiteral("id"), o.value(QLatin1String("id")).toInt() },
+                                  { QStringLiteral("name"), description } });
     }
-    if (*atual < 0 && !lista.isEmpty())
-        *atual = 0;
-    return lista;
+    if (*current < 0 && !list.isEmpty())
+        *current = 0;
+    return list;
 }
 
-void Audio::atualizar()
+void Audio::refresh()
 {
     bool ok = false;
     int volume = m_volume;
-    bool mudo = m_mudo;
-    QVariantList saidas;
-    int atual = -1;
+    bool mute = m_mute;
+    QVariantList outputs;
+    int current = -1;
     if (!QStandardPaths::findExecutable(QStringLiteral("wpctl")).isEmpty()) {
-        const QString v = QString::fromUtf8(rodar(QStringLiteral("wpctl"), { QStringLiteral("get-volume"), saidaPadrao }, &ok));
-        ok = ok && lerVolume(v, &volume, &mudo);
+        const QString v = QString::fromUtf8(run(QStringLiteral("wpctl"), { QStringLiteral("get-volume"), defaultOutput }, &ok));
+        ok = ok && readVolume(v, &volume, &mute);
         bool okDump = false;
-        const QByteArray dump = rodar(QStringLiteral("pw-dump"), {}, &okDump);
+        const QByteArray dump = run(QStringLiteral("pw-dump"), {}, &okDump);
         if (okDump)
-            saidas = lerSaidas(dump, &atual);
+            outputs = readOutputs(dump, &current);
     }
-    m_disponivel = ok;
+    m_isAvailable = ok;
     m_volume = volume;
-    m_mudo = mudo;
-    m_saidas = saidas;
-    m_saidaAtual = atual;
-    emit mudou();
+    m_mute = mute;
+    m_outputs = outputs;
+    m_currentOutput = current;
+    emit changed();
 }
 
-void Audio::definirVolume(int volume)
+void Audio::setVolume(int volume)
 {
     volume = qBound(0, volume, 100);
     bool ok = false;
-    rodar(QStringLiteral("wpctl"), { QStringLiteral("set-volume"), saidaPadrao, QString::number(volume / 100.0, 'f', 2) }, &ok);
+    run(QStringLiteral("wpctl"), { QStringLiteral("set-volume"), defaultOutput, QString::number(volume / 100.0, 'f', 2) }, &ok);
     if (ok) {
         m_volume = volume;
-        if (m_mudo && volume > 0)
-            rodar(QStringLiteral("wpctl"), { QStringLiteral("set-mute"), saidaPadrao, QStringLiteral("0") }, &ok);
-        emit mudou();
+        if (m_mute && volume > 0)
+            run(QStringLiteral("wpctl"), { QStringLiteral("set-mute"), defaultOutput, QStringLiteral("0") }, &ok);
+        emit changed();
     }
-    atualizar();
+    refresh();
 }
 
-void Audio::definirMudo(bool mudo)
+void Audio::setMute(bool mute)
 {
     bool ok = false;
-    rodar(QStringLiteral("wpctl"), { QStringLiteral("set-mute"), saidaPadrao, mudo ? QStringLiteral("1") : QStringLiteral("0") }, &ok);
-    atualizar();
+    run(QStringLiteral("wpctl"), { QStringLiteral("set-mute"), defaultOutput, mute ? QStringLiteral("1") : QStringLiteral("0") }, &ok);
+    refresh();
 }
 
-void Audio::escolherSaida(int indice)
+void Audio::chooseOutput(int idx)
 {
-    if (indice < 0 || indice >= m_saidas.size())
+    if (idx < 0 || idx >= m_outputs.size())
         return;
     bool ok = false;
-    rodar(QStringLiteral("wpctl"), { QStringLiteral("set-default"), QString::number(m_saidas[indice].toMap().value(QStringLiteral("id")).toInt()) }, &ok);
-    atualizar();
+    run(QStringLiteral("wpctl"), { QStringLiteral("set-default"), QString::number(m_outputs[idx].toMap().value(QStringLiteral("id")).toInt()) }, &ok);
+    refresh();
 }

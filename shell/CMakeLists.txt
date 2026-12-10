@@ -2,114 +2,114 @@
 # executável e os testes usarem o mesmo módulo Lobby.Shell.
 qt_add_library(lblaunch_ui STATIC)
 # Precisa vir antes do qt_add_qml_module.
-set_source_files_properties(components/Theme.qml components/Teclado.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(components/Theme.qml components/Keyboard.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 qt_add_qml_module(lblaunch_ui
     URI Lobby.Shell
     VERSION 1.0
     SOURCES
-        input/entrada.h input/entrada.cpp
-        input/motorfoco.h input/motorfoco.cpp
-        input/areafocavel.h input/areafocavel.cpp
-        backends/estadosistema.h backends/estadosistema.cpp
-        backends/usuario.h backends/usuario.cpp
-        backends/tela.h backends/tela.cpp
-        backends/contas.h backends/contas.cpp
-        backends/configuracoes.h backends/configuracoes.cpp
-        backends/armazenamento.h backends/armazenamento.cpp
+        input/input.h input/input.cpp
+        input/focusengine.h input/focusengine.cpp
+        input/focusablearea.h input/focusablearea.cpp
+        backends/systemstate.h backends/systemstate.cpp
+        backends/user.h backends/user.cpp
+        backends/displaypower.h backends/displaypower.cpp
+        backends/accounts.h backends/accounts.cpp
+        backends/settings.h backends/settings.cpp
+        backends/storage.h backends/storage.cpp
         backends/internet.h backends/internet.cpp
-        backends/testeconexao.h backends/testeconexao.cpp
+        backends/connectiontest.h backends/connectiontest.cpp
         backends/audio.h backends/audio.cpp
-        backends/brilho.h backends/brilho.cpp
-        backends/desempenho.h backends/desempenho.cpp
+        backends/brightness.h backends/brightness.cpp
+        backends/performance.h backends/performance.cpp
         backends/viewporter.h
-        backends/redes.h backends/redes.cpp
+        backends/networks.h backends/networks.cpp
         backends/bluetooth.h backends/bluetooth.cpp
-        backends/agentepolkit.h backends/agentepolkit.cpp
-        backends/sistema.h backends/sistema.cpp
-        backends/usuarios.h backends/usuarios.cpp
-        backends/capturas.h backends/capturas.cpp
-        backends/gravacao.h backends/gravacao.cpp
+        backends/polkitagent.h backends/polkitagent.cpp
+        backends/system.h backends/system.cpp
+        backends/users.h backends/users.cpp
+        backends/captures.h backends/captures.cpp
+        backends/recording.h backends/recording.cpp
         backends/social.h backends/social.cpp
-        backends/galeria.h backends/galeria.cpp
-        backends/novidades.h backends/novidades.cpp
-        backends/tecladoremoto.h backends/tecladoremoto.cpp
-        ../launcher/biblioteca.h ../launcher/biblioteca.cpp
-        ../launcher/execucao.h ../launcher/execucao.cpp
+        backends/gallery.h backends/gallery.cpp
+        backends/news.h backends/news.cpp
+        backends/remotekeyboard.h backends/remotekeyboard.cpp
+        ../launcher/library.h ../launcher/library.cpp
+        ../launcher/execution.h ../launcher/execution.cpp
     QML_FILES
         qml/Main.qml
-        qml/TelaTeste.qml
-        qml/TelaBloqueio.qml
-        qml/TelaHome.qml
-        qml/TelaProvisoria.qml
-        qml/DialogoEnergia.qml
-        qml/TelaRepouso.qml
-        qml/TelaPrimeiroBoot.qml
-        qml/TelaConfiguracoes.qml
-        qml/Subtela.qml
-        qml/CompositorJogos.qml
-        qml/MenuRapido.qml
-        qml/EscolherUsuario.qml
-        qml/OpcoesJogo.qml
-        qml/TelaGaleria.qml
+        qml/TestScreen.qml
+        qml/LockScreen.qml
+        qml/HomeScreen.qml
+        qml/PlaceholderScreen.qml
+        qml/PowerDialog.qml
+        qml/SleepScreen.qml
+        qml/FirstBootScreen.qml
+        qml/SettingsScreen.qml
+        qml/Subscreen.qml
+        qml/GamesCompositor.qml
+        qml/QuickMenu.qml
+        qml/ChooseUser.qml
+        qml/GameOptions.qml
+        qml/GalleryScreen.qml
         qml/PlayerVideo.qml
-        qml/secoes/SecaoAssistencia.qml
-        qml/secoes/SecaoAvatar.qml
-        qml/secoes/SecaoAviao.qml
-        qml/secoes/SecaoBloqueio.qml
-        qml/secoes/SecaoBluetooth.qml
-        qml/secoes/SecaoBrilho.qml
-        qml/secoes/SecaoControles.qml
-        qml/secoes/SecaoDados.qml
-        qml/secoes/SecaoInternet.qml
-        qml/secoes/SecaoNfc.qml
-        qml/secoes/SecaoNotificacoes.qml
-        qml/secoes/SecaoParental.qml
-        qml/secoes/SecaoRepouso.qml
-        qml/secoes/SecaoSistema.qml
-        qml/secoes/SecaoTemas.qml
-        qml/secoes/SecaoUsuarios.qml
-        qml/TelaUsuario.qml
-        qml/TelaControles.qml
-        qml/TelaNovidades.qml
-        qml/TelaCartuchos.qml
-        qml/perfil/EditarApelido.qml
-        qml/perfil/PerfilPerfil.qml
-        qml/perfil/PerfilAmigos.qml
-        qml/perfil/PerfilConversas.qml
-        qml/perfil/Conversa.qml
-        qml/perfil/PerfilPopulares.qml
-        qml/perfil/PerfilConvites.qml
-        qml/perfil/PerfilSugestoes.qml
-        qml/perfil/PerfilAdicionar.qml
-        qml/perfil/PerfilConfiguracoes.qml
+        qml/sections/SectionSupport.qml
+        qml/sections/SectionAvatar.qml
+        qml/sections/SectionAirplane.qml
+        qml/sections/SectionLock.qml
+        qml/sections/SectionBluetooth.qml
+        qml/sections/SectionBrightness.qml
+        qml/sections/SectionControllers.qml
+        qml/sections/SectionSavedData.qml
+        qml/sections/SectionInternet.qml
+        qml/sections/SectionNfc.qml
+        qml/sections/SectionNotifications.qml
+        qml/sections/SectionParental.qml
+        qml/sections/SectionSleep.qml
+        qml/sections/SectionSystem.qml
+        qml/sections/SectionThemes.qml
+        qml/sections/SectionUsers.qml
+        qml/UserScreen.qml
+        qml/ControllersScreen.qml
+        qml/NewsScreen.qml
+        qml/CartridgesScreen.qml
+        qml/profile/EditNickname.qml
+        qml/profile/ProfileProfile.qml
+        qml/profile/ProfileFriends.qml
+        qml/profile/ProfileConversations.qml
+        qml/profile/Conversation.qml
+        qml/profile/ProfilePopular.qml
+        qml/profile/ProfileInvites.qml
+        qml/profile/ProfileSuggestions.qml
+        qml/profile/ProfileAddFriend.qml
+        qml/profile/ProfileSettings.qml
         components/Theme.qml
-        components/Rodape.qml
-        components/Selecionavel.qml
-        components/Glifo.qml
-        components/BarraStatus.qml
+        components/Footer.qml
+        components/Selectable.qml
+        components/Glyph.qml
+        components/StatusBar.qml
         components/Avatar.qml
-        components/Teclado.qml
-        components/CampoTexto.qml
-        components/TecladoVirtual.qml
-        components/BotaoDialogo.qml
-        components/Icone.qml
-        components/CartaoSenha.qml
-        components/LinhaConfiguracao.qml
-        components/LinhaDeslizante.qml
-        components/LinhaAjuste.qml
-        components/LinhaInformacao.qml
-        components/LinhaTabela.qml
-        components/LinhaSimNao.qml
-        components/LinhaPreferencia.qml
-        components/TituloGrupo.qml
-        components/Mensagem.qml
-        components/AvatarAmigo.qml
-        components/LinhaAmigo.qml
-        components/SemOnline.qml
-        components/PainelEscolha.qml
-        components/DialogoConfirmacao.qml
+        components/Keyboard.qml
+        components/InputField.qml
+        components/VirtualKeyboard.qml
+        components/DialogButton.qml
+        components/Icon.qml
+        components/PasswordCard.qml
+        components/SettingRow.qml
+        components/SliderRow.qml
+        components/AdjustmentRow.qml
+        components/InfoRow.qml
+        components/TableRow.qml
+        components/YesNoRow.qml
+        components/PreferenceRow.qml
+        components/GroupTitle.qml
+        components/Message.qml
+        components/FriendAvatar.qml
+        components/FriendRow.qml
+        components/OfflineNotice.qml
+        components/ChoicePanel.qml
+        components/ConfirmationDialog.qml
 )
-target_compile_definitions(lblaunch_ui PRIVATE LBLAUNCH_VERSAO="${PROJECT_VERSION}")
+target_compile_definitions(lblaunch_ui PRIVATE LBLAUNCH_VERSION="${PROJECT_VERSION}")
 target_include_directories(lblaunch_ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/input ${CMAKE_CURRENT_SOURCE_DIR}/backends ${CMAKE_CURRENT_SOURCE_DIR}/../launcher)
 find_package(PkgConfig REQUIRED)
 find_package(PolkitQt6-1 REQUIRED)
@@ -127,7 +127,7 @@ qt_add_resources(lblaunch_ui "lblaunch_assets"
 
 find_package(SDL2 REQUIRED CONFIG)
 
-qt_add_executable(lblaunch main.cpp input/controlessdl.h input/controlessdl.cpp)
+qt_add_executable(lblaunch main.cpp input/sdlcontrollers.h input/sdlcontrollers.cpp)
 target_link_libraries(lblaunch PRIVATE Qt6::Core Qt6::Gui Qt6::Quick lblaunch_ui lblaunch_uiplugin SDL2::SDL2)
 
 install(TARGETS lblaunch RUNTIME DESTINATION bin)

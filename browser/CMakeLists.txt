@@ -7,13 +7,13 @@ if(NOT Qt6WebEngineQuick_FOUND)
 endif()
 find_package(SDL2 REQUIRED CONFIG)
 
-qt_add_executable(lblaunch-browser main.cpp controle.h controle.cpp
-    bloqueador.h bloqueador.cpp favoritos.h favoritos.cpp)
+qt_add_executable(lblaunch-browser main.cpp controller.h controller.cpp
+    blocker.h blocker.cpp favorites.h favorites.cpp)
 qt_add_qml_module(lblaunch-browser
-    URI Lobby.Navegador
+    URI Lobby.Browser
     VERSION 1.0
-    QML_FILES Navegador.qml
-    RESOURCES inicio.html
+    QML_FILES Browser.qml
+    RESOURCES start.html
 )
 target_link_libraries(lblaunch-browser PRIVATE Qt6::Quick Qt6::DBus Qt6::WebEngineQuick Qt6::Network SDL2::SDL2)
 install(TARGETS lblaunch-browser RUNTIME DESTINATION bin)

@@ -15,40 +15,40 @@ class Audio : public QObject
     QML_ELEMENT
     QML_SINGLETON
 
-    Q_PROPERTY(bool disponivel READ disponivel NOTIFY mudou)
-    Q_PROPERTY(int volume READ volume NOTIFY mudou)        // 0..100
-    Q_PROPERTY(bool mudo READ mudo NOTIFY mudou)
+    Q_PROPERTY(bool isAvailable READ isAvailable NOTIFY changed)
+    Q_PROPERTY(int volume READ volume NOTIFY changed)        // 0..100
+    Q_PROPERTY(bool mute READ mute NOTIFY changed)
     // [{ id, nome }] das saídas; "saidaAtual" é o índice da padrão.
-    Q_PROPERTY(QVariantList saidas READ saidas NOTIFY mudou)
-    Q_PROPERTY(int saidaAtual READ saidaAtual NOTIFY mudou)
+    Q_PROPERTY(QVariantList outputs READ outputs NOTIFY changed)
+    Q_PROPERTY(int currentOutput READ currentOutput NOTIFY changed)
 
 public:
     explicit Audio(QObject *parent);
-    static Audio *instancia();
+    static Audio *instance();
     static Audio *create(QQmlEngine *, QJSEngine *);
 
-    bool disponivel() const { return m_disponivel; }
+    bool isAvailable() const { return m_isAvailable; }
     int volume() const { return m_volume; }
-    bool mudo() const { return m_mudo; }
-    QVariantList saidas() const { return m_saidas; }
-    int saidaAtual() const { return m_saidaAtual; }
+    bool mute() const { return m_mute; }
+    QVariantList outputs() const { return m_outputs; }
+    int currentOutput() const { return m_currentOutput; }
 
-    Q_INVOKABLE void atualizar();
-    Q_INVOKABLE void definirVolume(int volume);
-    Q_INVOKABLE void definirMudo(bool mudo);
-    Q_INVOKABLE void escolherSaida(int indice);
+    Q_INVOKABLE void refresh();
+    Q_INVOKABLE void setVolume(int volume);
+    Q_INVOKABLE void setMute(bool mute);
+    Q_INVOKABLE void chooseOutput(int idx);
 
     // Para os testes.
-    static bool lerVolume(const QString &saidaWpctl, int *volume, bool *mudo);
-    static QVariantList lerSaidas(const QByteArray &json, int *atual);
+    static bool readVolume(const QString &wpctlOutput, int *volume, bool *mute);
+    static QVariantList readOutputs(const QByteArray &json, int *current);
 
 signals:
-    void mudou();
+    void changed();
 
 private:
-    bool m_disponivel = false;
+    bool m_isAvailable = false;
     int m_volume = 0;
-    bool m_mudo = false;
-    QVariantList m_saidas;
-    int m_saidaAtual = -1;
+    bool m_mute = false;
+    QVariantList m_outputs;
+    int m_currentOutput = -1;
 };

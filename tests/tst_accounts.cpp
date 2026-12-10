@@ -1,0 +1,47 @@
+// Contas: responde às perguntas de senha num pseudoterminal.
+#include <QSignalSpy>
+#include <QTest>
+
+#include "accounts.h"
+
+namespace {
+// Programa falso no lugar de su/passwd: pergunta a senha e confere.
+const QString script = QStringLiteral(
+    "printf 'Password: '; read a; printf '\\nNew password: '; read b;"
+    "[ \"$a\" = certo ] || { echo 'passwd: Authentication token manipulation error'; exit 1; };"
+    "[ ${#b} -ge 4 ] || { echo 'BAD PASSWORD: it is too short'; exit 1; }");
+}
+
+class TstAccounts : public QObject
+{
+    Q_OBJECT
+private slots:
+    void answersQuestions_data()
+    {
+        QTest::addColumn<QStringList>("passwords");
+        QTest::addColumn<bool>("ok");
+        QTest::addColumn<QString>("message");
+        QTest::newRow("certo") << QStringList{"certo", "nova123"} << true << QString();
+        QTest::newRow("senha atual errada") << QStringList{"errado", "nova123"} << false << QStringLiteral("Senha atual incorreta.");
+        QTest::newRow("nova fraca") << QStringList{"certo", "a"} << false
+                                    << QStringLiteral("A nova senha foi recusada: muito curta, simples ou parecida com a atual.");
+        QTest::newRow("faltou resposta") << QStringList{"certo"} << false << QStringLiteral("A nova senha foi recusada.");
+    }
+    void answersQuestions()
+    {
+        QFETCH(QStringList, passwords);
+        QFETCH(bool, ok);
+        QFETCH(QString, message);
+        Accounts c(nullptr);
+        QSignalSpy endPos(&c, &Accounts::ended);
+        c.run(QStringLiteral("password"), {QStringLiteral("sh"), QStringLiteral("-c"), script}, passwords);
+        QVERIFY(c.busy());
+        QVERIFY(endPos.wait(5000));
+        QCOMPARE(endPos.at(0).at(1).toBool(), ok);
+        QCOMPARE(endPos.at(0).at(2).toString(), message);
+        QVERIFY(!c.busy());
+    }
+};
+
+QTEST_GUILESS_MAIN(TstAccounts)
+#include "tst_accounts.moc"

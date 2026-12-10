@@ -1,0 +1,63 @@
+{
+  "channels": [
+    {
+      "id": "lblaunch",
+      "name": "Novidades do Lobby",
+      "publisher": "Lobby",
+      "initial": "A",
+      "color": "#58D8A4",
+      "tint": "#1E1E22",
+      "following": true,
+      "items": [
+        {
+          "title": "Conheça a Home do Lobby e tudo o que dá para fazer só com o controle",
+          "art": "Bem-vindo ao Lobby",
+          "color": "#2E5E54",
+          "date": "2026-11-20",
+          "text": "O Lobby transforma o seu computador num console. Na Home ficam os seus jogos, do último que você jogou para o primeiro, e os atalhos para a Galeria, os Controles, as Configurações e o resto.\n\nTudo funciona com o controle, mas o teclado e o mouse também servem: Enter confirma, Esc volta e a tecla Super leva para a Home. Segure o botão Home do controle para abrir o menu rápido, com brilho, volume e o modo repouso."
+        },
+        {
+          "title": "Capture a tela em qualquer lugar, até no meio do jogo",
+          "art": "Captura de tela",
+          "color": "#3E3E66",
+          "date": "2026-12-01",
+          "text": "Aperte o botão de captura do controle (Share, Create ou Capture). Nos controles que não têm esse botão, segure View e aperte LB. No teclado, use Print Screen.\n\nAs capturas vão para a sua pasta Imagens e aparecem na Galeria, com o nome do jogo e a data."
+        },
+        {
+          "title": "Galeria: veja, filtre e apague suas capturas e vídeos",
+          "art": "Galeria",
+          "color": "#5A4A2A",
+          "date": "2026-12-06",
+          "text": "A Galeria mostra as capturas da pasta Imagens e os vídeos da pasta Vídeos. Aperte Y para filtrar por jogo e X para escolher várias e apagar de uma vez. As apagadas vão para a lixeira."
+        },
+        {
+          "title": "Mude a ordem dos jogadores apertando L + R",
+          "art": "Controles",
+          "color": "#2F4F7A",
+          "date": "2026-12-08",
+          "text": "Em Controles, escolha Mudar ordem dos controles e aperte L + R em cada controle, na ordem dos jogadores. Procurar controles faz todos vibrarem, para saber qual é qual."
+        }
+      ]
+    },
+    {
+      "id": "debian",
+      "name": "Notícias do Debian",
+      "publisher": "Projeto Debian",
+      "initial": "D",
+      "color": "#A80030",
+      "tint": "#FFFFFF",
+      "following": true,
+      "feed": "https://www.debian.org/News/news"
+    },
+    {
+      "id": "gamingonlinux",
+      "name": "GamingOnLinux",
+      "publisher": "GamingOnLinux",
+      "initial": "G",
+      "color": "#2F5FD0",
+      "tint": "#FFFFFF",
+      "following": false,
+      "feed": "https://www.gamingonlinux.com/article_rss.php"
+    }
+  ]
+}

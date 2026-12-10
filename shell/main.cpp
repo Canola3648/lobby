@@ -15,28 +15,28 @@
 #include <unistd.h>
 #include <QtQml/QQmlExtensionPlugin>
 
-#include "input/controlessdl.h"
-#include "input/entrada.h"
-#include "backends/tecladoremoto.h"
+#include "input/sdlcontrollers.h"
+#include "input/input.h"
+#include "backends/remotekeyboard.h"
 
 Q_IMPORT_QML_PLUGIN(Lobby_ShellPlugin)
 
 // O projeto se chamava Aspis: na primeira vez, traz a configuração antiga
 // (~/.config/Aspis/aspis.ini) para ~/.config/lblaunch/lblaunch.ini.
-static void migrarConfiguracaoAntiga()
+static void migrateOldConfig()
 {
     const QString base = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
-    const QString nova = base + QStringLiteral("/lblaunch/lblaunch.ini");
-    const QString antiga = base + QStringLiteral("/Aspis/aspis.ini");
-    if (QFile::exists(nova) || !QFile::exists(antiga))
+    const QString newOne = base + QStringLiteral("/lblaunch/lblaunch.ini");
+    const QString old = base + QStringLiteral("/Aspis/aspis.ini");
+    if (QFile::exists(newOne) || !QFile::exists(old))
         return;
     QDir().mkpath(base + QStringLiteral("/lblaunch"));
-    QFile::copy(antiga, nova);
+    QFile::copy(old, newOne);
 }
 
 int main(int argc, char *argv[])
 {
-    migrarConfiguracaoAntiga();
+    migrateOldConfig();
     QGuiApplication app(argc, argv);
     QGuiApplication::setApplicationName(QStringLiteral("lblaunch"));
     QGuiApplication::setOrganizationName(QStringLiteral("lblaunch"));
@@ -44,17 +44,17 @@ int main(int argc, char *argv[])
     QGuiApplication::setFont(QFont(QStringLiteral("Inter")));
 
     // Entrada antes do QML: o filtro de eventos e os controles já ficam ativos.
-    Entrada *entrada = Entrada::instancia();
-    ControlesSdl controles(entrada);
+    Input *input = Input::instance();
+    SdlControllers controllers(input);
 
     // SIGTERM/SIGINT (fim da sessão): sai pelo caminho normal, para fechar o
     // jogo aberto e limpar o display X11 dele.
-    static int sinalPipe[2];
-    if (::pipe2(sinalPipe, O_CLOEXEC | O_NONBLOCK) == 0) {
-        auto *aviso = new QSocketNotifier(sinalPipe[0], QSocketNotifier::Read, &app);
-        QObject::connect(aviso, &QSocketNotifier::activated, &app, [] { QCoreApplication::quit(); });
+    static int signalPipe[2];
+    if (::pipe2(signalPipe, O_CLOEXEC | O_NONBLOCK) == 0) {
+        auto *notice = new QSocketNotifier(signalPipe[0], QSocketNotifier::Read, &app);
+        QObject::connect(notice, &QSocketNotifier::activated, &app, [] { QCoreApplication::quit(); });
         struct sigaction sa {};
-        sa.sa_handler = [](int) { const char c = 1; if (::write(sinalPipe[1], &c, 1) < 0) {} };
+        sa.sa_handler = [](int) { const char c = 1; if (::write(signalPipe[1], &c, 1) < 0) {} };
         sigaction(SIGTERM, &sa, nullptr);
         sigaction(SIGINT, &sa, nullptr);
     }
@@ -64,29 +64,29 @@ int main(int argc, char *argv[])
                      [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
     engine.loadFromModule("Lobby.Shell", "Main");
     // O navegador pede texto ao shell (teclado virtual) pelo D-Bus da sessão.
-    if (!TecladoRemoto::instancia()->registrar())
+    if (!RemoteKeyboard::instance()->registerItem())
         qWarning("teclado remoto: D-Bus da sessão indisponível");
 
-    // Desenvolvimento: LBLAUNCH_TESTE_HOME=<ms> aperta o botão Home sozinho (testa o modo repouso).
-    if (const int ms = qEnvironmentVariableIntValue("LBLAUNCH_TESTE_HOME"); ms > 0)
-        QTimer::singleShot(ms, entrada, [entrada] { entrada->acionar(Entrada::Home); });
+    // Desenvolvimento: LBLAUNCH_TEST_HOME=<ms> aperta o botão Home sozinho (testa o modo repouso).
+    if (const int ms = qEnvironmentVariableIntValue("LBLAUNCH_TEST_HOME"); ms > 0)
+        QTimer::singleShot(ms, input, [input] { input->trigger(Input::Home); });
 
-    // Desenvolvimento: LBLAUNCH_ROTEIRO="8000:Home,9000:AcaoX,..." dispara ações
+    // Desenvolvimento: LBLAUNCH_SCRIPT="8000:Home,9000:AcaoX,..." dispara ações
     // (nomes do enum Entrada::Acao) nos tempos dados, em ms desde o início.
-    for (const QString &passo : qEnvironmentVariable("LBLAUNCH_ROTEIRO").split(u',', Qt::SkipEmptyParts)) {
-        const QStringList p = passo.split(u':');
+    for (const QString &step : qEnvironmentVariable("LBLAUNCH_SCRIPT").split(u',', Qt::SkipEmptyParts)) {
+        const QStringList p = step.split(u':');
         bool ok = false;
-        const int valor = QMetaEnum::fromType<Entrada::Acao>().keyToValue(p.value(1).toLatin1().constData(), &ok);
+        const int value = QMetaEnum::fromType<Input::Action>().keyToValue(p.value(1).toLatin1().constData(), &ok);
         if (ok)
-            QTimer::singleShot(p.value(0).toInt(), entrada, [entrada, valor] { entrada->acionar(Entrada::Acao(valor)); });
+            QTimer::singleShot(p.value(0).toInt(), input, [input, value] { input->trigger(Input::Action(value)); });
     }
 
-    // Desenvolvimento: LBLAUNCH_CAPTURA=<arquivo.png> salva a tela após 3 s (ou LBLAUNCH_CAPTURA_MS).
-    if (const QString captura = qEnvironmentVariable("LBLAUNCH_CAPTURA"); !captura.isEmpty()) {
-        const int ms = qEnvironmentVariableIntValue("LBLAUNCH_CAPTURA_MS");
-        QTimer::singleShot(ms > 0 ? ms : 3000, &app, [&engine, captura] {
-            if (auto *janela = qobject_cast<QQuickWindow *>(engine.rootObjects().value(0)))
-                janela->grabWindow().save(captura);
+    // Desenvolvimento: LBLAUNCH_SCREENSHOT=<arquivo.png> salva a tela após 3 s (ou LBLAUNCH_SCREENSHOT_MS).
+    if (const QString capture = qEnvironmentVariable("LBLAUNCH_SCREENSHOT"); !capture.isEmpty()) {
+        const int ms = qEnvironmentVariableIntValue("LBLAUNCH_SCREENSHOT_MS");
+        QTimer::singleShot(ms > 0 ? ms : 3000, &app, [&engine, capture] {
+            if (auto *win = qobject_cast<QQuickWindow *>(engine.rootObjects().value(0)))
+                win->grabWindow().save(capture);
         });
     }
 

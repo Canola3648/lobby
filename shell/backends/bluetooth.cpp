@@ -19,60 +19,60 @@
 Q_LOGGING_CATEGORY(logBt, "lblaunch.bluetooth")
 
 using Interfaces = QMap<QString, QVariantMap>;
-using Objetos = QMap<QDBusObjectPath, Interfaces>;
+using Objects = QMap<QDBusObjectPath, Interfaces>;
 Q_DECLARE_METATYPE(Interfaces)
-Q_DECLARE_METATYPE(Objetos)
+Q_DECLARE_METATYPE(Objects)
 
 namespace {
 const QString bluez = QStringLiteral("org.bluez");
-const QString ifaceAdaptador = QStringLiteral("org.bluez.Adapter1");
-const QString ifaceDispositivo = QStringLiteral("org.bluez.Device1");
-const QString caminhoAgente = QStringLiteral("/lblaunch/agente");
+const QString adapterIface = QStringLiteral("org.bluez.Adapter1");
+const QString deviceIface = QStringLiteral("org.bluez.Device1");
+const QString agentPath = QStringLiteral("/lblaunch/agent");
 
-QDBusConnection barramento() { return QDBusConnection::systemBus(); }
+QDBusConnection systemBus() { return QDBusConnection::systemBus(); }
 
 // Só fala com o BlueZ se ele já estiver rodando: sem adaptador, pedir o
 // serviço faria o D-Bus tentar ativá-lo e travar a interface até o timeout.
-bool bluezRodando()
+bool bluezRunning()
 {
-    auto *i = barramento().interface();
+    auto *i = systemBus().interface();
     return i && i->isServiceRegistered(bluez).value();
 }
 
-QDBusMessage mensagem(const QString &caminho, const QString &iface, const QString &metodo, const QVariantList &args = {})
+QDBusMessage message(const QString &path, const QString &iface, const QString &method, const QVariantList &args = {})
 {
-    auto m = QDBusMessage::createMethodCall(bluez, caminho, iface, metodo);
+    auto m = QDBusMessage::createMethodCall(bluez, path, iface, method);
     m.setArguments(args);
     return m;
 }
 
-void definirProp(const QString &caminho, const QString &iface, const QString &nome, const QVariant &valor)
+void setProp(const QString &path, const QString &iface, const QString &name, const QVariant &value)
 {
-    barramento().call(mensagem(caminho, QStringLiteral("org.freedesktop.DBus.Properties"), QStringLiteral("Set"),
-                               { iface, nome, QVariant::fromValue(QDBusVariant(valor)) }), QDBus::Block, 2000);
+    systemBus().call(message(path, QStringLiteral("org.freedesktop.DBus.Properties"), QStringLiteral("Set"),
+                               { iface, name, QVariant::fromValue(QDBusVariant(value)) }), QDBus::Block, 2000);
 }
 
-QString erroEmTexto(const QString &nome)
+QString errorText(const QString &name)
 {
-    if (nome.endsWith(QLatin1String("AuthenticationFailed")) || nome.endsWith(QLatin1String("AuthenticationRejected")))
+    if (name.endsWith(QLatin1String("AuthenticationFailed")) || name.endsWith(QLatin1String("AuthenticationRejected")))
         return QStringLiteral("O pareamento foi recusado pelo dispositivo.");
-    if (nome.endsWith(QLatin1String("AuthenticationTimeout")) || nome.endsWith(QLatin1String("ConnectionAttemptFailed")))
+    if (name.endsWith(QLatin1String("AuthenticationTimeout")) || name.endsWith(QLatin1String("ConnectionAttemptFailed")))
         return QStringLiteral("O dispositivo não respondeu. Deixe-o no modo de pareamento e tente de novo.");
-    if (nome.endsWith(QLatin1String("NotReady")))
+    if (name.endsWith(QLatin1String("NotReady")))
         return QStringLiteral("O Bluetooth está desligado.");
-    if (nome.endsWith(QLatin1String("AlreadyExists")))
+    if (name.endsWith(QLatin1String("AlreadyExists")))
         return QStringLiteral("O dispositivo já está pareado.");
     return QStringLiteral("Não foi possível concluir. Tente de novo.");
 }
 
 // Agente de pareamento: aceita tudo (fones e controles não têm tela nem
 // teclado). Códigos fixos para os poucos aparelhos antigos que pedem PIN.
-class Agente : public QDBusAbstractAdaptor
+class Agent : public QDBusAbstractAdaptor
 {
     Q_OBJECT
     Q_CLASSINFO("D-Bus Interface", "org.bluez.Agent1")
 public:
-    explicit Agente(QObject *pai) : QDBusAbstractAdaptor(pai) {}
+    explicit Agent(QObject *parentObj) : QDBusAbstractAdaptor(parentObj) {}
 public slots:
     void Release() {}
     QString RequestPinCode(const QDBusObjectPath &) { return QStringLiteral("0000"); }
@@ -88,232 +88,232 @@ public slots:
 
 Bluetooth::Bluetooth(QObject *parent)
     : QObject(parent)
-    , m_atraso(new QTimer(this))
-    , m_fimDaBusca(new QTimer(this))
+    , m_delay(new QTimer(this))
+    , m_searchEnd(new QTimer(this))
 {
     qDBusRegisterMetaType<Interfaces>();
-    qDBusRegisterMetaType<Objetos>();
-    m_atraso->setSingleShot(true);
-    m_atraso->setInterval(200);
-    connect(m_atraso, &QTimer::timeout, this, &Bluetooth::atualizar);
-    m_fimDaBusca->setSingleShot(true);
-    m_fimDaBusca->setInterval(30000);
-    connect(m_fimDaBusca, &QTimer::timeout, this, &Bluetooth::pararDeProcurar);
+    qDBusRegisterMetaType<Objects>();
+    m_delay->setSingleShot(true);
+    m_delay->setInterval(200);
+    connect(m_delay, &QTimer::timeout, this, &Bluetooth::refresh);
+    m_searchEnd->setSingleShot(true);
+    m_searchEnd->setInterval(30000);
+    connect(m_searchEnd, &QTimer::timeout, this, &Bluetooth::stopSearching);
 
-    auto bus = barramento();
-    bus.connect(bluez, QStringLiteral("/"), QStringLiteral("org.freedesktop.DBus.ObjectManager"), QStringLiteral("InterfacesAdded"), this, SLOT(algoMudou()));
-    bus.connect(bluez, QStringLiteral("/"), QStringLiteral("org.freedesktop.DBus.ObjectManager"), QStringLiteral("InterfacesRemoved"), this, SLOT(algoMudou()));
+    auto bus = systemBus();
+    bus.connect(bluez, QStringLiteral("/"), QStringLiteral("org.freedesktop.DBus.ObjectManager"), QStringLiteral("InterfacesAdded"), this, SLOT(somethingChanged()));
+    bus.connect(bluez, QStringLiteral("/"), QStringLiteral("org.freedesktop.DBus.ObjectManager"), QStringLiteral("InterfacesRemoved"), this, SLOT(somethingChanged()));
     // Mudanças de qualquer dispositivo ou adaptador (conectado, ligado...).
-    bus.connect(bluez, QString(), QStringLiteral("org.freedesktop.DBus.Properties"), QStringLiteral("PropertiesChanged"), this, SLOT(algoMudou()));
+    bus.connect(bluez, QString(), QStringLiteral("org.freedesktop.DBus.Properties"), QStringLiteral("PropertiesChanged"), this, SLOT(somethingChanged()));
 
-    auto *agente = new QObject(this);
-    new Agente(agente);
-    bus.registerObject(caminhoAgente, agente);
+    auto *agent = new QObject(this);
+    new Agent(agent);
+    bus.registerObject(agentPath, agent);
     // O BlueZ pode subir depois (ou reiniciar): registra o agente de novo.
-    auto *vigia = new QDBusServiceWatcher(bluez, bus, QDBusServiceWatcher::WatchForRegistration | QDBusServiceWatcher::WatchForUnregistration, this);
-    connect(vigia, &QDBusServiceWatcher::serviceRegistered, this, [this]() { registrarAgente(); algoMudou(); });
-    connect(vigia, &QDBusServiceWatcher::serviceUnregistered, this, &Bluetooth::algoMudou);
-    registrarAgente();
-    atualizar();
+    auto *watcher = new QDBusServiceWatcher(bluez, bus, QDBusServiceWatcher::WatchForRegistration | QDBusServiceWatcher::WatchForUnregistration, this);
+    connect(watcher, &QDBusServiceWatcher::serviceRegistered, this, [this]() { registerAgent(); somethingChanged(); });
+    connect(watcher, &QDBusServiceWatcher::serviceUnregistered, this, &Bluetooth::somethingChanged);
+    registerAgent();
+    refresh();
 }
 
-Bluetooth *Bluetooth::instancia()
+Bluetooth *Bluetooth::instance()
 {
-    static Bluetooth *unico = new Bluetooth(nullptr);
-    return unico;
+    static Bluetooth *single = new Bluetooth(nullptr);
+    return single;
 }
 
 Bluetooth *Bluetooth::create(QQmlEngine *, QJSEngine *)
 {
-    auto *b = instancia();
+    auto *b = instance();
     QJSEngine::setObjectOwnership(b, QJSEngine::CppOwnership);
     return b;
 }
 
-QString Bluetooth::tipoDoDispositivo(const QString &icone, uint classe)
+QString Bluetooth::deviceType(const QString &icon, uint kind)
 {
-    if (icone == QLatin1String("input-gaming"))
-        return QStringLiteral("controle");
-    if (icone.startsWith(QLatin1String("audio-")))
+    if (icon == QLatin1String("input-gaming"))
+        return QStringLiteral("controller");
+    if (icon.startsWith(QLatin1String("audio-")))
         return QStringLiteral("audio");
     // Classe do dispositivo (Bluetooth CoD): classe maior em bits 8-12.
-    const uint maior = (classe >> 8) & 0x1f;
-    if (maior == 0x04)
+    const uint larger = (kind >> 8) & 0x1f;
+    if (larger == 0x04)
         return QStringLiteral("audio");
-    if (maior == 0x05 && ((classe >> 2) & 0x0f) == 0x02)
-        return QStringLiteral("controle");
-    return QStringLiteral("outro");
+    if (larger == 0x05 && ((kind >> 2) & 0x0f) == 0x02)
+        return QStringLiteral("controller");
+    return QStringLiteral("other");
 }
 
-void Bluetooth::registrarAgente()
+void Bluetooth::registerAgent()
 {
-    if (!bluezRodando())
+    if (!bluezRunning())
         return;
-    for (const char *metodo : { "RegisterAgent", "RequestDefaultAgent" }) {
+    for (const char *method : { "RegisterAgent", "RequestDefaultAgent" }) {
         auto msg = QDBusMessage::createMethodCall(bluez, QStringLiteral("/org/bluez"), QStringLiteral("org.bluez.AgentManager1"),
-                                                  QString::fromLatin1(metodo));
-        msg << QVariant::fromValue(QDBusObjectPath(caminhoAgente));
-        if (qstrcmp(metodo, "RegisterAgent") == 0)
+                                                  QString::fromLatin1(method));
+        msg << QVariant::fromValue(QDBusObjectPath(agentPath));
+        if (qstrcmp(method, "RegisterAgent") == 0)
             msg << QStringLiteral("NoInputNoOutput");
-        barramento().call(msg, QDBus::Block, 2000);
+        systemBus().call(msg, QDBus::Block, 2000);
     }
 }
 
-void Bluetooth::algoMudou()
+void Bluetooth::somethingChanged()
 {
-    m_atraso->start();
+    m_delay->start();
 }
 
-void Bluetooth::atualizar()
+void Bluetooth::refresh()
 {
-    QDBusReply<Objetos> r;
-    if (bluezRodando()) {
+    QDBusReply<Objects> r;
+    if (bluezRunning()) {
         const auto msg = QDBusMessage::createMethodCall(bluez, QStringLiteral("/"), QStringLiteral("org.freedesktop.DBus.ObjectManager"),
                                                         QStringLiteral("GetManagedObjects"));
-        r = barramento().call(msg, QDBus::Block, 2000);
+        r = systemBus().call(msg, QDBus::Block, 2000);
     }
-    QString adaptador;
-    bool ligado = false, procurando = false;
-    QList<QVariantMap> lista;
+    QString adapter;
+    bool isOn = false, searching = false;
+    QList<QVariantMap> list;
     if (r.isValid()) {
-        const Objetos objetos = r.value();
-        for (auto it = objetos.cbegin(); it != objetos.cend(); ++it) {
-            if (adaptador.isEmpty() && it.value().contains(ifaceAdaptador)) {
-                adaptador = it.key().path();
-                const QVariantMap a = it.value().value(ifaceAdaptador);
-                ligado = a.value(QStringLiteral("Powered")).toBool();
-                procurando = a.value(QStringLiteral("Discovering")).toBool();
+        const Objects objects = r.value();
+        for (auto it = objects.cbegin(); it != objects.cend(); ++it) {
+            if (adapter.isEmpty() && it.value().contains(adapterIface)) {
+                adapter = it.key().path();
+                const QVariantMap a = it.value().value(adapterIface);
+                isOn = a.value(QStringLiteral("Powered")).toBool();
+                searching = a.value(QStringLiteral("Discovering")).toBool();
             }
         }
-        for (auto it = objetos.cbegin(); it != objetos.cend(); ++it) {
-            if (!it.value().contains(ifaceDispositivo))
+        for (auto it = objects.cbegin(); it != objects.cend(); ++it) {
+            if (!it.value().contains(deviceIface))
                 continue;
-            const QVariantMap d = it.value().value(ifaceDispositivo);
-            if (d.value(QStringLiteral("Adapter")).value<QDBusObjectPath>().path() != adaptador)
+            const QVariantMap d = it.value().value(deviceIface);
+            if (d.value(QStringLiteral("Adapter")).value<QDBusObjectPath>().path() != adapter)
                 continue;
-            const QString nome = d.value(QStringLiteral("Alias")).toString();
-            const bool pareado = d.value(QStringLiteral("Paired")).toBool();
+            const QString name = d.value(QStringLiteral("Alias")).toString();
+            const bool paired = d.value(QStringLiteral("Paired")).toBool();
             // Na busca, sem nome não ajuda ninguém.
-            if (!pareado && (nome.isEmpty() || !d.contains(QStringLiteral("Name"))))
+            if (!paired && (name.isEmpty() || !d.contains(QStringLiteral("Name"))))
                 continue;
-            lista.append({ { QStringLiteral("caminho"), it.key().path() },
-                           { QStringLiteral("nome"), nome },
-                           { QStringLiteral("tipo"), tipoDoDispositivo(d.value(QStringLiteral("Icon")).toString(), d.value(QStringLiteral("Class")).toUInt()) },
-                           { QStringLiteral("pareado"), pareado },
-                           { QStringLiteral("conectado"), d.value(QStringLiteral("Connected")).toBool() },
-                           { QStringLiteral("sinal"), d.value(QStringLiteral("RSSI")).toInt() } });
+            list.append({ { QStringLiteral("path"), it.key().path() },
+                           { QStringLiteral("name"), name },
+                           { QStringLiteral("type"), deviceType(d.value(QStringLiteral("Icon")).toString(), d.value(QStringLiteral("Class")).toUInt()) },
+                           { QStringLiteral("paired"), paired },
+                           { QStringLiteral("connected"), d.value(QStringLiteral("Connected")).toBool() },
+                           { QStringLiteral("sig"), d.value(QStringLiteral("RSSI")).toInt() } });
         }
     }
-    std::sort(lista.begin(), lista.end(), [](const QVariantMap &a, const QVariantMap &b) {
-        const auto chave = [](const QVariantMap &m) {
-            return std::make_tuple(!m.value(QStringLiteral("conectado")).toBool(), !m.value(QStringLiteral("pareado")).toBool(),
-                                   m.value(QStringLiteral("nome")).toString().toLower());
+    std::sort(list.begin(), list.end(), [](const QVariantMap &a, const QVariantMap &b) {
+        const auto key = [](const QVariantMap &m) {
+            return std::make_tuple(!m.value(QStringLiteral("connected")).toBool(), !m.value(QStringLiteral("paired")).toBool(),
+                                   m.value(QStringLiteral("name")).toString().toLower());
         };
-        return chave(a) < chave(b);
+        return key(a) < key(b);
     });
-    m_adaptador = adaptador;
-    m_ligado = ligado;
-    m_procurando = procurando;
-    m_dispositivos.clear();
-    for (const auto &m : lista)
-        m_dispositivos.append(m);
-    emit mudou();
+    m_adapter = adapter;
+    m_isOn = isOn;
+    m_searching = searching;
+    m_devices.clear();
+    for (const auto &m : list)
+        m_devices.append(m);
+    emit changed();
 }
 
-void Bluetooth::definirOcupado(bool o)
+void Bluetooth::setBusy(bool o)
 {
-    if (m_ocupado != o) {
-        m_ocupado = o;
-        emit ocupadoChanged();
+    if (m_busy != o) {
+        m_busy = o;
+        emit busyChanged();
     }
 }
 
-void Bluetooth::ligar(bool ligado)
+void Bluetooth::turnOn(bool isOn)
 {
-    if (m_adaptador.isEmpty())
+    if (m_adapter.isEmpty())
         return;
-    definirProp(m_adaptador, ifaceAdaptador, QStringLiteral("Powered"), ligado);
-    algoMudou();
+    setProp(m_adapter, adapterIface, QStringLiteral("Powered"), isOn);
+    somethingChanged();
 }
 
-void Bluetooth::procurar()
+void Bluetooth::search()
 {
-    if (m_adaptador.isEmpty())
+    if (m_adapter.isEmpty())
         return;
-    if (!m_ligado)
-        ligar(true);
-    barramento().asyncCall(mensagem(m_adaptador, ifaceAdaptador, QStringLiteral("StartDiscovery")));
-    m_fimDaBusca->start();
+    if (!m_isOn)
+        turnOn(true);
+    systemBus().asyncCall(message(m_adapter, adapterIface, QStringLiteral("StartDiscovery")));
+    m_searchEnd->start();
 }
 
-void Bluetooth::pararDeProcurar()
+void Bluetooth::stopSearching()
 {
-    m_fimDaBusca->stop();
-    if (m_adaptador.isEmpty())
+    m_searchEnd->stop();
+    if (m_adapter.isEmpty())
         return;
-    barramento().asyncCall(mensagem(m_adaptador, ifaceAdaptador, QStringLiteral("StopDiscovery")));
+    systemBus().asyncCall(message(m_adapter, adapterIface, QStringLiteral("StopDiscovery")));
 }
 
-void Bluetooth::chamar(const QString &caminho, const QString &iface, const QString &metodo, const QString &sucesso,
-                       std::function<void()> depois)
+void Bluetooth::call(const QString &path, const QString &iface, const QString &method, const QString &success,
+                       std::function<void()> after)
 {
-    definirOcupado(true);
-    auto *w = new QDBusPendingCallWatcher(barramento().asyncCall(mensagem(caminho, iface, metodo), 60000), this);
-    connect(w, &QDBusPendingCallWatcher::finished, this, [this, sucesso, depois, metodo](QDBusPendingCallWatcher *w) {
+    setBusy(true);
+    auto *w = new QDBusPendingCallWatcher(systemBus().asyncCall(message(path, iface, method), 60000), this);
+    connect(w, &QDBusPendingCallWatcher::finished, this, [this, success, after, method](QDBusPendingCallWatcher *w) {
         w->deleteLater();
         const QDBusMessage r = w->reply();
         if (r.type() == QDBusMessage::ErrorMessage) {
-            qCWarning(logBt) << metodo << r.errorName() << r.errorMessage();
-            definirOcupado(false);
-            emit operacaoConcluida(false, erroEmTexto(r.errorName()));
-        } else if (depois) {
-            depois();
+            qCWarning(logBt) << method << r.errorName() << r.errorMessage();
+            setBusy(false);
+            emit operationDone(false, errorText(r.errorName()));
+        } else if (after) {
+            after();
         } else {
-            definirOcupado(false);
-            emit operacaoConcluida(true, sucesso);
+            setBusy(false);
+            emit operationDone(true, success);
         }
-        algoMudou();
+        somethingChanged();
     });
 }
 
-void Bluetooth::conectar(const QString &caminho)
+void Bluetooth::connectTo(const QString &path)
 {
-    pararDeProcurar();
-    bool pareado = false;
-    for (const auto &d : std::as_const(m_dispositivos))
-        if (d.toMap().value(QStringLiteral("caminho")).toString() == caminho)
-            pareado = d.toMap().value(QStringLiteral("pareado")).toBool();
-    auto conectarDepois = [this, caminho]() {
-        definirProp(caminho, ifaceDispositivo, QStringLiteral("Trusted"), true);
-        chamar(caminho, ifaceDispositivo, QStringLiteral("Connect"), QStringLiteral("Dispositivo conectado."));
+    stopSearching();
+    bool paired = false;
+    for (const auto &d : std::as_const(m_devices))
+        if (d.toMap().value(QStringLiteral("path")).toString() == path)
+            paired = d.toMap().value(QStringLiteral("paired")).toBool();
+    auto connectLater = [this, path]() {
+        setProp(path, deviceIface, QStringLiteral("Trusted"), true);
+        call(path, deviceIface, QStringLiteral("Connect"), QStringLiteral("Dispositivo conectado."));
     };
-    if (pareado)
-        conectarDepois();
+    if (paired)
+        connectLater();
     else
-        chamar(caminho, ifaceDispositivo, QStringLiteral("Pair"), QString(), conectarDepois);
+        call(path, deviceIface, QStringLiteral("Pair"), QString(), connectLater);
 }
 
-void Bluetooth::desconectar(const QString &caminho)
+void Bluetooth::disconnectFrom(const QString &path)
 {
-    chamar(caminho, ifaceDispositivo, QStringLiteral("Disconnect"), QStringLiteral("Dispositivo desconectado."));
+    call(path, deviceIface, QStringLiteral("Disconnect"), QStringLiteral("Dispositivo desconectado."));
 }
 
-void Bluetooth::esquecer(const QString &caminho)
+void Bluetooth::forget(const QString &path)
 {
-    if (m_adaptador.isEmpty())
+    if (m_adapter.isEmpty())
         return;
-    barramento().call(mensagem(m_adaptador, ifaceAdaptador, QStringLiteral("RemoveDevice"), { QVariant::fromValue(QDBusObjectPath(caminho)) }),
+    systemBus().call(message(m_adapter, adapterIface, QStringLiteral("RemoveDevice"), { QVariant::fromValue(QDBusObjectPath(path)) }),
                       QDBus::Block, 2000);
-    algoMudou();
+    somethingChanged();
 }
 
-int Bluetooth::esquecerControles()
+int Bluetooth::forgetControllers()
 {
     int total = 0;
-    for (const auto &d : std::as_const(m_dispositivos)) {
+    for (const auto &d : std::as_const(m_devices)) {
         const QVariantMap m = d.toMap();
-        if (m.value(QStringLiteral("pareado")).toBool() && m.value(QStringLiteral("tipo")).toString() == QLatin1String("controle")) {
-            esquecer(m.value(QStringLiteral("caminho")).toString());
+        if (m.value(QStringLiteral("paired")).toBool() && m.value(QStringLiteral("type")).toString() == QLatin1String("controller")) {
+            forget(m.value(QStringLiteral("path")).toString());
             ++total;
         }
     }

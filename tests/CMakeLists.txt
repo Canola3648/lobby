@@ -8,48 +8,48 @@ target_compile_definitions(tst_lblaunch PRIVATE
 add_test(NAME tst_lblaunch COMMAND tst_lblaunch)
 # Sem tela: roda com a plataforma offscreen e o renderizador por software.
 set_tests_properties(tst_lblaunch PROPERTIES
-    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;LBLAUNCH_SEM_POLKIT=1;LBLAUNCH_SEM_ENERGIA=1;LBLAUNCH_TESTE_CONEXAO_FALSO=1;LBLAUNCH_SEM_SOCIAL=1;LBLAUNCH_NOVIDADES_SEM_REDE=1;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/config-teste;XDG_DATA_HOME=${CMAKE_CURRENT_BINARY_DIR}/dados-teste;XDG_DATA_DIRS=${CMAKE_CURRENT_SOURCE_DIR}/dados;XDG_STATE_HOME=${CMAKE_CURRENT_BINARY_DIR}/estado-teste;LBLAUNCH_PASTA_CAPTURAS=${CMAKE_CURRENT_BINARY_DIR}/config-teste/capturas")
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;LBLAUNCH_NO_POLKIT=1;LBLAUNCH_NO_POWER=1;LBLAUNCH_FAKE_CONNECTION_TEST=1;LBLAUNCH_NO_SOCIAL=1;LBLAUNCH_NEWS_OFFLINE=1;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/config-test;XDG_DATA_HOME=${CMAKE_CURRENT_BINARY_DIR}/data-test;XDG_DATA_DIRS=${CMAKE_CURRENT_SOURCE_DIR}/data;XDG_STATE_HOME=${CMAKE_CURRENT_BINARY_DIR}/state-test;LBLAUNCH_SCREENSHOTS_DIR=${CMAKE_CURRENT_BINARY_DIR}/config-test/screenshots")
 # Configuração limpa a cada execução (primeiro boot, perfil).
-add_test(NAME limpar_config COMMAND ${CMAKE_COMMAND} -E rm -rf ${CMAKE_CURRENT_BINARY_DIR}/config-teste)
-set_tests_properties(limpar_config PROPERTIES FIXTURES_SETUP config)
+add_test(NAME clear_config COMMAND ${CMAKE_COMMAND} -E rm -rf ${CMAKE_CURRENT_BINARY_DIR}/config-test)
+set_tests_properties(clear_config PROPERTIES FIXTURES_SETUP config)
 set_tests_properties(tst_lblaunch PROPERTIES FIXTURES_REQUIRED config)
 
 # Regras de entrada em C++ (sem QML).
 find_package(Qt6 6.8 REQUIRED COMPONENTS Test Network)
-qt_add_executable(tst_entrada tst_entrada.cpp)
-target_link_libraries(tst_entrada PRIVATE Qt6::Test lblaunch_ui)
-add_test(NAME tst_entrada COMMAND tst_entrada)
-set_tests_properties(tst_entrada PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+qt_add_executable(tst_input tst_input.cpp)
+target_link_libraries(tst_input PRIVATE Qt6::Test lblaunch_ui)
+add_test(NAME tst_input COMMAND tst_input)
+set_tests_properties(tst_input PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
-qt_add_executable(tst_estadosistema tst_estadosistema.cpp)
-target_link_libraries(tst_estadosistema PRIVATE Qt6::Test lblaunch_ui)
-add_test(NAME tst_estadosistema COMMAND tst_estadosistema)
+qt_add_executable(tst_systemstate tst_systemstate.cpp)
+target_link_libraries(tst_systemstate PRIVATE Qt6::Test lblaunch_ui)
+add_test(NAME tst_systemstate COMMAND tst_systemstate)
 
-qt_add_executable(tst_contas tst_contas.cpp)
-target_link_libraries(tst_contas PRIVATE Qt6::Test lblaunch_ui)
-add_test(NAME tst_contas COMMAND tst_contas)
+qt_add_executable(tst_accounts tst_accounts.cpp)
+target_link_libraries(tst_accounts PRIVATE Qt6::Test lblaunch_ui)
+add_test(NAME tst_accounts COMMAND tst_accounts)
 
 qt_add_executable(tst_internet tst_internet.cpp)
 target_link_libraries(tst_internet PRIVATE Qt6::Test lblaunch_ui)
 add_test(NAME tst_internet COMMAND tst_internet)
 
-qt_add_executable(tst_servicos tst_servicos.cpp)
-target_link_libraries(tst_servicos PRIVATE Qt6::Test lblaunch_ui)
-add_test(NAME tst_servicos COMMAND tst_servicos)
+qt_add_executable(tst_services tst_services.cpp)
+target_link_libraries(tst_services PRIVATE Qt6::Test lblaunch_ui)
+add_test(NAME tst_services COMMAND tst_services)
 
 # Perfis de desempenho contra um power-profiles-daemon falso no D-Bus da sessão.
-qt_add_executable(tst_desempenho tst_desempenho.cpp)
-target_link_libraries(tst_desempenho PRIVATE Qt6::Test lblaunch_ui)
-add_test(NAME tst_desempenho COMMAND dbus-run-session -- $<TARGET_FILE:tst_desempenho>)
+qt_add_executable(tst_performance tst_performance.cpp)
+target_link_libraries(tst_performance PRIVATE Qt6::Test lblaunch_ui)
+add_test(NAME tst_performance COMMAND dbus-run-session -- $<TARGET_FILE:tst_performance>)
 
-qt_add_executable(tst_jogos tst_jogos.cpp)
-target_link_libraries(tst_jogos PRIVATE Qt6::Test Qt6::Network lblaunch_ui)
-add_test(NAME tst_jogos COMMAND tst_jogos)
-set_tests_properties(tst_jogos PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;XDG_STATE_HOME=${CMAKE_CURRENT_BINARY_DIR}/estado-teste")
+qt_add_executable(tst_games tst_games.cpp)
+target_link_libraries(tst_games PRIVATE Qt6::Test Qt6::Network lblaunch_ui)
+add_test(NAME tst_games COMMAND tst_games)
+set_tests_properties(tst_games PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;XDG_STATE_HOME=${CMAKE_CURRENT_BINARY_DIR}/state-test")
 
-qt_add_executable(tst_novidades tst_novidades.cpp)
-target_link_libraries(tst_novidades PRIVATE Qt6::Test lblaunch_ui)
-add_test(NAME tst_novidades COMMAND tst_novidades)
+qt_add_executable(tst_news tst_news.cpp)
+target_link_libraries(tst_news PRIVATE Qt6::Test lblaunch_ui)
+add_test(NAME tst_news COMMAND tst_news)
 
 # Serviço online contra o termchatd de verdade (modo direto, sem Tor).
 if(LBLAUNCH_TERMCHATD)

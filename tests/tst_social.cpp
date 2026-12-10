@@ -12,7 +12,7 @@
 #include <QJsonObject>
 
 #include "social.h"
-#include "usuario.h"
+#include "user.h"
 
 class TstSocial : public QObject
 {
@@ -21,12 +21,12 @@ class TstSocial : public QObject
     QTemporaryDir m_dir;
     QList<QProcess *> m_daemons;
 
-    QString subir(const QString &nome)
+    QString startDaemon(const QString &name)
     {
-        const QString sock = m_dir.filePath(nome + QStringLiteral(".sock"));
+        const QString sock = m_dir.filePath(name + QStringLiteral(".sock"));
         auto *p = new QProcess(this);
         QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
-        env.insert(QStringLiteral("HOME"), m_dir.filePath(nome));
+        env.insert(QStringLiteral("HOME"), m_dir.filePath(name));
         p->setProcessEnvironment(env);
         p->setProcessChannelMode(QProcess::ForwardedErrorChannel);
         p->start(QStringLiteral(LBLAUNCH_TERMCHATD), { QStringLiteral("--teste-direto"), QStringLiteral("--socket"), sock });
@@ -39,14 +39,14 @@ class TstSocial : public QObject
     }
 
     // Pedido cru (a porta do modo direto não faz parte da interface do Social).
-    static bool portaDireta(const QString &sock, const QString &contato, int porta)
+    static bool directPort(const QString &sock, const QString &contact, int port)
     {
         QLocalSocket s;
         s.connectToServer(sock);
         if (!s.waitForConnected(2000))
             return false;
         const QJsonObject q { { QStringLiteral("id"), 1 }, { QStringLiteral("op"), QStringLiteral("_direct_port") },
-                              { QStringLiteral("contact"), contato }, { QStringLiteral("port"), porta } };
+                              { QStringLiteral("contact"), contact }, { QStringLiteral("port"), port } };
         s.write(QJsonDocument(q).toJson(QJsonDocument::Compact) + '\n');
         while (s.waitForReadyRead(3000)) {
             while (s.canReadLine()) {
@@ -64,7 +64,7 @@ private slots:
         // O perfil (Usuario) nunca deve ir para o ~/.config de verdade.
         qputenv("XDG_CONFIG_HOME", m_dir.filePath(QStringLiteral("config")).toUtf8());
         // A chave do cofre também fica na pasta do teste.
-        qputenv("XDG_DATA_HOME", m_dir.filePath(QStringLiteral("dados")).toUtf8());
+        qputenv("XDG_DATA_HOME", m_dir.filePath(QStringLiteral("savedData")).toUtf8());
     }
 
     void cleanupTestCase()
@@ -75,125 +75,125 @@ private slots:
         }
     }
 
-    void idCurto()
+    void shortId()
     {
-        const QString id = Social::idCurto(QStringLiteral("f90c").repeated(16));
+        const QString id = Social::shortId(QStringLiteral("f90c").repeated(16));
         QVERIFY(QRegularExpression(QStringLiteral("^LB-\\d{4}-\\d{4}-\\d{4}$")).match(id).hasMatch());
-        QCOMPARE(Social::idCurto(QStringLiteral("f90c").repeated(16)), id); // sempre o mesmo
-        QVERIFY(Social::idCurto(QStringLiteral("f90d").repeated(16)) != id);
-        QVERIFY(Social::idCurto(QString()).isEmpty());
+        QCOMPARE(Social::shortId(QStringLiteral("f90c").repeated(16)), id); // sempre o mesmo
+        QVERIFY(Social::shortId(QStringLiteral("f90d").repeated(16)) != id);
+        QVERIFY(Social::shortId(QString()).isEmpty());
     }
 
-    void semDaemon()
+    void noDaemon()
     {
         Social s(nullptr, m_dir.filePath(QStringLiteral("nada.sock")));
         QTest::qWait(200);
-        QCOMPARE(s.estado(), QStringLiteral("semServico"));
-        QVERIFY(!s.disponivel());
+        QCOMPARE(s.currentState(), QStringLiteral("noService"));
+        QVERIFY(!s.isAvailable());
     }
 
-    void amizadeEMensagem()
+    void friendshipAndMessage()
     {
-        const QString sa = subir(QStringLiteral("ana")), sb = subir(QStringLiteral("bia"));
+        const QString sa = startDaemon(QStringLiteral("ana")), sb = startDaemon(QStringLiteral("bia"));
         QVERIFY(!sa.isEmpty() && !sb.isEmpty());
         Social a(nullptr, sa), b(nullptr, sb);
         for (Social *s : { &a, &b })
-            connect(s, &Social::falhou, this, [](const QString &m) { qWarning() << "falhou:" << m; });
-        QTRY_COMPARE(a.estado(), QStringLiteral("trancado"));
-        QTRY_COMPARE(b.estado(), QStringLiteral("trancado"));
-        QVERIFY(!a.cofreExiste());
+            connect(s, &Social::failed, this, [](const QString &m) { qWarning() << "falhou:" << m; });
+        QTRY_COMPARE(a.currentState(), QStringLiteral("locked"));
+        QTRY_COMPARE(b.currentState(), QStringLiteral("locked"));
+        QVERIFY(!a.vaultExists());
 
         // Primeira vez cria o cofre e a chave (só o usuário lê), sem senha.
-        QVERIFY(!QFile::exists(Social::arquivoDaChave()));
-        QCOMPARE(Social::perfilEmUso(), QStringLiteral("lobby"));
-        QSignalSpy entrouA(&a, &Social::entrou);
-        a.conectar();
-        QVERIFY(entrouA.wait(15000));
-        QVERIFY(a.cofreExiste());
-        QTRY_COMPARE(a.estado(), QStringLiteral("online"));
-        QVERIFY(a.meuId().startsWith(QStringLiteral("tc1:")));
-        QCOMPARE(Usuario::instancia()->idUsuario(), Social::idCurto(a.minhaChave()));
-        const QString chave = Social::chaveDoCofre(false);
-        QCOMPARE(chave.size(), 43);
-        const auto outros = QFile::ReadGroup | QFile::WriteGroup | QFile::ExeGroup | QFile::ReadOther | QFile::WriteOther | QFile::ExeOther;
-        QCOMPARE(QFile::permissions(Social::arquivoDaChave()) & outros, QFileDevice::Permissions());
-        QCOMPARE(QFile::permissions(QFileInfo(Social::arquivoDaChave()).absolutePath()) & outros, QFileDevice::Permissions());
+        QVERIFY(!QFile::exists(Social::keyFile()));
+        QCOMPARE(Social::profileInUse(), QStringLiteral("lobby"));
+        QSignalSpy enteredA(&a, &Social::signedIn);
+        a.connectTo();
+        QVERIFY(enteredA.wait(15000));
+        QVERIFY(a.vaultExists());
+        QTRY_COMPARE(a.currentState(), QStringLiteral("online"));
+        QVERIFY(a.myId().startsWith(QStringLiteral("tc1:")));
+        QCOMPARE(User::instance()->userId(), Social::shortId(a.myKey()));
+        const QString key = Social::vaultKey(false);
+        QCOMPARE(key.size(), 43);
+        const auto others = QFile::ReadGroup | QFile::WriteGroup | QFile::ExeGroup | QFile::ReadOther | QFile::WriteOther | QFile::ExeOther;
+        QCOMPARE(QFile::permissions(Social::keyFile()) & others, QFileDevice::Permissions());
+        QCOMPARE(QFile::permissions(QFileInfo(Social::keyFile()).absolutePath()) & others, QFileDevice::Permissions());
 
         // Trancar e conectar de novo: abre sozinho com a mesma chave.
-        a.sair();
-        QTRY_COMPARE(a.estado(), QStringLiteral("trancado"));
-        a.conectar();
-        QVERIFY(entrouA.wait(15000));
-        QCOMPARE(Social::chaveDoCofre(false), chave);
-        const QString idAntigo = a.minhaChave();
+        a.exit();
+        QTRY_COMPARE(a.currentState(), QStringLiteral("locked"));
+        a.connectTo();
+        QVERIFY(enteredA.wait(15000));
+        QCOMPARE(Social::vaultKey(false), key);
+        const QString oldId = a.myKey();
 
         // Chave que não abre o cofre (ex.: cofre antigo, criado com a senha do
         // Linux): nunca pede senha; cria "lobby-2" e fica online com ele.
-        a.sair();
-        QTRY_COMPARE(a.estado(), QStringLiteral("trancado"));
+        a.exit();
+        QTRY_COMPARE(a.currentState(), QStringLiteral("locked"));
         {
-            QFile f(Social::arquivoDaChave());
+            QFile f(Social::keyFile());
             QVERIFY(f.open(QIODevice::WriteOnly));
             f.write(QByteArray(43, 'x'));
         }
-        a.conectar();
-        QVERIFY(entrouA.wait(15000));
-        QCOMPARE(Social::perfilEmUso(), QStringLiteral("lobby-2"));
-        QVERIFY(a.minhaChave() != idAntigo);
-        QTRY_COMPARE(a.estado(), QStringLiteral("online"));
+        a.connectTo();
+        QVERIFY(enteredA.wait(15000));
+        QCOMPARE(Social::profileInUse(), QStringLiteral("lobby-2"));
+        QVERIFY(a.myKey() != oldId);
+        QTRY_COMPARE(a.currentState(), QStringLiteral("online"));
 
         // Sem o arquivo da chave: o mesmo, "lobby-3".
-        a.sair();
-        QTRY_COMPARE(a.estado(), QStringLiteral("trancado"));
-        QVERIFY(QFile::remove(Social::arquivoDaChave()));
-        a.conectar();
-        QVERIFY(entrouA.wait(15000));
-        QCOMPARE(Social::perfilEmUso(), QStringLiteral("lobby-3"));
+        a.exit();
+        QTRY_COMPARE(a.currentState(), QStringLiteral("locked"));
+        QVERIFY(QFile::remove(Social::keyFile()));
+        a.connectTo();
+        QVERIFY(enteredA.wait(15000));
+        QCOMPARE(Social::profileInUse(), QStringLiteral("lobby-3"));
         // E daí em diante abre o "lobby-3" sozinho.
-        a.sair();
-        QTRY_COMPARE(a.estado(), QStringLiteral("trancado"));
-        a.conectar();
-        QVERIFY(entrouA.wait(15000));
-        QCOMPARE(Social::perfilEmUso(), QStringLiteral("lobby-3"));
+        a.exit();
+        QTRY_COMPARE(a.currentState(), QStringLiteral("locked"));
+        a.connectTo();
+        QVERIFY(enteredA.wait(15000));
+        QCOMPARE(Social::profileInUse(), QStringLiteral("lobby-3"));
 
-        QSignalSpy entrouB(&b, &Social::entrou);
-        b.conectar();
-        QVERIFY(entrouB.wait(15000));
-        QTRY_COMPARE(b.estado(), QStringLiteral("online"));
+        QSignalSpy enteredB(&b, &Social::signedIn);
+        b.connectTo();
+        QVERIFY(enteredB.wait(15000));
+        QTRY_COMPARE(b.currentState(), QStringLiteral("online"));
 
         // Ana pede; Bia recebe o pedido e aceita.
-        QSignalSpy pedido(&b, &Social::pedidoRecebido);
-        a.adicionar(b.meuId(), QStringLiteral("Bia"), QStringLiteral("oi, é a Ana"));
-        QTRY_COMPARE(a.pedidos().size(), 1);
-        QVERIFY(portaDireta(sa, b.minhaChave(), b.portaDireta()));
-        QVERIFY(pedido.wait(15000));
-        QTRY_COMPARE(b.pedidos().size(), 1);
-        QCOMPARE(b.pedidos().first().toMap().value(QStringLiteral("estado")).toString(), QStringLiteral("pending_in"));
-        QVERIFY(portaDireta(sb, a.minhaChave(), a.portaDireta()));
-        b.aceitar(a.minhaChave());
-        QTRY_COMPARE_WITH_TIMEOUT(a.amigos().size(), 1, 15000);
-        QTRY_VERIFY_WITH_TIMEOUT(a.amigos().first().toMap().value(QStringLiteral("online")).toBool(), 15000);
-        QVERIFY(a.pedidos().isEmpty());
+        QSignalSpy currentRequest(&b, &Social::requestReceived);
+        a.addFriend(b.myId(), QStringLiteral("Bia"), QStringLiteral("oi, é a Ana"));
+        QTRY_COMPARE(a.requests().size(), 1);
+        QVERIFY(directPort(sa, b.myKey(), b.directPort()));
+        QVERIFY(currentRequest.wait(15000));
+        QTRY_COMPARE(b.requests().size(), 1);
+        QCOMPARE(b.requests().first().toMap().value(QStringLiteral("currentState")).toString(), QStringLiteral("pending_in"));
+        QVERIFY(directPort(sb, a.myKey(), a.directPort()));
+        b.accept(a.myKey());
+        QTRY_COMPARE_WITH_TIMEOUT(a.friends().size(), 1, 15000);
+        QTRY_VERIFY_WITH_TIMEOUT(a.friends().first().toMap().value(QStringLiteral("online")).toBool(), 15000);
+        QVERIFY(a.requests().isEmpty());
 
         // Mensagem com acento e quebra de linha chega igual e entra no histórico.
-        QSignalSpy recebida(&b, &Social::mensagemRecebida);
-        a.enviar(b.minhaChave(), QStringLiteral("Olá, Bia!\nVamos jogar? ❤"));
-        QVERIFY(recebida.wait(15000));
-        QCOMPARE(recebida.last().at(0).toString(), a.minhaChave());
-        QCOMPARE(recebida.last().at(2).toString(), QStringLiteral("Olá, Bia!\nVamos jogar? ❤"));
-        QTRY_COMPARE(b.naoLidas(), 1);
-        QSignalSpy historico(&b, &Social::historicoChegou);
-        b.pedirHistorico(a.minhaChave());
-        QVERIFY(historico.wait(5000));
-        const QVariantList msgs = historico.last().at(1).toList();
+        QSignalSpy received(&b, &Social::receivedMessage);
+        a.send(b.myKey(), QStringLiteral("Olá, Bia!\nVamos jogar? ❤"));
+        QVERIFY(received.wait(15000));
+        QCOMPARE(received.last().at(0).toString(), a.myKey());
+        QCOMPARE(received.last().at(2).toString(), QStringLiteral("Olá, Bia!\nVamos jogar? ❤"));
+        QTRY_COMPARE(b.unread(), 1);
+        QSignalSpy history(&b, &Social::historyArrived);
+        b.requestHistory(a.myKey());
+        QVERIFY(history.wait(5000));
+        const QVariantList msgs = history.last().at(1).toList();
         QCOMPARE(msgs.size(), 1);
-        QVERIFY(!msgs.first().toMap().value(QStringLiteral("minha")).toBool());
-        b.marcarLido(a.minhaChave());
-        QTRY_COMPARE(b.naoLidas(), 0);
+        QVERIFY(!msgs.first().toMap().value(QStringLiteral("my")).toBool());
+        b.markRead(a.myKey());
+        QTRY_COMPARE(b.unread(), 0);
 
         // Bia sai: Ana vê a amiga offline.
-        b.sair();
-        QTRY_VERIFY_WITH_TIMEOUT(!a.amigos().first().toMap().value(QStringLiteral("online")).toBool(), 15000);
+        b.exit();
+        QTRY_VERIFY_WITH_TIMEOUT(!a.friends().first().toMap().value(QStringLiteral("online")).toBool(), 15000);
     }
 };
 
