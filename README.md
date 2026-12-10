@@ -43,6 +43,13 @@ ARM64, on top of an existing Debian install.
   downloads in Downloads.
 - The interface is currently in Brazilian Portuguese.
 
+## Supported distributions
+
+For now Lobby is developed and tested only on Debian (13 "trixie", amd64 and
+arm64), and the packages are built for it. Support for other distributions is
+possible in the future, since the stack (Qt 6, cage, SDL2, systemd/logind,
+NetworkManager, PipeWire, BlueZ) is common across Linux.
+
 ## Technology
 
 Qt 6 + QML with C++20 logic, CMake, cage as the base compositor, SDL2 for

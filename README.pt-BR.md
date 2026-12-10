@@ -41,6 +41,13 @@ sobre uma Debian já instalada.
   downloads em Downloads.
 - **Interface em português do Brasil.**
 
+## Distribuições suportadas
+
+Por enquanto o Lobby é desenvolvido e testado só no Debian (13 "trixie", amd64
+e arm64), e os pacotes são feitos para ele. No futuro é possível levar o Lobby
+para outras distribuições, já que a base (Qt 6, cage, SDL2, systemd/logind,
+NetworkManager, PipeWire, BlueZ) é comum no Linux.
+
 ## Tecnologia
 
 Qt 6 + QML com lógica em C++20, CMake, cage como compositor de base, SDL2 para
