@@ -4,9 +4,10 @@
 // por pedido/evento (third_party/termchat/docs/DAEMON.md). Assim um problema
 // no chat não derruba o compositor, e o Tor continua ligado se o shell reiniciar.
 //
-// O cofre do TermChat ("lobby") abre sozinho ao chegar na Home, com uma
-// chave aleatória guardada num arquivo que só o usuário lê (0600), como uma
-// chave SSH sem senha. O ID do usuário (LB-...) é derivado da chave do cofre.
+// O cofre do TermChat abre sozinho ao chegar na Home, sem nunca pedir senha:
+// a senha é uma chave aleatória guardada num arquivo que só o usuário lê
+// (0600), como uma chave SSH sem senha. O ID do usuário (LB-...) é derivado
+// da chave de identidade do cofre.
 #pragma once
 
 #include <QColor>
@@ -69,11 +70,10 @@ public:
     int portaDireta() const { return m_portaDireta; }
 
     // Abre o cofre com a chave guardada (cria cofre e chave na primeira vez).
-    // Cofre criado antes com a senha do Linux (sem a chave): pede essa senha
-    // uma única vez (precisaSenhaAntiga) e entrarComSenhaAntiga troca a senha
-    // do cofre pela chave.
+    // Cofre que a chave não abre (ex.: criado antes com a senha do Linux):
+    // fica guardado como está e o Lobby cria um cofre novo, com outro nome
+    // ("lobby-2", ...), em vez de pedir senha.
     Q_INVOKABLE void conectar();
-    Q_INVOKABLE void entrarComSenhaAntiga(const QString &antiga);
     // Alguma tela pede para ficar online (o Main conecta).
     Q_INVOKABLE void pedirEntrada() { emit entradaPedida(); }
     Q_INVOKABLE void sair();
@@ -98,11 +98,10 @@ public:
 
     // "LB-0000-0000-0000" a partir da chave de identidade (hex).
     static QString idCurto(const QString &chaveHex);
-    // Senha do cofre a partir da senha do usuário (o cofre exige 8 caracteres).
-    // Só para abrir cofres antigos, criados com a senha do Linux.
-    static QString senhaDoCofre(const QString &senha);
     // Arquivo da chave do cofre ($XDG_DATA_HOME/lblaunch/online/chave-do-cofre).
     static QString arquivoDaChave();
+    // Nome do cofre em uso (arquivo "perfil" ao lado da chave; padrão "lobby").
+    static QString perfilEmUso();
     // Lê a chave; sem arquivo e com criar, gera 32 bytes aleatórios e grava (0600).
     static QString chaveDoCofre(bool criar);
     static QString caminhoDoSocket();
@@ -118,8 +117,6 @@ signals:
     void pedidoRecebido(const QString &id, const QString &nome);
     void amigoOnline(const QString &id, const QString &nome);
     void falhou(const QString &mensagem);
-    void senhaErrada(const QString &mensagem);
-    void precisaSenhaAntiga();
     void entradaPedida();
     void entrou();
 
@@ -137,6 +134,8 @@ private:
     void erroDoPedido(const QJsonObject &resp);
     void lembrarChave(const QString &chaveHex);
     void abrirCofre(const QString &chave);
+    void cofreNovo();
+    QString m_perfil = perfilEmUso();
     void depoisDeAbrir(const QJsonObject &r);
 
     QString m_caminho;

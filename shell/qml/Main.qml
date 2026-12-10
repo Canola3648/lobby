@@ -313,30 +313,6 @@ Window {
             }
         }
 
-        // Serviço online: cofre criado antes com a senha do Linux pede essa
-        // senha uma única vez; depois abre sozinho, com a chave guardada.
-        Loader {
-            anchors.fill: parent
-            active: janela.pedindoSenhaOnline && !AgentePolkit.pedindo
-            z: 8
-            sourceComponent: CartaoSenha {
-                id: cartaoOnline
-                objectName: "cartaoSenhaOnline"
-                titulo: "Serviço online"
-                mensagem: "O seu cofre de conversas foi criado com a senha deste usuário. Digite essa senha uma última vez: depois disso o Lobby conecta sozinho."
-                instrucao: "Digite a senha de " + Usuario.login + "."
-                pergunta: "Insira a sua senha."
-                textoCancelar: "Agora não"
-                conferindo: Social.abrindo
-                onEnviada: (senha) => Social.entrarComSenhaAntiga(senha)
-                onCancelada: janela.pedindoSenhaOnline = false
-                Connections {
-                    target: Social
-                    function onSenhaErrada(mensagem) { cartaoOnline.errou(mensagem) }
-                }
-            }
-        }
-
         Loader {
             anchors.fill: parent
             active: Teclado.aberto
@@ -494,25 +470,18 @@ Window {
     }
 
     // --- Serviço online ------------------------------------------------------
-    // O Serviço online conecta sozinho a partir da primeira chegada na Home
-    // (e de novo sempre que o termchatd voltar trancado, ex.: reiniciou).
+    // O Serviço online conecta sozinho, sem senha, a partir da primeira
+    // chegada na Home (e de novo sempre que o termchatd voltar trancado).
     property bool onlineLiberado: false
-    property bool pedindoSenhaOnline: false
-    Binding { target: Entrada; property: "cartaoAberto"; value: AgentePolkit.pedindo || janela.pedindoSenhaOnline }
+    Binding { target: Entrada; property: "cartaoAberto"; value: AgentePolkit.pedindo }
     function talvezConectarOnline() {
         if (tela === "home") onlineLiberado = true
         if (onlineLiberado && Social.estado === "trancado") Social.conectar()
     }
     Connections {
         target: Social
-        function onEstadoChanged() {
-            if (Social.estado !== "trancado") janela.pedindoSenhaOnline = false
-            janela.talvezConectarOnline()
-        }
+        function onEstadoChanged() { janela.talvezConectarOnline() }
         function onEntradaPedida() { if (Social.estado === "trancado") Social.conectar() }
-        // Só quando a Home já apareceu: o cartão nunca cobre o bloqueio.
-        function onPrecisaSenhaAntiga() { if (janela.onlineLiberado) janela.pedindoSenhaOnline = true }
-        function onEntrou() { janela.pedindoSenhaOnline = false }
     }
 
     // --- Captura de tela -----------------------------------------------------

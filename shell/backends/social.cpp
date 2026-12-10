@@ -15,10 +15,6 @@
 #include <QRegularExpression>
 #include <QtEndian>
 
-namespace {
-// Um cofre por usuário do Linux (fica em ~/.termchat/lobby).
-const QString perfilDoCofre = QStringLiteral("lobby");
-}
 
 Social::Social(QObject *parent, const QString &socket)
     : QObject(parent)
@@ -89,12 +85,6 @@ QString Social::idCurto(const QString &chaveHex)
     return QStringLiteral("LB-%1-%2-%3").arg(d.mid(0, 4), d.mid(4, 4), d.mid(8, 4));
 }
 
-QString Social::senhaDoCofre(const QString &senha)
-{
-    // O TermChat pede no mínimo 8 caracteres; senhas do Linux podem ser menores.
-    return senha.toUtf8().size() >= 8 ? senha : QStringLiteral("lobby:") + senha;
-}
-
 QString Social::textoEstado() const
 {
     if (m_estado == QLatin1String("semServico")) return QStringLiteral("Serviço online indisponível");
@@ -150,7 +140,7 @@ void Social::pedir(QJsonObject pedido, Resposta resposta)
 void Social::conectou()
 {
     m_buffer.clear();
-    pedir({ { QStringLiteral("op"), QStringLiteral("check") }, { QStringLiteral("profile"), perfilDoCofre } },
+    pedir({ { QStringLiteral("op"), QStringLiteral("check") }, { QStringLiteral("profile"), m_perfil } },
           [this](const QJsonObject &r) {
               m_cofreExiste = r.value(QStringLiteral("vault_exists")).toBool();
               emit estadoChanged();
@@ -313,6 +303,17 @@ QString Social::arquivoDaChave()
     return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/lblaunch/online/chave-do-cofre");
 }
 
+QString Social::perfilEmUso()
+{
+    QFile f(QFileInfo(arquivoDaChave()).absolutePath() + QStringLiteral("/perfil"));
+    if (f.open(QIODevice::ReadOnly)) {
+        const QString p = QString::fromUtf8(f.readAll()).trimmed();
+        if (!p.isEmpty())
+            return p;
+    }
+    return QStringLiteral("lobby");
+}
+
 QString Social::chaveDoCofre(bool criar)
 {
     QFile f(arquivoDaChave());
@@ -344,19 +345,43 @@ void Social::conectar()
 {
     if (m_abrindo || m_estado != QLatin1String("trancado"))
         return;
-    if (!m_cofreExiste) {
-        const QString chave = chaveDoCofre(true);
-        if (chave.isEmpty())
-            emit falhou(QStringLiteral("Não foi possível criar a chave do Serviço online."));
-        else
-            abrirCofre(chave);
-        return;
-    }
-    const QString chave = chaveDoCofre(false);
-    if (chave.isEmpty())
-        emit precisaSenhaAntiga(); // cofre criado com a senha do Linux
+    const QString chave = chaveDoCofre(!m_cofreExiste);
+    if (chave.isEmpty() && !m_cofreExiste)
+        emit falhou(QStringLiteral("Não foi possível criar a chave do Serviço online."));
+    else if (chave.isEmpty())
+        cofreNovo(); // cofre sem a chave (criado com a senha do Linux)
     else
         abrirCofre(chave);
+}
+
+void Social::cofreNovo()
+{
+    // O cofre antigo fica no disco, intocado; o novo ganha o próximo nome livre.
+    setAbrindo(true);
+    pedir({ { QStringLiteral("op"), QStringLiteral("profiles") } }, [this](const QJsonObject &r) {
+        setAbrindo(false);
+        if (!r.value(QStringLiteral("ok")).toBool()) {
+            erroDoPedido(r);
+            return;
+        }
+        QStringList usados;
+        for (const QJsonValue &v : r.value(QStringLiteral("profiles")).toArray())
+            usados << v.toString();
+        int n = 2;
+        while (usados.contains(QStringLiteral("lobby-%1").arg(n)))
+            ++n;
+        const QString novo = QStringLiteral("lobby-%1").arg(n);
+        const QString chave = chaveDoCofre(true);
+        QSaveFile f(QFileInfo(arquivoDaChave()).absolutePath() + QStringLiteral("/perfil"));
+        if (chave.isEmpty() || !f.open(QIODevice::WriteOnly) || f.write(novo.toUtf8() + '\n') < 0 || !f.commit()) {
+            emit falhou(QStringLiteral("Não foi possível criar o cofre do Serviço online."));
+            return;
+        }
+        qInfo() << "Serviço online: o cofre" << m_perfil << "não abre com a chave; criando" << novo;
+        m_perfil = novo;
+        m_cofreExiste = false;
+        abrirCofre(chave);
+    });
 }
 
 void Social::abrirCofre(const QString &chave)
@@ -364,14 +389,14 @@ void Social::abrirCofre(const QString &chave)
     setAbrindo(true);
     // Abrir o cofre leva cerca de 1 s (Argon2id); o termchatd responde depois.
     pedir({ { QStringLiteral("op"), m_cofreExiste ? QStringLiteral("unlock") : QStringLiteral("create") },
-            { QStringLiteral("profile"), perfilDoCofre },
+            { QStringLiteral("profile"), m_perfil },
             { QStringLiteral("password"), chave },
             { QStringLiteral("nick"), Usuario::instancia()->apelido() } },
           [this](const QJsonObject &r) {
               setAbrindo(false);
               if (!r.value(QStringLiteral("ok")).toBool()) {
                   if (r.value(QStringLiteral("error")).toString() == QLatin1String("password"))
-                      emit precisaSenhaAntiga(); // o cofre abre com outra senha
+                      cofreNovo(); // o cofre abre com outra senha
                   else
                       erroDoPedido(r);
                   return;
@@ -395,41 +420,6 @@ void Social::depoisDeAbrir(const QJsonObject &r)
     }
     atualizarAmigos();
     emit entrou();
-}
-
-void Social::entrarComSenhaAntiga(const QString &antiga)
-{
-    if (m_abrindo)
-        return;
-    setAbrindo(true);
-    // Senha digitada como está ou com o ajuste de 8 caracteres do Lobby.
-    const QString senha = senhaDoCofre(antiga);
-    pedir({ { QStringLiteral("op"), QStringLiteral("unlock") }, { QStringLiteral("profile"), perfilDoCofre },
-            { QStringLiteral("password"), senha } },
-          [this, senha](const QJsonObject &r) {
-              if (!r.value(QStringLiteral("ok")).toBool()) {
-                  setAbrindo(false);
-                  if (r.value(QStringLiteral("error")).toString() == QLatin1String("password"))
-                      emit senhaErrada(QStringLiteral("A senha não confere. Tente de novo."));
-                  else
-                      erroDoPedido(r);
-                  return;
-              }
-              // Cofre aberto: dali em diante abre sozinho, com a chave.
-              const QString chave = chaveDoCofre(true);
-              auto fim = [this, r](const QJsonObject &t) {
-                  setAbrindo(false);
-                  if (!t.isEmpty() && !t.value(QStringLiteral("ok")).toBool())
-                      erroDoPedido(t);
-                  depoisDeAbrir(r);
-              };
-              if (chave.isEmpty()) {
-                  fim({});
-                  return;
-              }
-              pedir({ { QStringLiteral("op"), QStringLiteral("change_password") },
-                      { QStringLiteral("old"), senha }, { QStringLiteral("new"), chave } }, fim);
-          });
 }
 
 void Social::sair()
