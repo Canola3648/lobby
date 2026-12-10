@@ -1,7 +1,8 @@
 Source: lblaunch
 Section: x11
 Priority: optional
-Maintainer: Lobby <lblaunch@localhost>
+Maintainer: Maou <367583286+Canola3648@users.noreply.github.com>
+Homepage: https://github.com/Canola3648/lobby
 Build-Depends: debhelper-compat (= 13),
                cmake, ninja-build, pkgconf,
                qt6-base-dev, qt6-declarative-dev, qt6-wayland-dev,
