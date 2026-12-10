@@ -7,7 +7,7 @@ inicial com os seus jogos e apps, feita para ser usada com controle (teclado
 e mouse também funcionam). Roda em PC comum e em portáteis, x64 e ARM64,
 sobre uma Debian já instalada.
 
-![Tela inicial do Lobby](docs/screenshots/home.png)
+![Tela inicial do Lobby](docs/screenshots/home-pt-BR.png)
 
 ## O que ele faz
 
