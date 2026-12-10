@@ -1,53 +1,57 @@
 # Lobby
 
-Ambiente gráfico para Linux no estilo console: liga o PC e cai numa tela
-inicial com os seus jogos e apps, feita para ser usada com controle (teclado
-e mouse também funcionam). Roda em PC comum e em portáteis, x64 e ARM64,
-sobre uma Debian já instalada.
+*English · [Português](README.pt-BR.md)*
 
-![Tela inicial do Lobby](docs/capturas/home.png)
+A console-style desktop environment for Linux. Turn on the PC and land on a
+home screen with your games and apps, built to be used with a gamepad
+(keyboard and mouse work too). Runs on regular PCs and handhelds, x64 and
+ARM64, on top of an existing Debian install.
 
-## O que ele faz
+![Lobby home screen](docs/capturas/home.png)
 
-- **Tela inicial** com os jogos e apps instalados (lidos dos `.desktop` do
-  sistema), ordenados pelo último uso, e atalhos redondos embaixo.
-- **Um software por vez**, como num console: o jogo roda dentro do Lobby (o
-  shell é um compositor Wayland), fica suspenso quando você volta para a tela
-  inicial e retoma de onde parou. Jogos X11 ganham um Xwayland sob demanda.
-- **Controle primeiro**: confirmar e voltar seguem o padrão de cada controle
-  (Xbox, PlayStation, genéricos), glifos certos no rodapé, teclado virtual
-  próprio, vibração e ordem dos jogadores.
-- **Configurações do sistema** completas: Wi-Fi e cabo (NetworkManager), teste
-  de conexão com NAT e velocidade, Bluetooth, som (PipeWire), brilho, data e
-  hora, usuários, armazenamento, perfis de desempenho, modo avião.
-- **Capturas e vídeos**: um botão tira foto da tela; segurar salva os últimos
-  30 segundos em vídeo. A Galeria mostra e toca tudo.
-- **Navegador** usável com controle (QtWebEngine), com bloqueio de anúncios e
-  favoritos.
-- **Serviço online sem servidor**: amigos e conversas ponto a ponto pela rede
-  Tor (TermChat), cifrados de ponta a ponta. Conecta sozinho ao ligar.
-- **Novidades** (feeds RSS/Atom), página do usuário com tempo de jogo, menu
-  rápido, modo repouso, reiniciar e desligar.
+## Features
 
-## Princípios
+- **Home screen** with the installed games and apps (read from the system's
+  `.desktop` files), sorted by last use, with round shortcuts below.
+- **One app at a time**, like a console: the game runs inside Lobby (the shell
+  is a Wayland compositor), gets suspended when you go back to the home screen
+  and resumes where it left off. X11 games get an on-demand Xwayland.
+- **Gamepad first**: confirm and back follow each controller's convention
+  (Xbox, PlayStation, generic), the right button glyphs in the footer, its own
+  on-screen keyboard, rumble and player order.
+- **Full system settings**: Wi-Fi and Ethernet (NetworkManager), connection
+  test with NAT type and speed, Bluetooth, sound (PipeWire), brightness, date
+  and time, users, storage, performance profiles, airplane mode.
+- **Screenshots and clips**: one button takes a screenshot; holding it saves
+  the last 30 seconds as video. The Gallery shows and plays everything.
+- **Web browser** usable with a gamepad (QtWebEngine), with ad blocking and
+  bookmarks.
+- **Serverless online service**: friends and chat, peer to peer over Tor
+  (TermChat), end-to-end encrypted. Connects on its own at startup.
+- **News** (RSS/Atom feeds), user page with play time, quick menu, sleep mode,
+  restart and power off.
 
-- **Leve**: shell parado abaixo de ~200 MB de RAM e 60 fps numa Intel HD 4000.
-- **x64 e ARM64**: o que só existe numa arquitetura some sem erro na outra.
-- **Sem ISO própria**: instala sobre uma Debian e aparece como a sessão
-  "Lobby" na tela de login (ou entra direto pelo tty1).
-- **Pastas padrão do usuário**: capturas em Imagens, vídeos em Vídeos,
-  downloads em Downloads.
-- **Interface em português do Brasil.**
+## Principles
 
-## Tecnologia
+- **Lightweight**: idle shell under ~200 MB of RAM and 60 fps on Intel HD 4000
+  graphics.
+- **x64 and ARM64**: anything that only exists on one architecture is hidden
+  on the other, without errors.
+- **No custom ISO**: installs on top of Debian and shows up as the "Lobby"
+  session on the login screen (or boots straight into it from tty1).
+- **Standard user folders**: screenshots in Pictures, videos in Videos,
+  downloads in Downloads.
+- The interface is currently in Brazilian Portuguese.
 
-Qt 6 + QML com lógica em C++20, CMake, cage como compositor de base, SDL2 para
-os controles e os serviços padrão do Linux pelo D-Bus (NetworkManager, BlueZ,
+## Technology
+
+Qt 6 + QML with C++20 logic, CMake, cage as the base compositor, SDL2 for
+gamepads, and the standard Linux services over D-Bus (NetworkManager, BlueZ,
 PipeWire, UPower, logind, polkit, AccountsService).
 
-## Compilar e instalar (Debian 13)
+## Build and install (Debian 13)
 
-Dependências de compilação:
+Build dependencies:
 
 ```sh
 sudo apt install cmake ninja-build pkgconf qt6-base-dev qt6-declarative-dev \
@@ -56,46 +60,46 @@ sudo apt install cmake ninja-build pkgconf qt6-base-dev qt6-declarative-dev \
   qml6-module-qtquick-shapes qml6-module-qtquick-effects \
   qml6-module-qtwayland-compositor qml6-module-qtmultimedia qt6-svg-plugins \
   cage
-# opcionais: navegador e serviço online
+# optional: web browser and online service
 sudo apt install qt6-webengine-dev libsodium-dev tor
 ```
 
-Compilar e rodar os testes:
+Build and run the tests:
 
 ```sh
 scripts/build-e-testar.sh
 ```
 
-Instalar em `/usr/local` e entrar direto no Lobby pelo tty1:
+Install to `/usr/local` and boot straight into Lobby from tty1:
 
 ```sh
-scripts/instalar-local.sh                    # ou --sem-autologin
+scripts/instalar-local.sh                    # or --sem-autologin
 sudo systemctl restart getty@tty1
 ```
 
-Para testar sem monitor: `WLR_BACKENDS=headless cage -- build/shell/lblaunch --tela=home`.
+To try it without a monitor: `WLR_BACKENDS=headless cage -- build/shell/lblaunch --tela=home`.
 
-## Estrutura
+## Layout
 
-| Pasta | Conteúdo |
+| Folder | Contents |
 |---|---|
-| `shell/` | o `lblaunch`: telas em QML, entrada (controles, foco) e backends D-Bus |
-| `launcher/` | biblioteca de jogos e apps, execução e suspensão |
-| `browser/` | o navegador `lblaunch-browser` |
-| `session/` | sessão do cage e login automático pelo tty1 |
-| `third_party/termchat/` | TermChat, o núcleo do serviço online (`termchatd`) |
-| `assets/` | ícones e desenhos próprios |
-| `tests/` | testes (Qt Test e Qt Quick Test) |
-| `docs/` | especificação da interface e plano de desenvolvimento |
+| `shell/` | `lblaunch`: QML screens, input (gamepads, focus) and D-Bus backends |
+| `launcher/` | game and app library, launching and suspending |
+| `browser/` | the `lblaunch-browser` web browser |
+| `session/` | cage session and tty1 autologin |
+| `third_party/termchat/` | TermChat, the core of the online service (`termchatd`) |
+| `assets/` | Lobby's own icons and drawings |
+| `tests/` | tests (Qt Test and Qt Quick Test) |
+| `docs/` | interface specification and development plan |
 
-## Licença
+## License
 
-Lobby é software livre, distribuído sob a **GNU General Public License,
-versão 3** ou posterior. Veja [LICENSE](LICENSE). O TermChat
-(`third_party/termchat`), do mesmo autor, segue a mesma licença; o SQLite
-incluído nele é de domínio público.
+Lobby is free software, released under the **GNU General Public License,
+version 3** or later. See [LICENSE](LICENSE). TermChat
+(`third_party/termchat`), by the same author, uses the same license; the
+SQLite bundled with it is in the public domain.
 
-O Lobby é um projeto independente. O layout e o comportamento são inspirados
-em consoles de videogame, mas ícones, sons, fontes, glifos e nomes são
-próprios. Não tem relação com a Nintendo nem com outros fabricantes, e não usa
-nenhuma marca, logo ou personagem deles.
+Lobby is an independent project. Its layout and behavior are inspired by
+video game consoles, but its icons, sounds, fonts, glyphs and names are its
+own. It is not affiliated with Nintendo or any other manufacturer and does not
+use any of their trademarks, logos or characters.
