@@ -22,7 +22,7 @@ Leia também:
 | Permissões | polkit; o shell é o agente de autenticação (polkit-qt) |
 | Navegador | QtWebEngine, em processo separado (`lblaunch-browser`) |
 | Pacotes | .deb (debhelper); `lblaunch` e `lblaunch-session` por arquitetura, `lblaunch-data` (QML, ícones, sons) como `all` |
-| CI | Sem GitHub: script local `scripts/build-e-testar.sh` (configura, compila e roda os testes). ARM64 testado depois, em aparelho ou chroot |
+| CI | Sem CI na nuvem: script local `scripts/build-e-testar.sh` (configura, compila e roda os testes). ARM64 testado depois, em aparelho ou chroot |
 
 ## Regras que não podem ser quebradas
 
@@ -83,5 +83,5 @@ Testes: `LBLAUNCH_SEM_POLKIT=1`; `LBLAUNCH_CAPTURAS=<pasta>` salva imagens dos t
 
 ## Repositório e build
 
-- Git só local (sem GitHub, sem CI na nuvem). Antes de cada commit: `scripts/build-e-testar.sh`.
+- Repositório público: https://github.com/Canola3648/lobby (remoto `origin`, branch `master`; autor dos commits: Maou). Sem CI na nuvem. Antes de cada commit: `scripts/build-e-testar.sh`. O push usa as credenciais do usuário (o Claude não tem).
 - Máquina de desenvolvimento: desktop Debian 13 sem interface gráfica, Intel Core i5-4590 com Intel HD 4600 (Haswell). É o "PC fraco" do plano: caminho cage/OpenGL ES, sem gamescope.
