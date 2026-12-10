@@ -5,6 +5,7 @@
 
 #include <QObject>
 #include <QVariantList>
+#include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
 
 class QQmlEngine;
@@ -20,6 +21,11 @@ class Redes : public QObject
     Q_PROPERTY(bool wifiLigado READ wifiLigado NOTIFY mudou)
     // [{ ssid, sinal (0..100), seguranca ("WPA2-PSK"...), protegida, conectada, salva, suportada }]
     Q_PROPERTY(QVariantList redes READ redes NOTIFY mudou)
+    // Redes salvas no NetworkManager, mesmo fora do alcance ("Redes registradas"):
+    // os mesmos campos de "redes" + emAlcance (sinal 0 quando fora).
+    Q_PROPERTY(QVariantList registradas READ registradas NOTIFY mudou)
+    // Rede em uso: { banda: "2,4 GHz", canal, sinal } (vazio sem Wi-Fi).
+    Q_PROPERTY(QVariantMap detalhesWifi READ detalhesWifi NOTIFY mudou)
     // Segurança da rede Wi-Fi em uso ("" se não houver).
     Q_PROPERTY(QString segurancaAtual READ segurancaAtual NOTIFY mudou)
     Q_PROPERTY(bool conectando READ conectando NOTIFY conectandoChanged)
@@ -32,6 +38,8 @@ public:
     bool wifiDisponivel() const { return !m_dispositivo.isEmpty(); }
     bool wifiLigado() const { return m_wifiLigado; }
     QVariantList redes() const { return m_redes; }
+    QVariantList registradas() const { return m_registradas; }
+    QVariantMap detalhesWifi() const { return m_detalhesWifi; }
     QString segurancaAtual() const { return m_segurancaAtual; }
     bool conectando() const { return m_conectando; }
 
@@ -45,6 +53,9 @@ public:
 
     // Para os testes: texto da segurança pelos flags do ponto de acesso.
     static QString descreverSeguranca(uint flags, uint wpa, uint rsn, bool *suportada = nullptr);
+    // Frequência (MHz) em banda ("2,4 GHz", "5 GHz", "6 GHz") e canal.
+    static QString banda(uint mhz);
+    static int canal(uint mhz);
 
 signals:
     void mudou();
@@ -61,6 +72,8 @@ private:
     QString m_dispositivo;
     bool m_wifiLigado = false;
     QVariantList m_redes;
+    QVariantList m_registradas;
+    QVariantMap m_detalhesWifi;
     QString m_segurancaAtual;
     bool m_conectando = false;
     QString m_ativacao;

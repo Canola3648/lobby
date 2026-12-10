@@ -17,6 +17,7 @@ qt_add_qml_module(lblaunch_ui
         backends/configuracoes.h backends/configuracoes.cpp
         backends/armazenamento.h backends/armazenamento.cpp
         backends/internet.h backends/internet.cpp
+        backends/testeconexao.h backends/testeconexao.cpp
         backends/audio.h backends/audio.cpp
         backends/brilho.h backends/brilho.cpp
         backends/desempenho.h backends/desempenho.cpp
@@ -97,6 +98,7 @@ qt_add_qml_module(lblaunch_ui
         components/LinhaDeslizante.qml
         components/LinhaAjuste.qml
         components/LinhaInformacao.qml
+        components/LinhaTabela.qml
         components/LinhaSimNao.qml
         components/LinhaPreferencia.qml
         components/TituloGrupo.qml

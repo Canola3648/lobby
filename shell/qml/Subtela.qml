@@ -35,7 +35,12 @@ Rectangle {
     Connections {
         target: Entrada
         enabled: !subtela.coberta
-        function onAcionada(acao) { if (acao === Entrada.Voltar) subtela.fechar() }
+        function onAcionada(acao) {
+            // O conteúdo pode tratar botões extras (ex.: Y = Atualizar): função acionar(acao).
+            const item = carregador.item
+            if (item && typeof item.acionar === "function" && item.acionar(acao)) return
+            if (acao === Entrada.Voltar) subtela.fechar()
+        }
     }
     Connections {
         target: MotorFoco
@@ -87,5 +92,9 @@ Rectangle {
             }
         }
     }
-    Rodape { dicas: [{ botao: "B", texto: "Voltar" }, { botao: "A", texto: "OK" }] }
+    // O conteúdo pode trocar as dicas do rodapé (propriedade "dicas").
+    Rodape {
+        dicas: carregador.item && carregador.item.dicas !== undefined ? carregador.item.dicas
+                                                                     : [{ botao: "B", texto: "Voltar" }, { botao: "A", texto: "OK" }]
+    }
 }

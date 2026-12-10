@@ -187,8 +187,30 @@ Item {
             irParaSecao(t, "internet")
             const info = findChild(t, "info_conexao")
             verify(info)
-            verify(["Cabo", "Rede Wi-Fi", "Sem conexão"].indexOf(info.valor) >= 0)
+            verify(["Conexão por cabo", "Conexão por rede Wi-Fi", "Sem conexão"].indexOf(info.valor) >= 0)
             capturar(t, "internet")
+            // Testar conexão (valores falsos, sem rede): indicador, depois a tabela cheia.
+            Entrada.acionar(Entrada.Direita)
+            Entrada.acionar(Entrada.Baixo)
+            compare(MotorFoco.atual.objectName, "linha_testar")
+            Entrada.acionar(Entrada.Confirmar)
+            tryCompare(t, "totalSubtelas", 1)
+            verify(TesteConexao.rodando)
+            const estado = findChild(t, "estadoTeste")
+            compare(estado.text, "Testando a conexão...\nAguarde.")
+            tryVerify(() => TesteConexao.concluido, 3000)
+            compare(estado.text, "O teste de conexão foi concluído.")
+            compare(findChild(t, "teste_3").valor, "Normal")
+            compare(findChild(t, "teste_4").valor, "20,5 Mbps")
+            capturar(t, "internet-teste")
+            Entrada.acionar(Entrada.Voltar)
+            tryCompare(t, "totalSubtelas", 0)
+            // Configurações de internet: a linha do cabo está sempre lá.
+            Entrada.acionar(Entrada.Cima)
+            Entrada.acionar(Entrada.Confirmar)
+            tryCompare(t, "totalSubtelas", 1)
+            verify(findChild(t, "rede_cabo"))
+            capturar(t, "internet-redes")
         }
 
         function test_avatar() {

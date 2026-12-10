@@ -10,6 +10,7 @@
 #include <QDBusReply>
 #include <QDBusVariant>
 #include <QJSEngine>
+#include <QSet>
 #include <QTimer>
 
 #include <algorithm>
@@ -140,6 +141,23 @@ QString Redes::descreverSeguranca(uint flags, uint wpa, uint rsn, bool *suportad
     return texto;
 }
 
+QString Redes::banda(uint mhz)
+{
+    if (mhz >= 5925) return QStringLiteral("6 GHz");
+    if (mhz >= 4900) return QStringLiteral("5 GHz");
+    if (mhz >= 2400) return QStringLiteral("2,4 GHz");
+    return {};
+}
+
+int Redes::canal(uint mhz)
+{
+    if (mhz == 2484) return 14;
+    if (mhz >= 2412 && mhz < 2484) return int(mhz - 2407) / 5;
+    if (mhz >= 5925) return int(mhz - 5950) / 5;
+    if (mhz >= 4900) return int(mhz - 5000) / 5;
+    return 0;
+}
+
 QString Redes::caminhoSalvo(const QString &ssid) const
 {
     for (const auto &c : caminhos(caminhoConfig, ifaceConfig, QStringLiteral("ListConnections"))) {
@@ -164,15 +182,22 @@ void Redes::atualizar()
     m_dispositivo = dispositivo;
     m_wifiLigado = dispositivo.isEmpty() ? false : prop(raiz, servico, QStringLiteral("WirelessEnabled")).toBool();
 
-    QVariantList lista;
+    QVariantList lista, registradas;
+    QVariantMap detalhes;
     QString seguranca;
     if (!dispositivo.isEmpty()) {
-        // Redes salvas, pelo nome.
+        // Redes salvas, pelo nome (e se têm senha).
         QSet<QByteArray> salvas;
+        QList<QPair<QByteArray, bool>> salvasEmOrdem;
         for (const auto &c : caminhos(caminhoConfig, ifaceConfig, QStringLiteral("ListConnections"))) {
             const ConfigNM cfg = configuracao(c.path());
-            if (cfg.value(QStringLiteral("connection")).value(QStringLiteral("type")).toString() == QLatin1String("802-11-wireless"))
-                salvas.insert(cfg.value(QStringLiteral("802-11-wireless")).value(QStringLiteral("ssid")).toByteArray());
+            if (cfg.value(QStringLiteral("connection")).value(QStringLiteral("type")).toString() != QLatin1String("802-11-wireless"))
+                continue;
+            const QByteArray ssid = cfg.value(QStringLiteral("802-11-wireless")).value(QStringLiteral("ssid")).toByteArray();
+            if (ssid.isEmpty() || salvas.contains(ssid))
+                continue;
+            salvas.insert(ssid);
+            salvasEmOrdem.append({ ssid, cfg.contains(QStringLiteral("802-11-wireless-security")) });
         }
         const QString ativo = prop(dispositivo, ifaceWifi, QStringLiteral("ActiveAccessPoint")).value<QDBusObjectPath>().path();
         QHash<QString, QVariantMap> porNome; // um item por nome, o de sinal mais forte
@@ -189,8 +214,12 @@ void Redes::atualizar()
             const QString seg = descreverSeguranca(prop(ap.path(), ifaceAp, QStringLiteral("Flags")).toUInt(),
                                                    prop(ap.path(), ifaceAp, QStringLiteral("WpaFlags")).toUInt(),
                                                    prop(ap.path(), ifaceAp, QStringLiteral("RsnFlags")).toUInt(), &suportada);
-            if (conectada)
+            if (conectada) {
                 seguranca = seg;
+                const uint mhz = prop(ap.path(), ifaceAp, QStringLiteral("Frequency")).toUInt();
+                detalhes = { { QStringLiteral("banda"), banda(mhz) }, { QStringLiteral("canal"), canal(mhz) },
+                             { QStringLiteral("sinal"), sinal } };
+            }
             porNome[ssid] = { { QStringLiteral("ssid"), ssid },
                               { QStringLiteral("sinal"), sinal },
                               { QStringLiteral("seguranca"), seg },
@@ -208,10 +237,32 @@ void Redes::atualizar()
             };
             return chave(a) < chave(b);
         });
-        for (const auto &m : ordenadas)
+        for (const auto &m : ordenadas) {
             lista.append(m);
+            if (m.value(QStringLiteral("salva")).toBool()) {
+                QVariantMap r = m;
+                r[QStringLiteral("emAlcance")] = true;
+                registradas.append(r);
+            }
+        }
+        // Salvas fora do alcance, depois das que estão perto.
+        for (const auto &[ssidBruto, protegida] : std::as_const(salvasEmOrdem)) {
+            const QString ssid = QString::fromUtf8(ssidBruto);
+            if (porNome.contains(ssid))
+                continue;
+            registradas.append(QVariantMap { { QStringLiteral("ssid"), ssid },
+                                             { QStringLiteral("sinal"), 0 },
+                                             { QStringLiteral("seguranca"), protegida ? QStringLiteral("WPA2-PSK") : QStringLiteral("Aberta") },
+                                             { QStringLiteral("protegida"), protegida },
+                                             { QStringLiteral("conectada"), false },
+                                             { QStringLiteral("salva"), true },
+                                             { QStringLiteral("suportada"), true },
+                                             { QStringLiteral("emAlcance"), false } });
+        }
     }
     m_redes = lista;
+    m_registradas = registradas;
+    m_detalhesWifi = detalhes;
     m_segurancaAtual = seguranca;
     emit mudou();
 }

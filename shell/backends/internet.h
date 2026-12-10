@@ -18,6 +18,9 @@ class Internet : public QObject
     Q_PROPERTY(QString enderecoIp READ enderecoIp NOTIFY detalhesChanged)
     Q_PROPERTY(QString enderecoMac READ enderecoMac NOTIFY detalhesChanged)
     Q_PROPERTY(QString gateway READ gateway NOTIFY detalhesChanged)
+    Q_PROPERTY(QString mascara READ mascara NOTIFY detalhesChanged)
+    Q_PROPERTY(QString dnsPrimario READ dnsPrimario NOTIFY detalhesChanged)
+    Q_PROPERTY(QString dnsSecundario READ dnsSecundario NOTIFY detalhesChanged)
     Q_PROPERTY(bool testando READ testando NOTIFY testandoChanged)
 
 public:
@@ -29,6 +32,9 @@ public:
     QString enderecoIp() const { return m_ip; }
     QString enderecoMac() const { return m_mac; }
     QString gateway() const { return m_gateway; }
+    QString mascara() const { return m_mascara; }
+    QString dnsPrimario() const { return m_dns.value(0); }
+    QString dnsSecundario() const { return m_dns.value(1); }
     bool testando() const { return m_testando; }
 
     Q_INVOKABLE void atualizar();
@@ -37,6 +43,8 @@ public:
 
     // Para os testes: lê a rota padrão de um /proc/net/route qualquer.
     static void rotaPadrao(const QString &conteudo, QString *interface, QString *gateway);
+    // Servidores DNS de um resolv.conf (IPv4 primeiro; sem o 127.0.0.53 do resolved).
+    static QStringList servidoresDns(const QString &conteudo);
 
 signals:
     void detalhesChanged();
@@ -44,6 +52,7 @@ signals:
     void testeConcluido(bool ok, const QString &mensagem);
 
 private:
-    QString m_interface, m_ip, m_mac, m_gateway;
+    QString m_interface, m_ip, m_mac, m_gateway, m_mascara;
+    QStringList m_dns;
     bool m_testando = false;
 };

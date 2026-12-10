@@ -99,9 +99,22 @@ void Internet::rotaPadrao(const QString &conteudo, QString *interface, QString *
     }
 }
 
+QStringList Internet::servidoresDns(const QString &conteudo)
+{
+    QStringList v4, v6;
+    for (const QString &l : conteudo.split(QLatin1Char('\n'))) {
+        const QStringList c = l.simplified().split(QLatin1Char(' '));
+        if (c.size() < 2 || c[0] != QLatin1String("nameserver") || c[1].startsWith(QLatin1String("127.")))
+            continue;
+        (c[1].contains(QLatin1Char(':')) ? v6 : v4) << c[1].section(QLatin1Char('%'), 0, 0);
+    }
+    return v4 + v6;
+}
+
 void Internet::atualizar()
 {
-    QString iface, gw, ip, mac;
+    QString iface, gw, ip, mac, mascara;
+    QStringList dns;
     QFile rota(QStringLiteral("/proc/net/route"));
     if (rota.open(QIODevice::ReadOnly))
         rotaPadrao(QString::fromLatin1(rota.readAll()), &iface, &gw);
@@ -114,6 +127,10 @@ void Internet::atualizar()
                 char buf[INET_ADDRSTRLEN];
                 inet_ntop(AF_INET, &reinterpret_cast<sockaddr_in *>(i->ifa_addr)->sin_addr, buf, sizeof buf);
                 ip = QString::fromLatin1(buf);
+                if (i->ifa_netmask) {
+                    inet_ntop(AF_INET, &reinterpret_cast<sockaddr_in *>(i->ifa_netmask)->sin_addr, buf, sizeof buf);
+                    mascara = QString::fromLatin1(buf);
+                }
                 break;
             }
             freeifaddrs(lista);
@@ -121,8 +138,17 @@ void Internet::atualizar()
         QFile f(QStringLiteral("/sys/class/net/%1/address").arg(iface));
         if (f.open(QIODevice::ReadOnly))
             mac = QString::fromLatin1(f.readAll()).trimmed().toUpper();
+        // Com o systemd-resolved o /etc/resolv.conf só tem o 127.0.0.53: o
+        // NetworkManager guarda os servidores de verdade à parte.
+        for (const char *arq : { "/run/NetworkManager/no-stub-resolv.conf", "/etc/resolv.conf" }) {
+            QFile r(QString::fromLatin1(arq));
+            if (r.open(QIODevice::ReadOnly) && !(dns = servidoresDns(QString::fromLatin1(r.readAll()))).isEmpty())
+                break;
+        }
     }
-    if (iface != m_interface || ip != m_ip || mac != m_mac || gw != m_gateway) {
+    if (iface != m_interface || ip != m_ip || mac != m_mac || gw != m_gateway || mascara != m_mascara || dns != m_dns) {
+        m_mascara = mascara;
+        m_dns = dns;
         m_interface = iface;
         m_ip = ip;
         m_mac = mac;
