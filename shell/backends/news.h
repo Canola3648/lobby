@@ -21,7 +21,8 @@ class News : public QObject
     QML_ELEMENT
     QML_SINGLETON
 
-    // [{ id, nome, publicador, cor, tinta, inicial, seguindo, novo, temFeed }]
+    // [{ id, name, publisher, color, tint, initial, following, newOne, hasFeed
+    // }]
     Q_PROPERTY(QVariantList channels READ channels NOTIFY changed)
     // News from the followed channels, newest first: [{ channel, channelName, channelColor,
     // channelTint, initial, title, text, link, art, color, date, dateText }]
@@ -33,7 +34,7 @@ class News : public QObject
 public:
     struct Item {
         QString title, caption, link, artwork, colorValue;
-        QDateTime data;
+        QDateTime date;
     };
     struct Channel {
         QString id, name, publisher, initial, colorValue, tint, feed;

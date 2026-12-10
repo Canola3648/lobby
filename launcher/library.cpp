@@ -120,8 +120,12 @@ DesktopInput Library::readDesktop(const QByteArray &content, const QString &id)
             continue;
         keys.insert(row.left(equal).trimmed(), row.mid(equal + 1).trimmed());
     }
-    // Name in the interface language (pt_BR, then pt).
-    e.name = unescape(keys.value(QStringLiteral("Name[pt_BR]"), keys.value(QStringLiteral("Name[pt]"), keys.value(QStringLiteral("Name")))));
+    // Name in the interface language (e.g. Name[pt_BR], then Name[pt]), else Name.
+    const QString lang = uiLanguage();
+    const QString plain = keys.value(QStringLiteral("Name"));
+    e.name = unescape(lang.isEmpty() ? plain
+                                     : keys.value(QStringLiteral("Name[%1]").arg(lang),
+                                                  keys.value(QStringLiteral("Name[%1]").arg(lang.left(2)), plain)));
     e.command = clearCommand(keys.value(QStringLiteral("Exec")));
     e.icon = unescape(keys.value(QStringLiteral("Icon")));
     e.categories = keys.value(QStringLiteral("Categories")).split(QLatin1Char(';'), Qt::SkipEmptyParts);

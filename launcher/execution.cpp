@@ -160,7 +160,8 @@ int Execution::prepareXDisplay()
             end.sun_family = AF_UNIX;
             socklen_t tam;
             if (abstract) {
-                // "@/tmp/.X11-unix/X<n>": o primeiro byte zero marca o abstrato.
+                // "@/tmp/.X11-unix/X<n>": the first zero byte marks the abstract
+                // socket.
                 std::memcpy(end.sun_path + 1, path.constData(), path.size());
                 tam = offsetof(sockaddr_un, sun_path) + 1 + path.size();
             } else {

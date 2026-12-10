@@ -168,7 +168,7 @@ private:
     bool m_gameMode = false;
     bool m_cardOpen = false;
 
-    // Home: apertar e soltar = Home; segurar = HomeSegurado.
+    // Home: press and release = Home; hold = HomeHeld.
     void homePressed();
     void homeReleased();
     QTimer m_homeHold;
@@ -184,7 +184,7 @@ private:
     // Controllers with View/Select held (View + LB = capture, for those without the
     // button).
     QSet<int> m_minusHeld;
-    // Ordem dos jogadores (ids), nomes dos controles e o "Mudar ordem".
+    // Player order (ids), controller names and "Change order".
     QList<int> m_order;
     QHash<int, QString> m_names;
     bool m_settingOrder = false;

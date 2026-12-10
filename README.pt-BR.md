@@ -7,7 +7,7 @@ inicial com os seus jogos e apps, feita para ser usada com controle (teclado
 e mouse também funcionam). Roda em PC comum e em portáteis, x64 e ARM64,
 sobre uma Debian já instalada.
 
-![Tela inicial do Lobby](docs/capturas/home.png)
+![Tela inicial do Lobby](docs/screenshots/home.png)
 
 ## O que ele faz
 
@@ -28,6 +28,8 @@ sobre uma Debian já instalada.
   favoritos.
 - **Serviço online sem servidor**: amigos e conversas ponto a ponto pela rede
   Tor (TermChat), cifrados de ponta a ponta. Conecta sozinho ao ligar.
+- **Idiomas**: inglês e português do Brasil, escolhido pelo idioma do sistema
+  (ou `LBLAUNCH_LANG=pt_BR`).
 - **Novidades** (feeds RSS/Atom), página do usuário com tempo de jogo, menu
   rápido, modo repouso, reiniciar e desligar.
 
@@ -72,17 +74,17 @@ sudo apt install qt6-webengine-dev libsodium-dev tor
 Compilar e rodar os testes:
 
 ```sh
-scripts/build-e-testar.sh
+scripts/build-and-test.sh
 ```
 
 Instalar em `/usr/local` e entrar direto no Lobby pelo tty1:
 
 ```sh
-scripts/instalar-local.sh                    # ou --sem-autologin
+scripts/install-local.sh                     # ou --no-autologin
 sudo systemctl restart getty@tty1
 ```
 
-Para testar sem monitor: `WLR_BACKENDS=headless cage -- build/shell/lblaunch --tela=home`.
+Para testar sem monitor: `WLR_BACKENDS=headless cage -- build/shell/lblaunch --screen=home`.
 
 ## Estrutura
 

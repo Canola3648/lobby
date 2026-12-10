@@ -103,7 +103,7 @@ TestCase {
     function test_backToWhereExited() {
         const win = createTemporaryObject(mainComponent, null)
         win.view = "home"
-        for (let i = 0; i < 2; ++i) Input.trigger(Input.Right) // Jogo 3
+        for (let i = 0; i < 2; ++i) Input.trigger(Input.Right) // Game 3
         Input.trigger(Input.Down)
         verify(FocusEngine.current.objectName.startsWith("shortcut_"))
         while (FocusEngine.current.objectName !== "shortcut_shop")
@@ -337,7 +337,7 @@ TestCase {
         compare(FocusEngine.current.objectName, Library.gamescopeInstalled() ? "option_gamescope" : "option_delete")
         Input.trigger(Input.Back)  // goes back to the category
         compare(FocusEngine.current.objectName, "category_manage")
-        Input.trigger(Input.Back)  // fecha
+        Input.trigger(Input.Back)  // closes
         verify(win.gameOptions === null)
         tryVerify(() => FocusEngine.current && FocusEngine.current.objectName === "tile0")
         // On an empty slot, + opens nothing.
@@ -397,7 +397,8 @@ TestCase {
         verify(spy.signalArguments[0][0].endsWith(".png"))
     }
 
-    // Galeria: a captura nova aparece; A abre o visualizador; X marca e apaga.
+    // Gallery: the new screenshot shows up; A opens the viewer; X marks and
+    // deletes.
     function test_userPage() {
         const win = createTemporaryObject(mainComponent, null)
         win.view = "home"
@@ -453,7 +454,8 @@ TestCase {
         compare(Input.controllers.length, 2)
         compare(Input.controllers[0].player, 1)
         compare(Input.controllers[1].family, "playstation")
-        // Mudar ordem: o segundo aperta L + R primeiro e vira o jogador 1.
+        // Change order: the second one presses L + R first and becomes player
+        // 1.
         findChild(view, "orderButton").confirmed()
         verify(Input.settingOrder)
         compare(Input.controllers[0].player, 0)
@@ -528,7 +530,7 @@ TestCase {
         compare(win.gameOptions.id, view.current.id)
         win.gameOptions = null
         tryVerify(() => FocusEngine.current && FocusEngine.current.objectName.startsWith("cartridge"))
-        // A pergunta quem vai usar.
+        // A asks who will use it.
         Input.trigger(Input.Confirm)
         compare(Library.games[win.gameChoice].id, view.current.id)
         win.gameChoice = -1

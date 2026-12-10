@@ -7,7 +7,7 @@ home screen with your games and apps, built to be used with a gamepad
 (keyboard and mouse work too). Runs on regular PCs and handhelds, x64 and
 ARM64, on top of an existing Debian install.
 
-![Lobby home screen](docs/capturas/home.png)
+![Lobby home screen](docs/screenshots/home.png)
 
 ## Features
 
@@ -28,6 +28,8 @@ ARM64, on top of an existing Debian install.
   bookmarks.
 - **Serverless online service**: friends and chat, peer to peer over Tor
   (TermChat), end-to-end encrypted. Connects on its own at startup.
+- **Languages**: English, plus a Brazilian Portuguese translation picked
+  from the system language (or `LBLAUNCH_LANG=pt_BR`).
 - **News** (RSS/Atom feeds), user page with play time, quick menu, sleep mode,
   restart and power off.
 
@@ -74,17 +76,17 @@ sudo apt install qt6-webengine-dev libsodium-dev tor
 Build and run the tests:
 
 ```sh
-scripts/build-e-testar.sh
+scripts/build-and-test.sh
 ```
 
 Install to `/usr/local` and boot straight into Lobby from tty1:
 
 ```sh
-scripts/instalar-local.sh                    # or --sem-autologin
+scripts/install-local.sh                     # or --no-autologin
 sudo systemctl restart getty@tty1
 ```
 
-To try it without a monitor: `WLR_BACKENDS=headless cage -- build/shell/lblaunch --tela=home`.
+To try it without a monitor: `WLR_BACKENDS=headless cage -- build/shell/lblaunch --screen=home`.
 
 ## Layout
 

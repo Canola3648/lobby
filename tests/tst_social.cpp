@@ -79,7 +79,7 @@ private slots:
     {
         const QString id = Social::shortId(QStringLiteral("f90c").repeated(16));
         QVERIFY(QRegularExpression(QStringLiteral("^LB-\\d{4}-\\d{4}-\\d{4}$")).match(id).hasMatch());
-        QCOMPARE(Social::shortId(QStringLiteral("f90c").repeated(16)), id); // sempre o mesmo
+        QCOMPARE(Social::shortId(QStringLiteral("f90c").repeated(16)), id); // always the same
         QVERIFY(Social::shortId(QStringLiteral("f90d").repeated(16)) != id);
         QVERIFY(Social::shortId(QString()).isEmpty());
     }
@@ -163,7 +163,7 @@ private slots:
         QVERIFY(enteredB.wait(15000));
         QTRY_COMPARE(b.currentState(), QStringLiteral("online"));
 
-        // Ana pede; Bia recebe o pedido e aceita.
+        // Ana asks; Bia gets the request and accepts.
         QSignalSpy currentRequest(&b, &Social::requestReceived);
         a.addFriend(b.myId(), QStringLiteral("Bia"), QStringLiteral("hi, it's Ana"));
         QTRY_COMPARE(a.requests().size(), 1);

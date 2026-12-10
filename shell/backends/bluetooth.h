@@ -22,7 +22,7 @@ class Bluetooth : public QObject
     Q_PROPERTY(bool isAvailable READ isAvailable NOTIFY changed)
     Q_PROPERTY(bool isOn READ isOn NOTIFY changed)
     Q_PROPERTY(bool searching READ searching NOTIFY changed)
-    // [{ caminho, nome, tipo ("audio", "controle", "outro"), pareado, conectado }]
+    // [{ path, name, type ("audio", "controller", "other"), paired, connected }]
     Q_PROPERTY(QVariantList devices READ devices NOTIFY changed)
     Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
 

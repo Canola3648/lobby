@@ -11,7 +11,7 @@ Item {
     objectName: "gameOptions"
     anchors.fill: parent
 
-    required property var game     // { id, nome, icone, cor }
+    required property var game     // { id, name, icon, color }
     signal close()
     signal notify(string caption)
 

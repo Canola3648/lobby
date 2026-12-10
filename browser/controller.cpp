@@ -210,7 +210,7 @@ void Controller::read()
                 m_last = e.cbutton.which;
                 emit connectedChanged();
             }
-            // Direcional: move o cursor enquanto segurado.
+            // D-pad: moves the cursor while held.
             if (b == SDL_CONTROLLER_BUTTON_DPAD_LEFT || b == SDL_CONTROLLER_BUTTON_DPAD_RIGHT)
                 m_dx = isDown ? (b == SDL_CONTROLLER_BUTTON_DPAD_LEFT ? -1 : 1) : 0;
             if (b == SDL_CONTROLLER_BUTTON_DPAD_UP || b == SDL_CONTROLLER_BUTTON_DPAD_DOWN)
@@ -403,7 +403,7 @@ bool ShellKeyboard::request(const QString &question, const QString &caption, boo
     if (m_isOpen || !session.isConnected() || !session.interface()->isServiceRegistered(QStringLiteral("org.lblaunch.Shell")))
         return false;
     auto msg = QDBusMessage::createMethodCall(QStringLiteral("org.lblaunch.Shell"), QStringLiteral("/Keyboard"),
-                                              QStringLiteral("org.lblaunch.Keyboard"), QStringLiteral("PedirTexto"));
+                                              QStringLiteral("org.lblaunch.Keyboard"), QStringLiteral("RequestText"));
     msg << question << caption << password;
     // No short deadline: the person may take a while typing.
     auto *watcher = new QDBusPendingCallWatcher(session.asyncCall(msg, 30 * 60 * 1000), this);

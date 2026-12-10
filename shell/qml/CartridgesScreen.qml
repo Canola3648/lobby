@@ -139,7 +139,7 @@ Item {
                                 elide: Text.ElideRight
                             }
                         }
-                        // Jogo aberto agora.
+                        // Game open right now.
                         Rectangle {
                             visible: card.modelData.id === Execution.activeId
                             anchors { left: parent.left; bottom: parent.bottom; margins: 6 }

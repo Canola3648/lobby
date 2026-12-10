@@ -63,7 +63,7 @@ Column {
                 Text {
                     id: footerBar
                     anchors { right: parent.right; rightMargin: 18; top: caption.bottom; topMargin: 4 }
-                    text: Qt.formatDateTime(new Date(bubble.modelData.when), "dd/MM HH:mm")
+                    text: new Date(bubble.modelData.when).toLocaleString(Qt.locale(), Locale.ShortFormat)
                           + (bubble.modelData.my ? " · " + conversation.messageState(bubble.modelData) : "")
                     color: bubble.modelData.my ? Qt.darker(Theme.background, 0.7) : Theme.softText
                     font.pixelSize: 12

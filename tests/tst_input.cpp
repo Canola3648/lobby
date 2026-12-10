@@ -124,8 +124,8 @@ private slots:
         QSignalSpy actions(&e, &Input::actionFired);
         e.connectController(3, Input::Nintendo);
         e.connectController(4, Input::Xbox);
-        e.controllerButton(3, Input::FaceRight, true); // Nintendo: direita confirma
-        e.controllerButton(4, Input::FaceRight, true); // Xbox: direita volta
+        e.controllerButton(3, Input::FaceRight, true); // Nintendo: right confirms
+        e.controllerButton(4, Input::FaceRight, true); // Xbox: right goes back
         QCOMPARE(actions.count(), 2);
         QCOMPARE(actions.at(0).at(0).value<Input::Action>(), Input::Confirm);
         QCOMPARE(actions.at(1).at(0).value<Input::Action>(), Input::Back);
@@ -279,7 +279,7 @@ private slots:
         e.controllerButton(2, Input::FaceDown, true);
         e.controllerButton(2, Input::FaceDown, false);
         QCOMPARE(actions.count(), 0);
-        QVERIFY(activity.count() > 0); // ainda conta como uso
+        QVERIFY(activity.count() > 0); // still counts as use
         e.controllerButton(2, Input::HomeButton, true);
         e.controllerButton(2, Input::HomeButton, false);
         QCOMPARE(actions.count(), 1);

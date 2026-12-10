@@ -1,4 +1,4 @@
-// Biblioteca (.desktop) e Execucao (abrir e fechar o jogo).
+// Library (.desktop) and Execution (opening and closing the game).
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>

@@ -51,7 +51,7 @@ Storage *Storage::create(QQmlEngine *, QJSEngine *)
 
 QString Storage::formatSize(qint64 bytes)
 {
-    const QLocale br(QLocale::Portuguese, QLocale::Brazil);
+    const QLocale locale = uiLocale();
     const char *units[] = { "B", "KB", "MB", "GB", "TB" };
     double v = bytes;
     int u = 0;
@@ -59,7 +59,7 @@ QString Storage::formatSize(qint64 bytes)
         v /= 1000;
         ++u;
     }
-    return br.toString(v, 'f', u == 0 ? 0 : 1) + QLatin1Char(' ') + QLatin1String(units[u]);
+    return locale.toString(v, 'f', u == 0 ? 0 : 1) + QLatin1Char(' ') + QLatin1String(units[u]);
 }
 
 void Storage::refresh()

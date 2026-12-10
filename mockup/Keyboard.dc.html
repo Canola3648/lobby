@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Lobby - teclado virtual</title>
+<title>Lobby - virtual keyboard</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -19,18 +19,18 @@ button{font-family:inherit;cursor:pointer}
   <div aria-hidden="true" style="position: absolute; inset: 0; background: #2B2B2F">
     <div style="height: 72px; margin: 0 28px; border-bottom: 1px solid #47474E; display: flex; align-items: center; gap: 14px; padding-left: 16px">
       <span style="width: 36px; height: 36px; border-radius: 50%; background: #E0683A"></span>
-      <span style="font-size: 22px; font-weight: 500">Página de Maou</span>
+      <span style="font-size: 22px; font-weight: 500">Maou's page</span>
     </div>
     <div style="display: flex">
       <div style="width: 290px; padding: 20px 0 0 52px; box-sizing: border-box; font-size: 16px; color: #EDEDF0; display: flex; flex-direction: column; gap: 22px">
-        <span>Perfil</span><span>Lista de amigos</span><span>Populares</span><span>Adicionar amigo</span><span style="color: {{accent}}">Configurações de usuário</span>
+        <span>Profile</span><span>Friend list</span><span>Popular</span><span>Add friend</span><span style="color: {{accent}}">User settings</span>
       </div>
       <div style="flex: 1; display: flex; gap: 28px; padding: 28px 56px 0 40px">
         <span style="width: 170px; height: 170px; background: #E0683A; flex-shrink: 0"></span>
         <div style="flex: 1">
           <div style="border: 3px solid {{accent}}; padding: 14px 18px; font-size: 26px">Maou</div>
-          <div style="padding: 16px 18px; color: #C9C9D0; border-bottom: 1px solid #47474E">Editar ícone</div>
-          <div style="padding: 16px 18px; color: #C9C9D0">Configurações do histórico de jogo</div>
+          <div style="padding: 16px 18px; color: #C9C9D0; border-bottom: 1px solid #47474E">Edit icon</div>
+          <div style="padding: 16px 18px; color: #C9C9D0">Play history settings</div>
         </div>
       </div>
     </div>
@@ -65,15 +65,15 @@ button{font-family:inherit;cursor:pointer}
       <div style="display: flex; align-items: center; gap: 26px; font-size: 18px">
         <span style="display: flex; align-items: center; gap: 8px"><span style="padding: 1px 6px; background: #EDEDF0; color: #2B2B2F; font-size: 12px; font-weight: 700; border-radius: 3px">L</span>←</span>
         <span style="display: flex; align-items: center; gap: 8px"><span style="padding: 1px 6px; background: #EDEDF0; color: #2B2B2F; font-size: 12px; font-weight: 700; border-radius: 3px">R</span>→</span>
-        <span style="display: flex; align-items: center; gap: 8px"><span style="width: 22px; height: 22px; border-radius: 50%; border: 2px solid #EDEDF0; box-sizing: border-box; font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">LS</span>Maiúscula</span>
-        <button onClick="{{cancel}}" style="background: none; border: none; color: #EDEDF0; font-size: 18px; display: flex; align-items: center; gap: 8px; padding: 0"><span style="width: 22px; height: 22px; border-radius: 50%; background: #EDEDF0; color: #2B2B2F; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">X</span>Cancelar</button>
-        <span style="display: flex; align-items: center; gap: 8px"><span style="width: 22px; height: 22px; border-radius: 50%; background: #EDEDF0; color: #2B2B2F; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">A</span>Selecionar</span>
+        <span style="display: flex; align-items: center; gap: 8px"><span style="width: 22px; height: 22px; border-radius: 50%; border: 2px solid #EDEDF0; box-sizing: border-box; font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">LS</span>Shift</span>
+        <button onClick="{{cancel}}" style="background: none; border: none; color: #EDEDF0; font-size: 18px; display: flex; align-items: center; gap: 8px; padding: 0"><span style="width: 22px; height: 22px; border-radius: 50%; background: #EDEDF0; color: #2B2B2F; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">X</span>Cancel</button>
+        <span style="display: flex; align-items: center; gap: 8px"><span style="width: 22px; height: 22px; border-radius: 50%; background: #EDEDF0; color: #2B2B2F; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">A</span>Select</span>
       </div>
     </div>
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#58D8A4","options":["#58D8A4","#FFB547","#7AA7FF","#FF7A8A"]},"modoSenha":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":720}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#58D8A4","options":["#58D8A4","#FFB547","#7AA7FF","#FF7A8A"]},"passwordMode":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":720}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -82,8 +82,8 @@ class Component extends DCLogic {
   renderVals() {
     const s = this.state;
     const A = this.props.accent ?? '#58D8A4';
-    const senha = this.props.modoSenha ?? false;
-    const MAX = senha ? 32 : 10;
+    const password = this.props.passwordMode ?? false;
+    const MAX = password ? 32 : 10;
     const R1 = '1234567890=', R4 = 'zxcvbnm,.-+';
     const LAYOUTS = {
       abc: [R1, 'qwertyuiop°', 'asdfghjklçª', R4],
@@ -93,7 +93,7 @@ class Component extends DCLogic {
     };
     const rows = LAYOUTS[s.layout];
     const insert = (ch) => {
-      if (s.text.length >= MAX) { this.setState({ msg: 'Limite de ' + MAX + ' caracteres.' }); return; }
+      if (s.text.length >= MAX) { this.setState({ msg: 'Limit of ' + MAX + ' characters.' }); return; }
       this.setState({ text: s.text.slice(0, s.caret) + ch + s.text.slice(s.caret), caret: s.caret + ch.length, shift: false, msg: '' });
     };
     const focusBorder = (id) => s.focus === id ? 'border: 4px solid ' + A + ';' : 'border: 4px solid transparent;';
@@ -120,23 +120,23 @@ class Component extends DCLogic {
       labelStyle: 'font-size: 19px; color: ' + (s.layout === lay ? A : '#FFFFFF') + '; border-bottom: 3px solid ' + (s.layout === lay ? A : 'transparent') + '; padding-bottom: 2px',
       fn: () => this.setState({ layout: lay })
     });
-    add('lang', 'PT', 'Idioma do teclado', 1, 5, 1, 1, { labelStyle: 'font-size: 20px; font-weight: 600; color: #FFFFFF', fn: () => this.setState({ msg: 'Idioma do teclado: Português (Brasil)' }) });
-    add('shift', '⇧', 'Maiúscula', 2, 5, 1, 1, { labelStyle: 'font-size: 28px; color: ' + (s.shift ? A : '#FFFFFF'), fn: () => this.setState({ shift: !s.shift }) });
-    tab('t-abc', 'ABC', 'Letras', 3, 'abc');
-    tab('t-sym', '#+=', 'Símbolos', 4, 'sym');
-    tab('t-acc', 'ÀÁÂ', 'Acentos', 5, 'acc');
-    tab('t-ext', 'ÑŃŅ', 'Outras letras', 6, 'ext');
-    add('space', 'Espaço', 'Espaço', 7, 5, 5, 1, { badge: 'Y', bg: '#8A8A90', labelStyle: 'font-size: 21px; color: #FFFFFF', fn: () => insert(' ') });
-    add('back', '⌫', 'Apagar', 12, 1, 1, 1, { badge: 'B', bg: '#EDEDF0', labelStyle: 'font-size: 30px; color: #3A3A40', fn: () => { if (s.caret > 0) this.setState({ text: s.text.slice(0, s.caret - 1) + s.text.slice(s.caret), caret: s.caret - 1, msg: '' }); } });
-    add('enter', 'Enter', 'Enter, indisponível neste campo', 12, 2, 1, 2, { bg: '#6A6A70', labelStyle: 'font-size: 20px; color: #9A9AA0', fn: () => this.setState({ msg: 'Este campo tem uma linha só.' }) });
-    add('ok', 'OK', 'Confirmar', 12, 4, 1, 2, { badge: '+', bg: A, labelStyle: 'font-size: 24px; font-weight: 600; color: #1E1E22', fn: () => this.setState({ msg: senha ? 'Senha confirmada.' : 'Apelido salvo: ' + s.text }) });
-    const shownText = senha ? '•'.repeat(s.text.length) : s.text;
+    add('lang', 'PT', 'Keyboard language', 1, 5, 1, 1, { labelStyle: 'font-size: 20px; font-weight: 600; color: #FFFFFF', fn: () => this.setState({ msg: 'Keyboard language: Portuguese (Brazil)' }) });
+    add('shift', '⇧', 'Shift', 2, 5, 1, 1, { labelStyle: 'font-size: 28px; color: ' + (s.shift ? A : '#FFFFFF'), fn: () => this.setState({ shift: !s.shift }) });
+    tab('t-abc', 'ABC', 'Letters', 3, 'abc');
+    tab('t-sym', '#+=', 'Symbols', 4, 'sym');
+    tab('t-acc', 'ÀÁÂ', 'Accents', 5, 'acc');
+    tab('t-ext', 'ÑŃŅ', 'Other letters', 6, 'ext');
+    add('space', 'Space', 'Space', 7, 5, 5, 1, { badge: 'Y', bg: '#8A8A90', labelStyle: 'font-size: 21px; color: #FFFFFF', fn: () => insert(' ') });
+    add('back', '⌫', 'Delete', 12, 1, 1, 1, { badge: 'B', bg: '#EDEDF0', labelStyle: 'font-size: 30px; color: #3A3A40', fn: () => { if (s.caret > 0) this.setState({ text: s.text.slice(0, s.caret - 1) + s.text.slice(s.caret), caret: s.caret - 1, msg: '' }); } });
+    add('enter', 'Enter', 'Enter, unavailable in this field', 12, 2, 1, 2, { bg: '#6A6A70', labelStyle: 'font-size: 20px; color: #9A9AA0', fn: () => this.setState({ msg: 'This field has a single line.' }) });
+    add('ok', 'OK', 'Confirm', 12, 4, 1, 2, { badge: '+', bg: A, labelStyle: 'font-size: 24px; font-weight: 600; color: #1E1E22', fn: () => this.setState({ msg: password ? 'Password confirmed.' : 'Nickname saved: ' + s.text }) });
+    const shownText = password ? '•'.repeat(s.text.length) : s.text;
     return {
       accent: A, keys: keys,
-      prompt: senha ? 'Insira a senha.' : 'Insira um apelido.',
+      prompt: password ? 'Enter the password.' : 'Enter a nickname.',
       beforeCaret: shownText.slice(0, s.caret), afterCaret: shownText.slice(s.caret),
       counter: s.text.length + '/' + MAX, hint: s.msg,
-      cancel: () => this.setState({ text: 'Maou', caret: 4, msg: 'Edição cancelada.' })
+      cancel: () => this.setState({ text: 'Maou', caret: 4, msg: 'Editing cancelled.' })
     };
   }
 }

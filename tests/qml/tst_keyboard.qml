@@ -33,7 +33,7 @@ Item {
             tryVerify(() => FocusEngine.current && FocusEngine.current.objectName === "key_2_0") // "a"
             Input.trigger(Input.Confirm)
             compare(keyboard().caption, "Maoua")
-            Input.trigger(Input.Back) // B apaga
+            Input.trigger(Input.Back) // B deletes
             compare(keyboard().caption, "Maou")
             Input.trigger(Input.LeftStick) // uppercase
             Input.trigger(Input.Confirm)

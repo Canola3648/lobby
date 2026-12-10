@@ -1,4 +1,4 @@
-// First boot (mockup PrimeiroBoot.dc.html): welcome, administrator (only if not
+// First boot (mockup FirstBoot.dc.html): welcome, administrator (only if not
 // one yet), profile and "All set". Start goes straight to Home.
 import QtQuick
 import Lobby.Shell

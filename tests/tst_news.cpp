@@ -31,7 +31,7 @@ private slots:
         QCOMPARE(items[0].title, QStringLiteral("Primeira & boa"));
         QCOMPARE(items[0].link, QStringLiteral("https://exemplo.org/1"));
         QCOMPARE(items[0].caption, QStringLiteral("Full text here.\nSecond paragraph."));
-        QCOMPARE(items[0].data, QDateTime(QDate(2026, 12, 8), QTime(14, 7, 24), QTimeZone::UTC));
+        QCOMPARE(items[0].date, QDateTime(QDate(2026, 12, 8), QTime(14, 7, 24), QTimeZone::UTC));
     }
 
     void rss1AndAtom()
@@ -43,7 +43,7 @@ private slots:
         auto items = News::readFeed(rdf);
         QCOMPARE(items.size(), 1);
         QCOMPARE(items[0].title, QStringLiteral("Debian 13.3 released"));
-        QVERIFY(items[0].data.isValid());
+        QVERIFY(items[0].date.isValid());
 
         const QByteArray atom = "<feed xmlns=\"http://www.w3.org/2005/Atom\"><title>A</title>"
             "            <entry><title>Entrada</title><link rel=\"alternate\" href=\"https://a.org/e\"/><updated>2026-12-01T10:00:00Z</updated>"

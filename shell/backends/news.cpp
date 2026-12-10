@@ -1,3 +1,4 @@
+#include "i18n.h"
 #include "news.h"
 
 #include <QCoreApplication>
@@ -109,8 +110,8 @@ QDateTime News::lastDate(const Channel &c) const
 {
     QDateTime d;
     for (const Item &i : c.items)
-        if (!d.isValid() || i.data > d)
-            d = i.data;
+        if (!d.isValid() || i.date > d)
+            d = i.date;
     return d;
 }
 
@@ -154,7 +155,7 @@ QVariantList News::items() const
         if (following(c))
             for (const Item &i : c.items)
                 all << Pair{ &c, &i };
-    std::stable_sort(all.begin(), all.end(), [](const Pair &a, const Pair &b) { return a.item->data > b.item->data; });
+    std::stable_sort(all.begin(), all.end(), [](const Pair &a, const Pair &b) { return a.item->date > b.item->date; });
     QVariantList list;
     for (const Pair &p : std::as_const(all)) {
         const Channel &c = *p.channel;
@@ -170,8 +171,8 @@ QVariantList News::items() const
             { QStringLiteral("link"), i.link },
             { QStringLiteral("artwork"), i.artwork.isEmpty() ? c.name : i.artwork },
             { QStringLiteral("colorValue"), i.colorValue.isEmpty() ? c.colorValue : i.colorValue },
-            { QStringLiteral("data"), i.data },
-            { QStringLiteral("dateText"), i.data.isValid() ? i.data.toLocalTime().toString(QStringLiteral("dd/MM/yyyy")) : QString() },
+            { QStringLiteral("date"), i.date },
+            { QStringLiteral("dateText"), i.date.isValid() ? uiLocale().toString(i.date.toLocalTime().date(), QLocale::ShortFormat) : QString() },
         };
     }
     return list;
@@ -288,8 +289,8 @@ QList<News::Item> News::readFeed(const QByteArray &xml)
                     current.caption = caption;
             } else if (name == u"pubDate" || name == u"date" || name == u"updated" || name == u"published") {
                 const QDateTime d = readDate(r.readElementText());
-                if (d.isValid() && (!current.data.isValid() || name != u"updated"))
-                    current.data = d;
+                if (d.isValid() && (!current.date.isValid() || name != u"updated"))
+                    current.date = d;
             }
         } else if (r.isEndElement() && (name == u"item" || name == u"entry")) {
             inside = false;

@@ -17,7 +17,7 @@ class Users : public QObject
     QML_ELEMENT
     QML_SINGLETON
 
-    // [{ login, nome, uid, administrador, eu }]
+    // [{ login, name, uid, admin, self }]
     Q_PROPERTY(QVariantList list READ list NOTIFY listChanged)
     Q_PROPERTY(bool isAvailable READ isAvailable CONSTANT)
     Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)

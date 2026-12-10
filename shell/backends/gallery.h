@@ -20,7 +20,7 @@ class Gallery : public QObject
     QML_ELEMENT
     QML_SINGLETON
 
-    // [{ caminho, url, nome, origem, data, video, tamanho }]
+    // [{ path, url, name, origin, date, video, size }]
     Q_PROPERTY(QVariantList items READ items NOTIFY itemsChanged)
 
 public:

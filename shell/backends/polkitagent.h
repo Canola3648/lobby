@@ -25,9 +25,9 @@ class PolkitAgent : public PolkitQt1::Agent::Listener
     Q_PROPERTY(bool registered READ registered CONSTANT)
     Q_PROPERTY(bool asking READ asking NOTIFY currentRequestChanged)
     Q_PROPERTY(QString message READ message NOTIFY currentRequestChanged)
-    // Quem precisa digitar a senha (login).
+    // Who has to type the password (login).
     Q_PROPERTY(QString user READ user NOTIFY currentRequestChanged)
-    // true enquanto confere a senha.
+    // true while the password is being checked.
     Q_PROPERTY(bool checking READ checking NOTIFY checkingChanged)
 
 public:

@@ -22,8 +22,8 @@ Item {
     property bool selecting: false
     property var markedItems: []          // caminhos
     property string currentSelection: ""   // path of the selected item, to go back to it
-    property var panel: null          // { titulo, opcoes, atual, aoEscolher }
-    property var dialog: null         // { texto, subtitulo, textoOk, aoConfirmar }
+    property var panel: null          // { title, options, current, onChooseAction }
+    property var dialog: null         // { caption, subtitle, okText, onConfirmAction }
     readonly property bool layerOpen: panel !== null || dialog !== null
 
     function mark(path) {
@@ -100,7 +100,7 @@ Item {
     }
     function showDetails(item) {
         const d = Gallery.details(item.path)
-        dialog = { caption: item.name + " · " + item.data,
+        dialog = { caption: item.name + " · " + item.date,
                     subtitle: (d.resolution ? d.resolution + " · " : "") + d.size + "\n" + d.folder + "/" + d.file,
                     okText: "", onConfirmAction: null }
     }
@@ -302,7 +302,7 @@ Item {
             width: parent.width; height: 64
             color: Qt.rgba(0, 0, 0, 0.75)
             Text { x: 32; anchors.verticalCenter: parent.verticalCenter; text: viewer.item?.name ?? ""; color: "white"; font.pixelSize: 18 }
-            Text { anchors.right: parent.right; anchors.rightMargin: 32; anchors.verticalCenter: parent.verticalCenter; text: viewer.item?.data ?? ""; color: "#D7D7DD"; font.pixelSize: 15 }
+            Text { anchors.right: parent.right; anchors.rightMargin: 32; anchors.verticalCenter: parent.verticalCenter; text: viewer.item?.date ?? ""; color: "#D7D7DD"; font.pixelSize: 15 }
         }
         Repeater {
             model: [-1, 1]

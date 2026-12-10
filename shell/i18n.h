@@ -60,6 +60,16 @@ inline QString uiLanguage()
     return QString();
 }
 
+// Locale for numbers, sizes and dates: the system one, or the one forced by
+// LBLAUNCH_LANG ("en" = American English).
+inline QLocale uiLocale()
+{
+    const QString lang = qEnvironmentVariable("LBLAUNCH_LANG");
+    if (lang.isEmpty())
+        return QLocale::system();
+    return QLocale(lang == QLatin1String("en") ? QStringLiteral("en_US") : lang);
+}
+
 // Installs the translation for the current locale, if there is one.
 // The JSON is in the application's resources (:/lblaunch/i18n/).
 inline void installUiTranslation(QCoreApplication &app)

@@ -37,7 +37,7 @@ private slots:
     }
     void bandAndChannel()
     {
-        QCOMPARE(Networks::bandOf(2427), QStringLiteral("2,4 GHz"));
+        QCOMPARE(Networks::bandOf(2427), QStringLiteral("2.4 GHz"));
         QCOMPARE(Networks::channel(2427), 4);
         QCOMPARE(Networks::channel(2484), 14);
         QCOMPARE(Networks::bandOf(5180), QStringLiteral("5 GHz"));
@@ -47,7 +47,7 @@ private slots:
     }
     void speedAndNat()
     {
-        QCOMPARE(ConnectionTest::speed(25'000'000, 10'000), QStringLiteral("20,0 Mbps"));
+        QCOMPARE(ConnectionTest::speed(25'000'000, 10'000), QStringLiteral("20.0 Mbps"));
         QCOMPARE(ConnectionTest::speed(100'000'000, 4'000), QStringLiteral("200 Mbps"));
         QCOMPARE(ConnectionTest::speed(0, 1000), QStringLiteral("-"));
         QCOMPARE(ConnectionTest::classifyNat(false, false, false), QStringLiteral("Blocked"));

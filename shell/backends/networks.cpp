@@ -146,7 +146,7 @@ QString Networks::bandOf(uint mhz)
 {
     if (mhz >= 5925) return QStringLiteral("6 GHz");
     if (mhz >= 4900) return QStringLiteral("5 GHz");
-    if (mhz >= 2400) return QStringLiteral("2,4 GHz");
+    if (mhz >= 2400) return uiLocale().toString(2.4, 'f', 1) + QStringLiteral(" GHz");
     return {};
 }
 
@@ -206,7 +206,7 @@ void Networks::refresh()
             const QByteArray rawSsid = prop(ap.path(), ifaceAp, QStringLiteral("Ssid")).toByteArray();
             const QString ssid = QString::fromUtf8(rawSsid);
             if (ssid.isEmpty())
-                continue; // rede oculta
+                continue; // hidden network
             const int sig = prop(ap.path(), ifaceAp, QStringLiteral("Strength")).toInt();
             const bool connected = ap.path() == isActive;
             if (byName.contains(ssid) && !connected && byName[ssid].value(QStringLiteral("sig")).toInt() >= sig)

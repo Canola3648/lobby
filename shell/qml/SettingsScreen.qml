@@ -50,8 +50,8 @@ Item {
     property bool inList: false
 
     // Layers on top: choice panel, dialog and subscreen.
-    property var panel: null      // { titulo, nota, opcoes, atual, aoEscolher }
-    property var dialog: null     // { texto, textoOk, aoConfirmar }
+    property var panel: null      // { title, note, options, current, onChooseAction }
+    property var dialog: null     // { caption, okText, onConfirmAction }
     // Stacked subscreens (e.g. Internet > Wi-Fi > password). The components
     // live in an array; the ListModel only grows/shrinks at the end, without
     // recreating the pages below.
@@ -119,7 +119,7 @@ Item {
         function onCurrentChanged() {
             const a = FocusEngine.current
             if (!a) return
-            // O mouse pode selecionar dos dois lados: o modo acompanha.
+            // The mouse can select on both sides: the mode follows it.
             if (view.inside(a, menu)) {
                 if (view.inList || FocusEngine.scope !== menu) { view.inList = false; FocusEngine.scope = menu }
                 view.ensureItemVisible(a, menuFlick, menu)

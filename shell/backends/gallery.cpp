@@ -1,3 +1,4 @@
+#include "i18n.h"
 #include "gallery.h"
 #include "library.h"
 #include "captures.h"
@@ -71,7 +72,7 @@ void Gallery::refresh()
     struct Item { QVariantMap map; QDateTime when; };
     QList<Item> list;
     QStringList watched;
-    const QLocale br(QLocale::Portuguese, QLocale::Brazil);
+    const QLocale locale = uiLocale();
     for (const QString &folder : std::as_const(m_folders)) {
         if (!QDir(folder).exists())
             continue;
@@ -96,7 +97,7 @@ void Gallery::refresh()
                              { QStringLiteral("url"), QUrl::fromLocalFile(f.absoluteFilePath()).toString() },
                              { QStringLiteral("name"), name },
                              { QStringLiteral("origin"), origin.isEmpty() ? QStringLiteral("Lobby") : origin },
-                             { QStringLiteral("data"), br.toString(when, QStringLiteral("dd/MM/yyyy HH:mm")) },
+                             { QStringLiteral("date"), locale.toString(when, QLocale::ShortFormat) },
                              { QStringLiteral("video"), video },
                              { QStringLiteral("thumbnail"), video && QFileInfo::exists(Recording::thumbnail(f.fileName()))
                                    ? QUrl::fromLocalFile(Recording::thumbnail(f.fileName())).toString() : QString() } },
@@ -140,8 +141,8 @@ QVariantMap Gallery::details(const QString &path) const
     QVariantMap d;
     d[QStringLiteral("file")] = f.fileName();
     d[QStringLiteral("folder")] = f.absolutePath();
-    const QLocale br(QLocale::Portuguese, QLocale::Brazil);
-    d[QStringLiteral("size")] = br.formattedDataSize(f.size(), 1, QLocale::DataSizeTraditionalFormat);
+    const QLocale locale = uiLocale();
+    d[QStringLiteral("size")] = locale.formattedDataSize(f.size(), 1, QLocale::DataSizeTraditionalFormat);
     const QSize s = QImageReader(path).size();
     d[QStringLiteral("resolution")] = s.isValid() ? QStringLiteral("%1 × %2").arg(s.width()).arg(s.height()) : QString();
     return d;

@@ -51,7 +51,7 @@ QString ConnectionTest::speed(qint64 bytes, qint64 ms)
     if (bytes <= 0 || ms <= 0)
         return failed;
     const double mbps = bytes * 8.0 / (ms / 1000.0) / 1e6;
-    return QLocale(QLocale::Portuguese, QLocale::Brazil).toString(mbps, 'f', mbps >= 100 ? 0 : 1) + QStringLiteral(" Mbps");
+    return uiLocale().toString(mbps, 'f', mbps >= 100 ? 0 : 1) + QStringLiteral(" Mbps");
 }
 
 QString ConnectionTest::classifyNat(bool responded, bool localAddress, bool samePort)

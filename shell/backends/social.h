@@ -39,8 +39,8 @@ class Social : public QObject
     Q_PROPERTY(bool vaultExists READ vaultExists NOTIFY currentStateChanged)
     // Full ID for friends to add (tc1:...), empty until Tor publishes the address.
     Q_PROPERTY(QString myId READ myId NOTIFY currentStateChanged)
-    // Amigos aceitos e pedidos (pending_out/pending_in), como QVariantMap:
-    // id, nome, tcId, estado, online, naoLidas, naFila.
+    // Accepted friends and requests (pending_out/pending_in), as QVariantMap:
+    // id, name, tcId, state, online, unread, queued.
     Q_PROPERTY(QVariantList friends READ friends NOTIFY friendsChanged)
     Q_PROPERTY(QVariantList requests READ requests NOTIFY friendsChanged)
     Q_PROPERTY(int unread READ unread NOTIFY friendsChanged)

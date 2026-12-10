@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Lobby - ícone de usuário</title>
+<title>Lobby - user icon</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -21,12 +21,12 @@ body{margin:0}
   <sc-if value="{{isPad}}"><svg width="{{g}}" height="{{g}}" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="16" cy="11.5" r="1" fill="#fff"/><circle cx="18" cy="13.5" r="1" fill="#fff"/></svg></sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"int","default":120,"min":16,"max":400},"bg":{"editor":"color","default":"#E0683A"},"glyph":{"editor":"enum","options":["letra","escudo","estrela","raio","coracao","controle"],"default":"letra"},"letter":{"editor":"text","default":"M"},"round":{"editor":"boolean","default":false},"admin":{"editor":"boolean","default":false},"$preview":{"width":120,"height":120}}'>
+<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"int","default":120,"min":16,"max":400},"bg":{"editor":"color","default":"#E0683A"},"glyph":{"editor":"enum","options":["letter","shield","star","bolt","heart","controller"],"default":"letter"},"letter":{"editor":"text","default":"M"},"round":{"editor":"boolean","default":false},"admin":{"editor":"boolean","default":false},"$preview":{"width":120,"height":120}}'>
 class Component extends DCLogic {
   renderVals() {
     const size = this.props.size ?? 120;
     const bg = this.props.bg ?? '#E0683A';
-    const glyph = this.props.glyph ?? 'letra';
+    const glyph = this.props.glyph ?? 'letter';
     const round = this.props.round ?? false;
     const admin = this.props.admin ?? false;
     const ring = Math.max(2, Math.round(size * 0.06));
@@ -34,7 +34,7 @@ class Component extends DCLogic {
       box: 'width: ' + size + 'px; height: ' + size + 'px; flex-shrink: 0; background: ' + bg + '; border-radius: ' + (round ? '50%' : '0') + '; display: flex; align-items: center; justify-content: center; color: #fff; font-family: Inter, system-ui, sans-serif; font-weight: 700; font-size: ' + Math.round(size * 0.45) + 'px; line-height: 1; box-shadow: ' + (admin ? 'inset 0 0 0 ' + ring + 'px #F2C14E, inset 0 0 0 ' + (ring + 2) + 'px rgba(0,0,0,.35)' : 'none'),
       g: Math.round(size * 0.58),
       letter: (this.props.letter ?? 'M').slice(0, 1).toUpperCase(),
-      isLetter: glyph === 'letra', isShield: glyph === 'escudo', isStar: glyph === 'estrela', isBolt: glyph === 'raio', isHeart: glyph === 'coracao', isPad: glyph === 'controle'
+      isLetter: glyph === 'letter', isShield: glyph === 'shield', isStar: glyph === 'star', isBolt: glyph === 'bolt', isHeart: glyph === 'heart', isPad: glyph === 'controller'
     };
   }
 }

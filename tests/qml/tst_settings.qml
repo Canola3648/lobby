@@ -201,7 +201,7 @@ Item {
             tryVerify(() => ConnectionTest.done, 3000)
             compare(currentState.text, "The connection test is complete.")
             compare(findChild(t, "test_3").value, "Normal")
-            compare(findChild(t, "test_4").value, "20,5 Mbps")
+            compare(findChild(t, "test_4").value, "20.5 Mbps")
             capture(t, "internet-teste")
             Input.trigger(Input.Back)
             tryCompare(t, "subscreenCount", 0)

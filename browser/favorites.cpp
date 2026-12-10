@@ -130,7 +130,7 @@ void NavigationData::clearAndReopen(const QString &currentAddress)
         c.setValue(QStringLiteral("browser/noticeOnOpen"), trUi("Browsing data was deleted."));
         c.sync();
     }
-    // Mesmo processo (o shell continua vendo o mesmo programa aberto).
+    // Same process (the shell keeps seeing the same program open).
     const QByteArray program = QCoreApplication::applicationFilePath().toLocal8Bit();
     const QByteArray address = currentAddress.toLocal8Bit();
     if (address.isEmpty() || address.startsWith("qrc:")) {

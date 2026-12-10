@@ -50,7 +50,7 @@ public:
 
     Q_INVOKABLE void click();
     Q_INVOKABLE void scroll(qreal dx, qreal dy);
-    // Desenvolvimento: LBLAUNCH_NAV_SCRIPT (ver controle.cpp).
+    // Development: LBLAUNCH_NAV_SCRIPT (see controller.cpp).
     void script(const QString &caption);
 
 signals:

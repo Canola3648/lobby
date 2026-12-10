@@ -32,6 +32,7 @@ add_test(NAME tst_accounts COMMAND tst_accounts)
 qt_add_executable(tst_internet tst_internet.cpp)
 target_link_libraries(tst_internet PRIVATE Qt6::Test lblaunch_ui)
 add_test(NAME tst_internet COMMAND tst_internet)
+set_tests_properties(tst_internet PROPERTIES ENVIRONMENT "LBLAUNCH_LANG=en")
 
 qt_add_executable(tst_services tst_services.cpp)
 target_link_libraries(tst_services PRIVATE Qt6::Test lblaunch_ui)

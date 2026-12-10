@@ -157,7 +157,7 @@ void Users::create(const QString &login, const QString &name, const QString &pas
         emit done(false, trUi("Could not prepare the password."));
         return;
     }
-    // CreateUser(login, nome completo, tipo: 0 comum, 1 administrador).
+    // CreateUser(login, full name, type: 0 standard, 1 administrator).
     call(method(QStringLiteral("/org/freedesktop/Accounts"), service, QStringLiteral("CreateUser"),
                   { login, name.trimmed().isEmpty() ? login : name.trimmed(), admin ? 1 : 0 }),
            [this, encrypted, login](const QDBusMessage &r) {

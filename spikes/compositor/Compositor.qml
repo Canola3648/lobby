@@ -21,7 +21,7 @@ WaylandCompositor {
             visible: true
             color: "black"  // no client: black, to tell it apart from the app
 
-            // Camada dos jogos/apps.
+            // Games/apps layer.
             Item {
                 id: clientsLayer
                 anchors.fill: parent

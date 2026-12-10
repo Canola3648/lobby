@@ -104,7 +104,7 @@ void Accounts::read()
     char buf[512];
     const ssize_t n = ::read(m_master, buf, sizeof buf);
     if (n <= 0) {
-        // EIO: o programa fechou o terminal (terminou).
+        // EIO: the program closed the terminal (it finished).
         finish(false);
         return;
     }

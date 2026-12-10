@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Shell console - protótipo</title>
+<title>Console shell - prototype</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -22,25 +22,25 @@ a{color:#bbb}a:hover{color:#fff}
 <sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}">
 <div style="position: absolute; inset: 0; display: flex; flex-direction: column">
   <div style="height: 88px; display: flex; align-items: center; justify-content: space-between; padding: 0 48px">
-    <button onClick="{{goProfile}}" aria-label="Abrir página do usuário" style="width: 54px; height: 54px; border-radius: 50%; border: 3px solid #3d3d43; background: none; padding: 0; display: flex; align-items: center; justify-content: center; overflow: hidden"><dc-import name="Avatar" admin="{{userAdmin}}" size="{{ 48 }}" bg="{{avBg}}" glyph="{{avGlyph}}" letter="{{nick}}" round="{{ true }}" hint-size="48px,48px"></dc-import></button>
+    <button onClick="{{goProfile}}" aria-label="Open user page" style="width: 54px; height: 54px; border-radius: 50%; border: 3px solid #3d3d43; background: none; padding: 0; display: flex; align-items: center; justify-content: center; overflow: hidden"><dc-import name="Avatar" admin="{{userAdmin}}" size="{{ 48 }}" bg="{{avBg}}" glyph="{{avGlyph}}" letter="{{nick}}" round="{{ true }}" hint-size="48px,48px"></dc-import></button>
     <div style="display: flex; align-items: center; gap: 18px; font-size: 18px; font-weight: 500">
       <span>17:01</span>
-      <svg width="22" height="18" viewBox="0 0 24 20" fill="none" stroke="#EDEDF0" stroke-width="2.2" stroke-linecap="round" role="img" aria-label="Wi-Fi conectado"><path d="M2 7a15 15 0 0 1 20 0"/><path d="M5.5 11a10 10 0 0 1 13 0"/><path d="M9 15a5 5 0 0 1 6 0"/><circle cx="12" cy="18" r="1" fill="#EDEDF0"/></svg>
-      <span style="display: flex; align-items: center; gap: 6px">40%<svg width="30" height="16" viewBox="0 0 30 16" fill="none" role="img" aria-label="Bateria 40%"><rect x="1" y="1" width="25" height="14" rx="3" stroke="#EDEDF0" stroke-width="2"/><rect x="4" y="4" width="9" height="8" rx="1" fill="#EDEDF0"/><rect x="27" y="5" width="2.5" height="6" rx="1" fill="#EDEDF0"/></svg></span>
+      <svg width="22" height="18" viewBox="0 0 24 20" fill="none" stroke="#EDEDF0" stroke-width="2.2" stroke-linecap="round" role="img" aria-label="Wi-Fi connected"><path d="M2 7a15 15 0 0 1 20 0"/><path d="M5.5 11a10 10 0 0 1 13 0"/><path d="M9 15a5 5 0 0 1 6 0"/><circle cx="12" cy="18" r="1" fill="#EDEDF0"/></svg>
+      <span style="display: flex; align-items: center; gap: 6px">40%<svg width="30" height="16" viewBox="0 0 30 16" fill="none" role="img" aria-label="Battery 40%"><rect x="1" y="1" width="25" height="14" rx="3" stroke="#EDEDF0" stroke-width="2"/><rect x="4" y="4" width="9" height="8" rx="1" fill="#EDEDF0"/><rect x="27" y="5" width="2.5" height="6" rx="1" fill="#EDEDF0"/></svg></span>
     </div>
   </div>
   <div style="padding: 8px 64px 0; height: 32px; font-size: 20px; font-weight: 500; color: {{accent}}">{{selGameName}}</div>
   <div style="position: relative; padding: 6px 0 0; overflow: hidden">
    <div style="{{rowStyle}}">
     <sc-for list="{{games}}" as="g" hint-placeholder-count="3">
-      <button onClick="{{g.pick}}" aria-label="{{g.name}}" style="{{g.style}}"><span style="font-size: 26px; font-weight: 700; color: #fff">{{g.name}}</span><span style="font-size: 13px; color: rgba(255,255,255,.8); margin-top: 6px">[capa do jogo]</span></button>
+      <button onClick="{{g.pick}}" aria-label="{{g.name}}" style="{{g.style}}"><span style="font-size: 26px; font-weight: 700; color: #fff">{{g.name}}</span><span style="font-size: 13px; color: rgba(255,255,255,.8); margin-top: 6px">[game cover]</span></button>
     </sc-for>
     <sc-for list="{{emptySlots}}" as="e" hint-placeholder-count="2">
       <span style="width: 270px; height: 270px; flex-shrink: 0; background: #323237; border: 1px solid #3C3C42; box-sizing: border-box"></span>
     </sc-for>
    </div>
-   <sc-if value="{{canLeft}}"><button onClick="{{rowLeft}}" aria-label="Rolar para a esquerda" style="position: absolute; left: 12px; top: 97px; width: 44px; height: 88px; border: none; background: rgba(20,20,24,.75); color: #EDEDF0; padding: 0; display: flex; align-items: center; justify-content: center"><svg width="18" height="28" viewBox="0 0 18 28" fill="none" stroke="#EDEDF0" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M14 3L4 14l10 11"/></svg></button></sc-if>
-   <sc-if value="{{canRight}}"><button onClick="{{rowRight}}" aria-label="Rolar para a direita" style="position: absolute; right: 12px; top: 97px; width: 44px; height: 88px; border: none; background: rgba(20,20,24,.75); color: #EDEDF0; padding: 0; display: flex; align-items: center; justify-content: center"><svg width="18" height="28" viewBox="0 0 18 28" fill="none" stroke="#EDEDF0" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M4 3l10 11L4 25"/></svg></button></sc-if>
+   <sc-if value="{{canLeft}}"><button onClick="{{rowLeft}}" aria-label="Scroll left" style="position: absolute; left: 12px; top: 97px; width: 44px; height: 88px; border: none; background: rgba(20,20,24,.75); color: #EDEDF0; padding: 0; display: flex; align-items: center; justify-content: center"><svg width="18" height="28" viewBox="0 0 18 28" fill="none" stroke="#EDEDF0" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M14 3L4 14l10 11"/></svg></button></sc-if>
+   <sc-if value="{{canRight}}"><button onClick="{{rowRight}}" aria-label="Scroll right" style="position: absolute; right: 12px; top: 97px; width: 44px; height: 88px; border: none; background: rgba(20,20,24,.75); color: #EDEDF0; padding: 0; display: flex; align-items: center; justify-content: center"><svg width="18" height="28" viewBox="0 0 18 28" fill="none" stroke="#EDEDF0" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M4 3l10 11L4 25"/></svg></button></sc-if>
   </div>
   <div style="display: flex; justify-content: center; gap: 18px; margin-top: 44px">
     <sc-for list="{{dock}}" as="d" hint-placeholder-count="9">
@@ -78,19 +78,19 @@ a{color:#bbb}a:hover{color:#fff}
     <div class="scr" style="flex: 1; overflow-y: auto; padding: 20px 56px 24px 40px; box-sizing: border-box">
       <sc-if value="{{showProfileCard}}">
         <div style="display: flex; gap: 28px; align-items: flex-start; margin-bottom: 28px">
-          <button onClick="{{goIconEdit}}" aria-label="Editar ícone" style="position: relative; padding: 0; border: none; background: none; flex-shrink: 0"><dc-import name="Avatar" admin="{{userAdmin}}" size="{{ 170 }}" bg="{{avBg}}" glyph="{{avGlyph}}" letter="{{nick}}" round="{{ false }}" hint-size="170px,170px"></dc-import><span style="position: absolute; right: 8px; bottom: 8px; width: 36px; height: 36px; border-radius: 50%; background: #2B2B2F; border: 2px solid #EDEDF0; box-sizing: border-box; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="#EDEDF0" aria-hidden="true"><path d="M4 20l1-5L15.5 4.5a2 2 0 0 1 3 3L8 18z"/></svg></span></button>
+          <button onClick="{{goIconEdit}}" aria-label="Edit icon" style="position: relative; padding: 0; border: none; background: none; flex-shrink: 0"><dc-import name="Avatar" admin="{{userAdmin}}" size="{{ 170 }}" bg="{{avBg}}" glyph="{{avGlyph}}" letter="{{nick}}" round="{{ false }}" hint-size="170px,170px"></dc-import><span style="position: absolute; right: 8px; bottom: 8px; width: 36px; height: 36px; border-radius: 50%; background: #2B2B2F; border: 2px solid #EDEDF0; box-sizing: border-box; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="#EDEDF0" aria-hidden="true"><path d="M4 20l1-5L15.5 4.5a2 2 0 0 1 3 3L8 18z"/></svg></span></button>
           <div style="flex: 1">
-            <button onClick="{{openKb}}" aria-label="Editar apelido" style="display: flex; justify-content: space-between; align-items: center; width: 100%; background: #232327; border: 3px solid {{accent}}; color: #EDEDF0; padding: 14px 18px; font-size: 28px; font-weight: 500"><span>{{nick}}</span><svg width="20" height="20" viewBox="0 0 24 24" fill="#EDEDF0" aria-hidden="true"><path d="M4 20l1-5L15.5 4.5a2 2 0 0 1 3 3L8 18z"/></svg></button>
+            <button onClick="{{openKb}}" aria-label="Edit nickname" style="display: flex; justify-content: space-between; align-items: center; width: 100%; background: #232327; border: 3px solid {{accent}}; color: #EDEDF0; padding: 14px 18px; font-size: 28px; font-weight: 500"><span>{{nick}}</span><svg width="20" height="20" viewBox="0 0 24 24" fill="#EDEDF0" aria-hidden="true"><path d="M4 20l1-5L15.5 4.5a2 2 0 0 1 3 3L8 18z"/></svg></button>
             <div style="display: flex; justify-content: space-between; align-items: center; padding: 16px 18px; border-bottom: 1px solid #47474E; color: #D7D7DD; font-size: 18px"><span>Offline</span><span style="width: 24px; height: 24px; border-radius: 50%; border: 2px solid #C9C9D0; box-sizing: border-box; font-size: 13px; display: inline-flex; align-items: center; justify-content: center">?</span></div>
-            <div style="padding: 14px 18px; font-size: 15px; color: #C9C9D0">ID do usuário: <span style="font-size: 18px; color: #EDEDF0">{{idUsuario}}</span></div>
+            <div style="padding: 14px 18px; font-size: 15px; color: #C9C9D0">User ID: <span style="font-size: 18px; color: #EDEDF0">{{userId}}</span></div>
           </div>
         </div>
-        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: #A5A5AD; border-left: 3px solid #6a6a72; padding-left: 8px; margin-bottom: 8px"><span>Histórico de jogo</span><span style="width: 22px; height: 22px; border-radius: 50%; border: 2px solid #A5A5AD; box-sizing: border-box; font-size: 12px; display: inline-flex; align-items: center; justify-content: center">?</span></div>
-        <sc-if value="{{historyEmpty}}"><p style="font-size: 15px; color: #A5A5AD; margin: 16px 0">Nenhum histórico de jogo.</p></sc-if>
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: #A5A5AD; border-left: 3px solid #6a6a72; padding-left: 8px; margin-bottom: 8px"><span>Play history</span><span style="width: 22px; height: 22px; border-radius: 50%; border: 2px solid #A5A5AD; box-sizing: border-box; font-size: 12px; display: inline-flex; align-items: center; justify-content: center">?</span></div>
+        <sc-if value="{{historyEmpty}}"><p style="font-size: 15px; color: #A5A5AD; margin: 16px 0">No play history.</p></sc-if>
         <sc-for list="{{history}}" as="h" hint-placeholder-count="3">
           <div style="display: flex; gap: 14px; align-items: center; padding: 10px 0; border-bottom: 1px solid #3d3d43">
             <span style="width: 52px; height: 52px; background: {{h.color}}; flex-shrink: 0"></span>
-            <span><span style="display: block; font-size: 17px">{{h.name}}</span><span style="font-size: 13px; color: #A5A5AD">Jogou por pelo menos {{h.hours}} horas.</span></span>
+            <span><span style="display: block; font-size: 17px">{{h.name}}</span><span style="font-size: 13px; color: #A5A5AD">Played for at least {{h.hours}} hours.</span></span>
           </div>
         </sc-for>
       </sc-if>
@@ -106,7 +106,7 @@ a{color:#bbb}a:hover{color:#fff}
             <div style="flex: 1">
               <div style="font-size: 15px; margin-bottom: 8px">{{d.name}}</div>
               <div style="height: 8px; border: 1px solid #D7D7DD; box-sizing: border-box"><div style="{{d.fill}}"></div></div>
-              <div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px"><span style="font-size: 12px; color: #C9C9D0">Espaço disponível</span><span style="font-size: 19px">{{d.free}}</span></div>
+              <div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px"><span style="font-size: 12px; color: #C9C9D0">Available space</span><span style="font-size: 19px">{{d.free}}</span></div>
             </div>
           </sc-for>
         </div>
@@ -127,35 +127,35 @@ a{color:#bbb}a:hover{color:#fff}
 <sc-if value="{{isCards}}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0 0 64px 0">
   <div style="height: 72px; margin: 0 28px; border-bottom: 1px solid #47474E; display: flex; align-items: center; justify-content: space-between; padding: 0 16px">
-    <div style="display: flex; align-items: center; gap: 14px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#EDEDF0" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18H6z"/><path d="M9 3v4M12 3v4M15 3v4"/></svg><h1 style="margin: 0; font-size: 22px; font-weight: 500">Cartuchos digitais</h1></div>
+    <div style="display: flex; align-items: center; gap: 14px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#EDEDF0" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18H6z"/><path d="M9 3v4M12 3v4M15 3v4"/></svg><h1 style="margin: 0; font-size: 22px; font-weight: 500">Digital cartridges</h1></div>
     <div style="display: flex; align-items: center; gap: 10px; font-size: 15px">{{nick}} <dc-import name="Avatar" admin="{{userAdmin}}" size="{{ 32 }}" bg="{{avBg}}" glyph="{{avGlyph}}" letter="{{nick}}" round="{{ true }}" hint-size="32px,32px"></dc-import></div>
   </div>
-  <div style="display: flex; justify-content: space-between; padding: 18px 120px 0; font-size: 14px; color: #C9C9D0"><span>Data (mais recentes) | Todos (5)</span><span>Configurações · Ajuda</span></div>
+  <div style="display: flex; justify-content: space-between; padding: 18px 120px 0; font-size: 14px; color: #C9C9D0"><span>Date (newest) | All (5)</span><span>Settings · Help</span></div>
   <div style="display: flex; gap: 18px; padding: 18px 120px 0">
     <sc-for list="{{cartridges}}" as="c" hint-placeholder-count="5">
       <button onClick="{{c.pick}}" aria-label="{{c.name}}" style="{{c.style}}"><span style="font-size: 18px; font-weight: 700; color: #fff">{{c.name}}</span></button>
     </sc-for>
   </div>
   <div style="padding: 14px 120px 0; height: 24px; color: {{accent}}; font-size: 16px">{{selCartName}}</div>
-  <div style="text-align: center; margin-top: 40px"><button style="background: none; border: 2px solid #EDEDF0; color: #EDEDF0; padding: 12px 40px; font-size: 16px">Não consegue encontrar um software?</button></div>
+  <div style="text-align: center; margin-top: 40px"><button style="background: none; border: 2px solid #EDEDF0; color: #EDEDF0; padding: 12px 40px; font-size: 16px">Can't find a software?</button></div>
 </div>
 </sc-if>
 
 <sc-if value="{{isPads}}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0 0 64px 0; display: flex; align-items: center; justify-content: center">
   <div style="width: 1000px; height: 480px; background: #36363B; display: flex; flex-direction: column">
-    <div style="height: 64px; margin: 0 24px; border-bottom: 1px solid #4d4d55; display: flex; align-items: center; gap: 12px; padding-left: 12px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#EDEDF0" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/></svg><h1 style="margin: 0; font-size: 21px; font-weight: 500">Controles</h1></div>
+    <div style="height: 64px; margin: 0 24px; border-bottom: 1px solid #4d4d55; display: flex; align-items: center; gap: 12px; padding-left: 12px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#EDEDF0" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/></svg><h1 style="margin: 0; font-size: 21px; font-weight: 500">Controllers</h1></div>
     <div style="flex: 1; display: flex">
       <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; border-right: 1px solid #4d4d55; margin: 24px 0">
         <span style="font-size: 15px; color: #C9C9D0">Console</span>
         <svg width="200" height="86" viewBox="0 0 200 86" fill="none" aria-hidden="true"><rect x="2" y="2" width="196" height="82" rx="30" fill="#9a9aa2"/><rect x="48" y="12" width="104" height="62" rx="4" fill="#fff"/><circle cx="26" cy="30" r="7" fill="#555"/><circle cx="174" cy="56" r="7" fill="#555"/><circle cx="174" cy="24" r="3" fill="#555"/><circle cx="182" cy="32" r="3" fill="#555"/></svg>
-        <span style="font-size: 14px; color: #A5A5AD; margin-top: 40px">Não há outros controles conectados.</span>
+        <span style="font-size: 14px; color: #A5A5AD; margin-top: 40px">No other controllers are connected.</span>
       </div>
       <div style="width: 360px; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 0 28px">
-        <button style="text-align: left; background: #2B2B2F; border: 3px solid {{accent}}; color: {{accent}}; padding: 14px; font-size: 16px">Mudar ordem ou modo de segurar</button>
-        <button style="text-align: left; background: none; border: 3px solid transparent; color: {{accent}}; padding: 14px; font-size: 16px">Procurar controles</button>
-        <button style="text-align: left; background: none; border: 3px solid transparent; color: {{accent}}; padding: 14px; font-size: 16px">Sincronizar novos controles</button>
-        <button onClick="{{goHome}}" style="text-align: left; background: none; border: 3px solid transparent; color: {{accent}}; padding: 14px; font-size: 16px">Fechar</button>
+        <button style="text-align: left; background: #2B2B2F; border: 3px solid {{accent}}; color: {{accent}}; padding: 14px; font-size: 16px">Change order or grip</button>
+        <button style="text-align: left; background: none; border: 3px solid transparent; color: {{accent}}; padding: 14px; font-size: 16px">Search for controllers</button>
+        <button style="text-align: left; background: none; border: 3px solid transparent; color: {{accent}}; padding: 14px; font-size: 16px">Pair new controllers</button>
+        <button onClick="{{goHome}}" style="text-align: left; background: none; border: 3px solid transparent; color: {{accent}}; padding: 14px; font-size: 16px">Close</button>
       </div>
     </div>
   </div>
@@ -165,7 +165,7 @@ a{color:#bbb}a:hover{color:#fff}
 <sc-if value="{{isPlaceholder}}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0 0 64px 0">
   <div style="height: 72px; margin: 0 28px; border-bottom: 1px solid #47474E; display: flex; align-items: center; padding-left: 16px"><h1 style="margin: 0; font-size: 22px; font-weight: 500">{{placeholderTitle}}</h1></div>
-  <p style="text-align: center; margin-top: 220px; font-size: 18px; color: #A5A5AD">Esta tela ainda vai ser desenhada.</p>
+  <p style="text-align: center; margin-top: 220px; font-size: 18px; color: #A5A5AD">This screen is still to be designed.</p>
 </div>
 </sc-if>
 
@@ -173,11 +173,11 @@ a{color:#bbb}a:hover{color:#fff}
 <div style="position: absolute; inset: 0 0 64px 0; display: flex; flex-direction: column">
   <div style="height: 72px; margin: 0 28px; border-bottom: 1px solid #47474E; display: flex; align-items: center; gap: 14px; padding-left: 16px; flex-shrink: 0">
     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#EDEDF0" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/></svg>
-    <h1 style="margin: 0; font-size: 22px; font-weight: 500">Galeria</h1>
+    <h1 style="margin: 0; font-size: 22px; font-weight: 500">Gallery</h1>
   </div>
   <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 80px 12px; font-size: 15px; color: #C9C9D0; flex-shrink: 0">
-    <span>Todas as capturas de tela e vídeos ({{galCount}})</span>
-    <span style="display: flex; gap: 18px"><span>Memória do console</span><span style="color: #6E6E76">|</span><span>Cartão microSD</span></span>
+    <span>All screenshots and videos ({{galCount}})</span>
+    <span style="display: flex; gap: 18px"><span>System memory</span><span style="color: #6E6E76">|</span><span>microSD card</span></span>
   </div>
   <div class="scr" style="flex: 1; overflow-y: auto; padding: 4px 80px 24px">
     <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px">
@@ -195,12 +195,12 @@ a{color:#bbb}a:hover{color:#fff}
 <sc-if value="{{isViewer}}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0; background: {{view.color}}; display: flex; align-items: center; justify-content: center">
   <sc-if value="{{view.isVideo}}"><span style="width: 96px; height: 96px; border-radius: 50%; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center"><svg width="36" height="36" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 0l8 5-8 5z" fill="#fff"/></svg></span></sc-if>
-  <sc-if value="{{view.isShot}}"><span style="font-size: 20px; color: rgba(255,255,255,.75)">[captura de tela de {{view.name}}]</span></sc-if>
+  <sc-if value="{{view.isShot}}"><span style="font-size: 20px; color: rgba(255,255,255,.75)">[screenshot of {{view.name}}]</span></sc-if>
   <div style="position: absolute; left: 0; right: 0; top: 0; height: 64px; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: space-between; padding: 0 32px">
     <span style="font-size: 18px">{{view.name}}</span><span style="font-size: 15px; color: #D7D7DD">{{view.date}}</span>
   </div>
-  <button onClick="{{viewPrev}}" aria-label="Anterior" style="position: absolute; left: 20px; top: 316px; width: 48px; height: 88px; border: none; background: rgba(0,0,0,.5); padding: 0; display: flex; align-items: center; justify-content: center"><svg width="18" height="28" viewBox="0 0 18 28" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M14 3L4 14l10 11"/></svg></button>
-  <button onClick="{{viewNext}}" aria-label="Próxima" style="position: absolute; right: 20px; top: 316px; width: 48px; height: 88px; border: none; background: rgba(0,0,0,.5); padding: 0; display: flex; align-items: center; justify-content: center"><svg width="18" height="28" viewBox="0 0 18 28" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M4 3l10 11L4 25"/></svg></button>
+  <button onClick="{{viewPrev}}" aria-label="Previous" style="position: absolute; left: 20px; top: 316px; width: 48px; height: 88px; border: none; background: rgba(0,0,0,.5); padding: 0; display: flex; align-items: center; justify-content: center"><svg width="18" height="28" viewBox="0 0 18 28" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M14 3L4 14l10 11"/></svg></button>
+  <button onClick="{{viewNext}}" aria-label="Next" style="position: absolute; right: 20px; top: 316px; width: 48px; height: 88px; border: none; background: rgba(0,0,0,.5); padding: 0; display: flex; align-items: center; justify-content: center"><svg width="18" height="28" viewBox="0 0 18 28" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M4 3l10 11L4 25"/></svg></button>
   <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: space-between; padding: 0 32px">
     <span style="font-size: 15px; color: #D7D7DD">{{view.pos}}</span>
     <div style="display: flex; gap: 24px">
@@ -215,18 +215,18 @@ a{color:#bbb}a:hover{color:#fff}
 <sc-if value="{{isNews}}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0 0 64px 0; display: flex; flex-direction: column">
   <div style="height: 72px; margin: 0 28px; border-bottom: 1px solid #47474E; display: flex; align-items: center; justify-content: space-between; padding: 0 0 0 16px; flex-shrink: 0">
-    <div style="display: flex; align-items: center; gap: 14px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#EDEDF0" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 9h10M7 13h6M9 18l-2 3"/></svg><h1 style="margin: 0; font-size: 22px; font-weight: 500">Novidades</h1></div>
+    <div style="display: flex; align-items: center; gap: 14px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#EDEDF0" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 9h10M7 13h6M9 18l-2 3"/></svg><h1 style="margin: 0; font-size: 22px; font-weight: 500">News</h1></div>
     <div style="display: flex; align-items: center; gap: 12px">
-      <span style="display: flex; align-items: center; gap: 8px; background: #3A3A40; padding: 6px 12px 6px 6px"><span style="width: 32px; height: 32px; border-radius: 50%; background: #2F5FD0; color: #fff; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">J</span><span style="color: {{accent}}; font-size: 15px">Novo</span></span>
-      <button onClick="{{goChannels}}" style="position: relative; background: none; border: 2px solid #EDEDF0; color: #EDEDF0; font-size: 17px; padding: 10px 56px">Procurar canais<span style="position: absolute; right: 4px; top: 4px; width: 16px; height: 16px; border-radius: 50%; background: #EDEDF0; color: #2B2B2F; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">+</span></button>
+      <span style="display: flex; align-items: center; gap: 8px; background: #3A3A40; padding: 6px 12px 6px 6px"><span style="width: 32px; height: 32px; border-radius: 50%; background: #2F5FD0; color: #fff; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">J</span><span style="color: {{accent}}; font-size: 15px">New</span></span>
+      <button onClick="{{goChannels}}" style="position: relative; background: none; border: 2px solid #EDEDF0; color: #EDEDF0; font-size: 17px; padding: 10px 56px">Find channels<span style="position: absolute; right: 4px; top: 4px; width: 16px; height: 16px; border-radius: 50%; background: #EDEDF0; color: #2B2B2F; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">+</span></button>
     </div>
   </div>
   <div class="scr" style="flex: 1; overflow-y: auto; padding: 14px 80px 24px">
-    <div style="font-size: 16px; color: #C9C9D0; border-left: 3px solid #6a6a72; padding-left: 8px; margin-bottom: 10px">Em destaque</div>
+    <div style="font-size: 16px; color: #C9C9D0; border-left: 3px solid #6a6a72; padding-left: 8px; margin-bottom: 10px">Featured</div>
     <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
       <sc-for list="{{featuredNews}}" as="n" hint-placeholder-count="3">
           <button onClick="{{n.pick}}" aria-label="{{n.title}}" style="{{n.style}}">
-            <span style="position: relative; display: flex; align-items: center; justify-content: center; height: 186px; background: {{n.color}}; font-size: 28px; font-weight: 700; color: #fff; padding: 0 20px; text-align: center">{{n.art}}<sc-if value="{{n.badge}}"><span style="position: absolute; left: 0; bottom: 0; background: #D9443A; color: #fff; font-size: 13px; font-weight: 700; padding: 4px 14px">Já disponível</span></sc-if></span>
+            <span style="position: relative; display: flex; align-items: center; justify-content: center; height: 186px; background: {{n.color}}; font-size: 28px; font-weight: 700; color: #fff; padding: 0 20px; text-align: center">{{n.art}}<sc-if value="{{n.badge}}"><span style="position: absolute; left: 0; bottom: 0; background: #D9443A; color: #fff; font-size: 13px; font-weight: 700; padding: 4px 14px">Available now</span></sc-if></span>
             <span style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; height: 92px; box-sizing: border-box">
               <span style="{{n.chStyle}}">{{n.chInitial}}</span>
               <span style="font-size: 16px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden">{{n.title}}</span>
@@ -234,11 +234,11 @@ a{color:#bbb}a:hover{color:#fff}
           </button>
       </sc-for>
     </div>
-    <div style="font-size: 16px; color: #C9C9D0; border-left: 3px solid #6a6a72; padding-left: 8px; margin: 22px 0 10px">Mais recentes</div>
+    <div style="font-size: 16px; color: #C9C9D0; border-left: 3px solid #6a6a72; padding-left: 8px; margin: 22px 0 10px">Most recent</div>
     <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
       <sc-for list="{{recentNews}}" as="n" hint-placeholder-count="3">
           <button onClick="{{n.pick}}" aria-label="{{n.title}}" style="{{n.style}}">
-            <span style="position: relative; display: flex; align-items: center; justify-content: center; height: 186px; background: {{n.color}}; font-size: 28px; font-weight: 700; color: #fff; padding: 0 20px; text-align: center">{{n.art}}<sc-if value="{{n.badge}}"><span style="position: absolute; left: 0; bottom: 0; background: #D9443A; color: #fff; font-size: 13px; font-weight: 700; padding: 4px 14px">Já disponível</span></sc-if></span>
+            <span style="position: relative; display: flex; align-items: center; justify-content: center; height: 186px; background: {{n.color}}; font-size: 28px; font-weight: 700; color: #fff; padding: 0 20px; text-align: center">{{n.art}}<sc-if value="{{n.badge}}"><span style="position: absolute; left: 0; bottom: 0; background: #D9443A; color: #fff; font-size: 13px; font-weight: 700; padding: 4px 14px">Available now</span></sc-if></span>
             <span style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; height: 92px; box-sizing: border-box">
               <span style="{{n.chStyle}}">{{n.chInitial}}</span>
               <span style="font-size: 16px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden">{{n.title}}</span>
@@ -252,20 +252,20 @@ a{color:#bbb}a:hover{color:#fff}
 
 <sc-if value="{{isChannels}}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0 0 64px 0; display: flex; flex-direction: column">
-  <div style="height: 72px; margin: 0 28px; border-bottom: 1px solid #47474E; display: flex; align-items: center; padding-left: 16px; flex-shrink: 0"><h1 style="margin: 0; font-size: 22px; font-weight: 500">Procurar canais</h1></div>
+  <div style="height: 72px; margin: 0 28px; border-bottom: 1px solid #47474E; display: flex; align-items: center; padding-left: 16px; flex-shrink: 0"><h1 style="margin: 0; font-size: 22px; font-weight: 500">Find channels</h1></div>
   <div style="flex: 1; display: flex; min-height: 0; margin: 0 28px">
     <div class="scr" style="flex: 1; overflow-y: auto; padding: 24px 32px 24px 52px">
-      <p style="margin: 0 0 18px; font-size: 17px; color: #D7D7DD">Se você seguir um canal, verá as últimas novidades dele.</p>
+      <p style="margin: 0 0 18px; font-size: 17px; color: #D7D7DD">If you follow a channel, you'll see its latest news.</p>
       <sc-for list="{{channels}}" as="c" hint-placeholder-count="5">
         <button onClick="{{c.pick}}" style="{{c.style}}">
           <span style="{{c.iconStyle}}">{{c.initial}}</span>
-          <span style="flex: 1; text-align: left"><span style="display: block; font-size: 20px">{{c.name}}</span><span style="display: flex; align-items: center; gap: 10px; margin-top: 4px; font-size: 14px; color: #A5A5AD"><sc-if value="{{c.isNew}}"><span style="background: {{accent}}; color: #1E1E22; padding: 1px 12px; font-size: 13px">Novo</span></sc-if>{{c.pub}}</span></span>
-          <sc-if value="{{c.following}}"><span style="align-self: flex-end; font-size: 14px; color: #C9C9D0">Seguindo</span></sc-if>
+          <span style="flex: 1; text-align: left"><span style="display: block; font-size: 20px">{{c.name}}</span><span style="display: flex; align-items: center; gap: 10px; margin-top: 4px; font-size: 14px; color: #A5A5AD"><sc-if value="{{c.isNew}}"><span style="background: {{accent}}; color: #1E1E22; padding: 1px 12px; font-size: 13px">New</span></sc-if>{{c.pub}}</span></span>
+          <sc-if value="{{c.following}}"><span style="align-self: flex-end; font-size: 14px; color: #C9C9D0">Following</span></sc-if>
         </button>
       </sc-for>
     </div>
     <div style="width: 380px; background: #26262A; padding: 28px 32px; box-sizing: border-box">
-      <div style="display: flex; align-items: center; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid #47474E; font-size: 17px; color: #A5A5AD"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{accent}}" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg>Por palavra-chave</div>
+      <div style="display: flex; align-items: center; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid #47474E; font-size: 17px; color: #A5A5AD"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{accent}}" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg>By keyword</div>
       <sc-for list="{{chanFilters}}" as="f" hint-placeholder-count="2">
         <button onClick="{{f.pick}}" style="display: flex; align-items: center; gap: 14px; background: none; border: none; color: #EDEDF0; font-size: 17px; padding: 16px 0 0"><span style="{{f.dot}}"></span>{{f.label}}</button>
       </sc-for>
@@ -281,17 +281,17 @@ a{color:#bbb}a:hover{color:#fff}
     <div style="height: 300px; background: {{art.color}}; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 700; color: #fff">{{art.art}}</div>
     <h2 style="margin: 24px 0 8px; font-size: 28px; font-weight: 600; line-height: 1.3">{{art.title}}</h2>
     <div style="font-size: 14px; color: #A5A5AD; margin-bottom: 16px">07/12/2026</div>
-    <p style="font-size: 17px; line-height: 1.6; color: #D7D7DD; margin: 0">[Texto completo da novidade.]</p>
+    <p style="font-size: 17px; line-height: 1.6; color: #D7D7DD; margin: 0">[Full text of the news item.]</p>
   </div>
 </div>
 </sc-if>
 
 <sc-if value="{{isIconEdit}}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0 0 64px 0; display: flex; flex-direction: column">
-  <div style="height: 72px; margin: 0 28px; border-bottom: 1px solid #47474E; display: flex; align-items: center; padding-left: 16px; flex-shrink: 0"><h1 style="margin: 0; font-size: 22px; font-weight: 500">Editar ícone</h1></div>
+  <div style="height: 72px; margin: 0 28px; border-bottom: 1px solid #47474E; display: flex; align-items: center; padding-left: 16px; flex-shrink: 0"><h1 style="margin: 0; font-size: 22px; font-weight: 500">Edit icon</h1></div>
   <div style="flex: 1; display: flex; align-items: flex-start; padding: 56px 0 0 160px; gap: 150px">
     <div style="width: 560px">
-      <button onClick="{{pickGlyphRow}}" style="{{iconRow0}}"><span>Personagem</span><dc-import name="Avatar" admin="{{userAdmin}}" size="{{ 48 }}" bg="{{draftBg}}" glyph="{{draftGlyph}}" letter="{{nick}}" round="{{ true }}" hint-size="48px,48px"></dc-import></button>
+      <button onClick="{{pickGlyphRow}}" style="{{iconRow0}}"><span>Character</span><dc-import name="Avatar" admin="{{userAdmin}}" size="{{ 48 }}" bg="{{draftBg}}" glyph="{{draftGlyph}}" letter="{{nick}}" round="{{ true }}" hint-size="48px,48px"></dc-import></button>
       <sc-if value="{{showGlyphs}}">
         <div style="display: flex; gap: 12px; padding: 14px 16px">
           <sc-for list="{{glyphOpts}}" as="o" hint-placeholder-count="6">
@@ -299,7 +299,7 @@ a{color:#bbb}a:hover{color:#fff}
           </sc-for>
         </div>
       </sc-if>
-      <button onClick="{{pickColorRow}}" style="{{iconRow1}}"><span>Fundo</span><span style="width: 48px; height: 48px; background: {{draftBg}}"></span></button>
+      <button onClick="{{pickColorRow}}" style="{{iconRow1}}"><span>Background</span><span style="width: 48px; height: 48px; background: {{draftBg}}"></span></button>
       <sc-if value="{{showColors}}">
         <div style="display: flex; gap: 12px; padding: 14px 16px">
           <sc-for list="{{colorOpts}}" as="o" hint-placeholder-count="8">
@@ -318,7 +318,7 @@ a{color:#bbb}a:hover{color:#fff}
 <sc-if value="{{kbOpen}}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0">
   <div style="position: absolute; left: 0; right: 0; top: 0; height: 300px; background: rgba(24,24,28,.74); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px)">
-    <div style="position: absolute; left: 64px; top: 34px; display: flex; align-items: center; gap: 14px; font-size: 20px"><dc-import name="Avatar" admin="{{userAdmin}}" size="{{ 34 }}" bg="{{avBg}}" glyph="{{avGlyph}}" letter="{{nick}}" round="{{ true }}" hint-size="34px,34px"></dc-import><span>Insira um apelido.</span></div>
+    <div style="position: absolute; left: 64px; top: 34px; display: flex; align-items: center; gap: 14px; font-size: 20px"><dc-import name="Avatar" admin="{{userAdmin}}" size="{{ 34 }}" bg="{{avBg}}" glyph="{{avGlyph}}" letter="{{nick}}" round="{{ true }}" hint-size="34px,34px"></dc-import><span>Enter a nickname.</span></div>
     <div style="position: absolute; left: 380px; width: 520px; top: 130px">
       <div style="display: flex; align-items: flex-end; height: 62px; font-size: 44px; font-weight: 500; padding: 0 4px"><span style="white-space: pre">{{kbBefore}}</span><span style="width: 3px; height: 46px; background: {{accent}}; margin: 0 1px 6px"></span><span style="white-space: pre">{{kbAfter}}</span></div>
       <div style="height: 3px; background: #EDEDF0; margin-top: 6px"></div>
@@ -333,9 +333,9 @@ a{color:#bbb}a:hover{color:#fff}
       </sc-for>
     </div>
     <div style="position: absolute; left: 40px; right: 40px; bottom: 0; height: 58px; display: flex; align-items: center; justify-content: flex-end; gap: 26px; font-size: 18px">
-      <span>L ← · R →</span><span>LS Maiúscula</span>
-      <button onClick="{{kbCancel}}" style="background: none; border: none; color: #EDEDF0; font-size: 18px; display: flex; align-items: center; gap: 8px; padding: 0"><span style="width: 22px; height: 22px; border-radius: 50%; background: #EDEDF0; color: #2B2B2F; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">X</span>Cancelar</button>
-      <span style="display: flex; align-items: center; gap: 8px"><span style="width: 22px; height: 22px; border-radius: 50%; background: #EDEDF0; color: #2B2B2F; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">A</span>Selecionar</span>
+      <span>L ← · R →</span><span>LS Uppercase</span>
+      <button onClick="{{kbCancel}}" style="background: none; border: none; color: #EDEDF0; font-size: 18px; display: flex; align-items: center; gap: 8px; padding: 0"><span style="width: 22px; height: 22px; border-radius: 50%; background: #EDEDF0; color: #2B2B2F; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">X</span>Cancel</button>
+      <span style="display: flex; align-items: center; gap: 8px"><span style="width: 22px; height: 22px; border-radius: 50%; background: #EDEDF0; color: #2B2B2F; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">A</span>Select</span>
     </div>
   </div>
 </div>
@@ -343,11 +343,11 @@ a{color:#bbb}a:hover{color:#fff}
 
 <sc-if value="{{isHistory}}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0 0 64px 0; display: flex; flex-direction: column">
-  <div style="height: 72px; margin: 0 28px; border-bottom: 1px solid #47474E; display: flex; align-items: center; padding-left: 16px; flex-shrink: 0"><h1 style="margin: 0; font-size: 22px; font-weight: 500">Configurações do histórico de jogo</h1></div>
+  <div style="height: 72px; margin: 0 28px; border-bottom: 1px solid #47474E; display: flex; align-items: center; padding-left: 16px; flex-shrink: 0"><h1 style="margin: 0; font-size: 22px; font-weight: 500">Play history settings</h1></div>
   <div style="width: 920px; margin: 32px auto 0">
-    <button onClick="{{openVis}}" style="{{histRow0}}"><span style="display: flex; justify-content: space-between; width: 100%"><span>Quem pode ver o seu histórico de jogo?</span><span style="color: {{accent}}; font-size: 17px">{{histVisLabel}}</span></span></button>
-    <p style="font-size: 14px; line-height: 1.5; color: #A5A5AD; margin: 8px 18px 14px">Os usuários do grupo selecionado e os outros usuários do console poderão ver quando você começou a jogar um software e por quanto tempo jogou. Essa informação também pode ser usada para recomendar a outros jogadores os títulos que você joga.</p>
-    <button onClick="{{openClear}}" style="{{histRow1}}">Apagar histórico de jogo</button>
+    <button onClick="{{openVis}}" style="{{histRow0}}"><span style="display: flex; justify-content: space-between; width: 100%"><span>Who can see your play history?</span><span style="color: {{accent}}; font-size: 17px">{{histVisLabel}}</span></span></button>
+    <p style="font-size: 14px; line-height: 1.5; color: #A5A5AD; margin: 8px 18px 14px">The users in the selected group and the other users of the system will be able to see when you started playing a software and for how long. This information can also be used to recommend the titles you play to other players.</p>
+    <button onClick="{{openClear}}" style="{{histRow1}}">Delete play history</button>
   </div>
 </div>
 </sc-if>
@@ -355,14 +355,14 @@ a{color:#bbb}a:hover{color:#fff}
 <sc-if value="{{showVisSheet}}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0; background: rgba(20,20,24,.55)">
   <div style="position: absolute; left: 0; right: 0; top: 250px; bottom: 0; background: #3A3A40; box-shadow: 0 -10px 30px rgba(0,0,0,.35)">
-    <div style="height: 64px; margin: 0 28px; border-bottom: 1px solid #55555D; display: flex; align-items: center; padding-left: 16px; font-size: 20px">Quem pode ver o seu histórico de jogo?</div>
+    <div style="height: 64px; margin: 0 28px; border-bottom: 1px solid #55555D; display: flex; align-items: center; padding-left: 16px; font-size: 20px">Who can see your play history?</div>
     <div style="width: 820px; margin: 20px auto 0">
       <sc-for list="{{visOpts}}" as="v" hint-placeholder-count="4">
         <button onClick="{{v.pick}}" style="{{v.style}}"><span>{{v.label}}</span><sc-if value="{{v.sel}}"><span style="width: 26px; height: 26px; border-radius: 50%; background: {{accent}}; display: inline-flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1E1E22" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span></sc-if></button>
       </sc-for>
     </div>
     <div style="position: absolute; left: 28px; right: 28px; bottom: 0; height: 64px; border-top: 1px solid #55555D; display: flex; align-items: center; justify-content: flex-end; gap: 24px; font-size: 16px">
-      <button onClick="{{closeVis}}" style="background: none; border: none; color: #EDEDF0; font-size: 16px; display: flex; align-items: center; gap: 8px; padding: 6px 0"><span style="width: 22px; height: 22px; border-radius: 50%; background: #EDEDF0; color: #2B2B2F; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">B</span>Voltar</button>
+      <button onClick="{{closeVis}}" style="background: none; border: none; color: #EDEDF0; font-size: 16px; display: flex; align-items: center; gap: 8px; padding: 6px 0"><span style="width: 22px; height: 22px; border-radius: 50%; background: #EDEDF0; color: #2B2B2F; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">B</span>Back</button>
       <span style="display: flex; align-items: center; gap: 8px"><span style="width: 22px; height: 22px; border-radius: 50%; background: #EDEDF0; color: #2B2B2F; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">A</span>OK</span>
     </div>
   </div>
@@ -372,10 +372,10 @@ a{color:#bbb}a:hover{color:#fff}
 <sc-if value="{{showClear}}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0; background: rgba(20,20,24,.6); display: flex; align-items: center; justify-content: center">
   <div style="width: 620px; background: #3A3A40; box-shadow: 0 12px 40px rgba(0,0,0,.45)">
-    <p style="margin: 0; padding: 56px 32px; text-align: center; font-size: 20px">O seu histórico de jogo será apagado.</p>
+    <p style="margin: 0; padding: 56px 32px; text-align: center; font-size: 20px">Your play history will be deleted.</p>
     <div style="display: flex; border-top: 1px solid #50505A">
-      <button onClick="{{closeClear}}" style="flex: 1; background: none; border: 3px solid transparent; color: #EDEDF0; padding: 16px; font-size: 18px">Cancelar</button>
-      <button onClick="{{doClear}}" style="flex: 1; background: #2E2E33; border: 3px solid {{accent}}; color: #EDEDF0; padding: 16px; font-size: 18px">Apagar</button>
+      <button onClick="{{closeClear}}" style="flex: 1; background: none; border: 3px solid transparent; color: #EDEDF0; padding: 16px; font-size: 18px">Cancel</button>
+      <button onClick="{{doClear}}" style="flex: 1; background: #2E2E33; border: 3px solid {{accent}}; color: #EDEDF0; padding: 16px; font-size: 18px">Delete</button>
     </div>
   </div>
 </div>
@@ -409,7 +409,7 @@ a{color:#bbb}a:hover{color:#fff}
       </sc-for>
     </div>
     <div style="position: absolute; left: 28px; right: 28px; bottom: 0; height: 64px; border-top: 1px solid #55555D; display: flex; align-items: center; justify-content: flex-end; gap: 24px">
-      <button onClick="{{closeSubSheet}}" style="background: none; border: none; color: #EDEDF0; font-size: 16px; display: flex; align-items: center; gap: 8px; padding: 6px 0"><span style="width: 22px; height: 22px; border-radius: 50%; background: #EDEDF0; color: #2B2B2F; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">B</span>Voltar</button>
+      <button onClick="{{closeSubSheet}}" style="background: none; border: none; color: #EDEDF0; font-size: 16px; display: flex; align-items: center; gap: 8px; padding: 6px 0"><span style="width: 22px; height: 22px; border-radius: 50%; background: #EDEDF0; color: #2B2B2F; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">B</span>Back</button>
       <span style="display: flex; align-items: center; gap: 8px; font-size: 16px"><span style="width: 22px; height: 22px; border-radius: 50%; background: #EDEDF0; color: #2B2B2F; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">A</span>OK</span>
     </div>
   </div>
@@ -421,7 +421,7 @@ a{color:#bbb}a:hover{color:#fff}
   <div style="width: 640px; background: #3A3A40; box-shadow: 0 12px 40px rgba(0,0,0,.45)">
     <p style="margin: 0; padding: 52px 40px; text-align: center; font-size: 19px; line-height: 1.5; white-space: pre-line">{{dlg.text}}</p>
     <div style="display: flex; border-top: 1px solid #50505A">
-      <button onClick="{{closeSubDlg}}" style="flex: 1; background: none; border: 3px solid transparent; color: {{accent}}; padding: 16px; font-size: 18px">Cancelar</button>
+      <button onClick="{{closeSubDlg}}" style="flex: 1; background: none; border: 3px solid transparent; color: {{accent}}; padding: 16px; font-size: 18px">Cancel</button>
       <button onClick="{{dlg.ok}}" style="flex: 1; background: #2E2E33; border: 3px solid {{accent}}; color: {{accent}}; padding: 16px; font-size: 18px">{{dlg.okLabel}}</button>
     </div>
   </div>
@@ -432,11 +432,11 @@ a{color:#bbb}a:hover{color:#fff}
 <div style="position: absolute; left: 28px; right: 28px; bottom: 0; height: 64px; border-top: 1px solid #47474E; display: flex; align-items: center; justify-content: space-between">
   <button onClick="{{cycleDev}}" aria-label="{{devLabel}}" title="{{devLabel}}" style="background: none; border: none; padding: 0; display: flex; align-items: center; gap: 10px; color: #A5A5AD; font-size: 13px">
     <svg width="56" height="32" viewBox="0 0 56 32" aria-hidden="true">
-      <sc-if value="{{devPortatil}}"><rect x="1" y="7" width="54" height="18" rx="8" stroke="#D6D6DC" stroke-width="2" fill="none"/><rect x="17" y="10" width="22" height="12" rx="1.5" fill="#D6D6DC"/><circle cx="8.5" cy="12.5" r="2.5" fill="#D6D6DC"/><circle cx="47.5" cy="19.5" r="2.5" fill="#D6D6DC"/></sc-if>
+      <sc-if value="{{devHandheld}}"><rect x="1" y="7" width="54" height="18" rx="8" stroke="#D6D6DC" stroke-width="2" fill="none"/><rect x="17" y="10" width="22" height="12" rx="1.5" fill="#D6D6DC"/><circle cx="8.5" cy="12.5" r="2.5" fill="#D6D6DC"/><circle cx="47.5" cy="19.5" r="2.5" fill="#D6D6DC"/></sc-if>
       <sc-if value="{{devXbox}}"><path d="M15 6h26c5 0 8 3 9.5 8.5l2.5 9c1.2 4.5-3 7.5-6.5 5L41 24H15l-5.5 4.5c-3.5 2.5-7.7-.5-6.5-5l2.5-9C7 9 10 6 15 6z" stroke="#D6D6DC" stroke-width="2" fill="none"/><circle cx="17" cy="12.5" r="3" stroke="#D6D6DC" stroke-width="2" fill="none"/><circle cx="34" cy="19" r="2.6" stroke="#D6D6DC" stroke-width="2" fill="none"/><path d="M22 17v5M19.5 19.5h5" stroke="#D6D6DC" stroke-width="1.8"/><circle cx="40" cy="10.5" r="1.3" fill="#D6D6DC"/><circle cx="43.5" cy="13.5" r="1.3" fill="#D6D6DC"/><circle cx="36.5" cy="13.5" r="1.3" fill="#D6D6DC"/><circle cx="40" cy="16.5" r="1.3" fill="#D6D6DC"/></sc-if>
       <sc-if value="{{devPlay}}"><path d="M13 7h30c4 0 6.5 2.5 8 7l3.5 11c1.2 4-2.5 6.5-5.5 4.5L42 24H14l-7 5.5c-3 2-6.7-.5-5.5-4.5L5 14c1.5-4.5 4-7 8-7z" stroke="#D6D6DC" stroke-width="2" fill="none"/><circle cx="21" cy="20" r="3" stroke="#D6D6DC" stroke-width="2" fill="none"/><circle cx="35" cy="20" r="3" stroke="#D6D6DC" stroke-width="2" fill="none"/><path d="M12 11v6M9 14h6" stroke="#D6D6DC" stroke-width="1.8"/><circle cx="44" cy="10.5" r="1.2" fill="#D6D6DC"/><circle cx="47" cy="13.5" r="1.2" fill="#D6D6DC"/><circle cx="41" cy="13.5" r="1.2" fill="#D6D6DC"/><circle cx="44" cy="16.5" r="1.2" fill="#D6D6DC"/></sc-if>
       <sc-if value="{{devNintendo}}"><rect x="6" y="3" width="19" height="26" rx="8" stroke="#D6D6DC" stroke-width="2" fill="none"/><rect x="31" y="3" width="19" height="26" rx="8" stroke="#D6D6DC" stroke-width="2" fill="none"/><circle cx="15.5" cy="10.5" r="3" stroke="#D6D6DC" stroke-width="2" fill="none"/><circle cx="40.5" cy="21" r="3" stroke="#D6D6DC" stroke-width="2" fill="none"/><circle cx="15.5" cy="19" r="1.2" fill="#D6D6DC"/><circle cx="15.5" cy="24" r="1.2" fill="#D6D6DC"/><circle cx="13" cy="21.5" r="1.2" fill="#D6D6DC"/><circle cx="18" cy="21.5" r="1.2" fill="#D6D6DC"/><circle cx="40.5" cy="8" r="1.2" fill="#D6D6DC"/><circle cx="40.5" cy="13" r="1.2" fill="#D6D6DC"/><circle cx="38" cy="10.5" r="1.2" fill="#D6D6DC"/><circle cx="43" cy="10.5" r="1.2" fill="#D6D6DC"/></sc-if>
-      <sc-if value="{{devTeclado}}"><rect x="1" y="10" width="37" height="16" rx="2.5" stroke="#D6D6DC" stroke-width="2" fill="none"/><path d="M6 15h2M11 15h2M16 15h2M21 15h2M26 15h2M31 15h2M9 21h20" stroke="#D6D6DC" stroke-width="1.8"/><rect x="42" y="7" width="13" height="21" rx="6.5" stroke="#D6D6DC" stroke-width="2" fill="none"/><path d="M48.5 7v7M42 14h13" stroke="#D6D6DC" stroke-width="1.8"/></sc-if>
+      <sc-if value="{{devKeyboard}}"><rect x="1" y="10" width="37" height="16" rx="2.5" stroke="#D6D6DC" stroke-width="2" fill="none"/><path d="M6 15h2M11 15h2M16 15h2M21 15h2M26 15h2M31 15h2M9 21h20" stroke="#D6D6DC" stroke-width="1.8"/><rect x="42" y="7" width="13" height="21" rx="6.5" stroke="#D6D6DC" stroke-width="2" fill="none"/><path d="M48.5 7v7M42 14h13" stroke="#D6D6DC" stroke-width="1.8"/></sc-if>
     </svg>
   </button>
   <div style="display: flex; gap: 24px">
@@ -451,8 +451,8 @@ a{color:#bbb}a:hover{color:#fff}
 <div style="position: absolute; inset: 0; background: #2B2B2F">
   <div style="position: absolute; top: 0; right: 48px; height: 88px; display: flex; align-items: center; gap: 18px; font-size: 18px; font-weight: 500">
     <span>17:06</span>
-    <svg width="22" height="18" viewBox="0 0 24 20" fill="none" stroke="#EDEDF0" stroke-width="2.2" stroke-linecap="round" role="img" aria-label="Wi-Fi conectado"><path d="M2 7a15 15 0 0 1 20 0"/><path d="M5.5 11a10 10 0 0 1 13 0"/><path d="M9 15a5 5 0 0 1 6 0"/><circle cx="12" cy="18" r="1" fill="#EDEDF0"/></svg>
-    <span style="display: flex; align-items: center; gap: 6px">38%<svg width="30" height="16" viewBox="0 0 30 16" fill="none" role="img" aria-label="Bateria 38%"><rect x="1" y="1" width="25" height="14" rx="3" stroke="#EDEDF0" stroke-width="2"/><rect x="4" y="4" width="8" height="8" rx="1" fill="#EDEDF0"/><rect x="27" y="5" width="2.5" height="6" rx="1" fill="#EDEDF0"/></svg></span>
+    <svg width="22" height="18" viewBox="0 0 24 20" fill="none" stroke="#EDEDF0" stroke-width="2.2" stroke-linecap="round" role="img" aria-label="Wi-Fi connected"><path d="M2 7a15 15 0 0 1 20 0"/><path d="M5.5 11a10 10 0 0 1 13 0"/><path d="M9 15a5 5 0 0 1 6 0"/><circle cx="12" cy="18" r="1" fill="#EDEDF0"/></svg>
+    <span style="display: flex; align-items: center; gap: 6px">38%<svg width="30" height="16" viewBox="0 0 30 16" fill="none" role="img" aria-label="Battery 38%"><rect x="1" y="1" width="25" height="14" rx="3" stroke="#EDEDF0" stroke-width="2"/><rect x="4" y="4" width="8" height="8" rx="1" fill="#EDEDF0"/><rect x="27" y="5" width="2.5" height="6" rx="1" fill="#EDEDF0"/></svg></span>
   </div>
   <sc-if value="{{lockIdle}}" hint-placeholder-val="{{ true }}">
     <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 300px; background: #1E1E22; display: flex; flex-direction: column; padding: 28px 0 0 28px; box-sizing: border-box">
@@ -465,21 +465,21 @@ a{color:#bbb}a:hover{color:#fff}
           <span style="width: 8px; height: 8px; border-radius: 50%; background: {{accent}}"></span>
         </div>
       </sc-for>
-      <button onClick="{{goFeatured}}" style="margin-top: auto; margin-bottom: 26px; background: none; border: none; color: #EDEDF0; font-size: 22px; display: flex; align-items: center; gap: 10px; padding: 0"><span style="width: 30px; height: 30px; border-radius: 50%; background: #EDEDF0; color: #1E1E22; font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">Y</span>Em destaque</button>
+      <button onClick="{{goFeatured}}" style="margin-top: auto; margin-bottom: 26px; background: none; border: none; color: #EDEDF0; font-size: 22px; display: flex; align-items: center; gap: 10px; padding: 0"><span style="width: 30px; height: 30px; border-radius: 50%; background: #EDEDF0; color: #1E1E22; font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">Y</span>Featured</button>
     </div>
     <div style="position: absolute; left: 300px; right: 0; top: 0; bottom: 0; display: flex; flex-direction: column; align-items: center">
-      <button onClick="{{wake}}" aria-label="Botão Home" style="margin-top: 252px; width: 124px; height: 124px; border-radius: 50%; border: 6px solid #EDEDF0; background: none; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="58" height="58" viewBox="0 0 24 24" fill="#EDEDF0" aria-hidden="true"><path d="M12 3l9 8h-3v9h-4v-6h-4v6H6v-9H3z"/></svg></button>
-      <button onClick="{{wake}}" style="margin-top: auto; margin-bottom: 26px; background: none; border: none; color: #EDEDF0; font-size: 22px; display: flex; align-items: center; gap: 10px; padding: 0"><span style="width: 30px; height: 30px; border-radius: 50%; background: #EDEDF0; color: #2B2B2F; font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">A</span>Continuar</button>
+      <button onClick="{{wake}}" aria-label="Home button" style="margin-top: 252px; width: 124px; height: 124px; border-radius: 50%; border: 6px solid #EDEDF0; background: none; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="58" height="58" viewBox="0 0 24 24" fill="#EDEDF0" aria-hidden="true"><path d="M12 3l9 8h-3v9h-4v-6h-4v6H6v-9H3z"/></svg></button>
+      <button onClick="{{wake}}" style="margin-top: auto; margin-bottom: 26px; background: none; border: none; color: #EDEDF0; font-size: 22px; display: flex; align-items: center; gap: 10px; padding: 0"><span style="width: 30px; height: 30px; border-radius: 50%; background: #EDEDF0; color: #2B2B2F; font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">A</span>Continue</button>
     </div>
   </sc-if>
   <sc-if value="{{lockUnlock}}" hint-placeholder-val="{{ false }}">
     <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center">
-      <button onClick="{{pressUnlock}}" aria-label="Botão Home" style="margin-top: 252px; width: 124px; height: 124px; border-radius: 50%; border: 6px solid #EDEDF0; background: none; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="58" height="58" viewBox="0 0 24 24" fill="#EDEDF0" aria-hidden="true"><path d="M12 3l9 8h-3v9h-4v-6h-4v6H6v-9H3z"/></svg></button>
-      <p style="margin: auto 0 12px; font-size: 24px">Aperte o mesmo botão três vezes.</p>
+      <button onClick="{{pressUnlock}}" aria-label="Home button" style="margin-top: 252px; width: 124px; height: 124px; border-radius: 50%; border: 6px solid #EDEDF0; background: none; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="58" height="58" viewBox="0 0 24 24" fill="#EDEDF0" aria-hidden="true"><path d="M12 3l9 8h-3v9h-4v-6h-4v6H6v-9H3z"/></svg></button>
+      <p style="margin: auto 0 12px; font-size: 24px">Press the same button three times.</p>
       <div style="display: flex; gap: 14px; margin-bottom: 40px">
         <sc-for list="{{dots}}" as="t" hint-placeholder-count="3"><span style="{{t.style}}"></span></sc-for>
       </div>
-      <button onClick="{{sleepAgain}}" style="position: absolute; left: 28px; bottom: 26px; background: none; border: none; color: #EDEDF0; font-size: 18px; display: flex; align-items: center; gap: 8px; padding: 0"><span style="width: 24px; height: 24px; border-radius: 50%; background: #EDEDF0; color: #2B2B2F; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">B</span>Voltar</button>
+      <button onClick="{{sleepAgain}}" style="position: absolute; left: 28px; bottom: 26px; background: none; border: none; color: #EDEDF0; font-size: 18px; display: flex; align-items: center; gap: 8px; padding: 0"><span style="width: 24px; height: 24px; border-radius: 50%; background: #EDEDF0; color: #2B2B2F; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">B</span>Back</button>
     </div>
   </sc-if>
 </div>
@@ -489,21 +489,21 @@ a{color:#bbb}a:hover{color:#fff}
 <div style="position: absolute; inset: 0; background: rgba(20,20,24,.72); display: flex; align-items: center; justify-content: center">
   <div style="width: 560px; background: #3A3A40; box-shadow: 0 12px 40px rgba(0,0,0,.45)">
     <div style="padding: 28px 32px 20px">
-      <p style="margin: 0 0 8px; font-size: 19px; line-height: 1.45">Ativar o modo repouso?</p>
-      <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #C3C3CA">Para sair do modo repouso, aperte o botão Home. O modo repouso também pode ser ativado nas configurações rápidas (segure o botão Home).</p>
+      <p style="margin: 0 0 8px; font-size: 19px; line-height: 1.45">Turn on sleep mode?</p>
+      <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #C3C3CA">To leave sleep mode, press the Home button. Sleep mode can also be turned on from the quick settings (hold the Home button).</p>
     </div>
     <div style="display: flex; border-top: 1px solid #50505A">
-      <button onClick="{{closePower}}" style="flex: 1; background: none; border: 3px solid transparent; color: {{accent}}; padding: 16px; font-size: 18px">Voltar</button>
-      <button onClick="{{goLock}}" style="flex: 1; background: #2E2E33; border: 3px solid {{accent}}; color: {{accent}}; padding: 16px; font-size: 18px">Modo repouso</button>
+      <button onClick="{{closePower}}" style="flex: 1; background: none; border: 3px solid transparent; color: {{accent}}; padding: 16px; font-size: 18px">Back</button>
+      <button onClick="{{goLock}}" style="flex: 1; background: #2E2E33; border: 3px solid {{accent}}; color: {{accent}}; padding: 16px; font-size: 18px">Sleep mode</button>
     </div>
-    <div style="display: flex; justify-content: center; gap: 32px; padding: 14px; border-top: 1px solid #50505A; font-size: 15px; color: #C3C3CA"><span>Reiniciar</span><span>Desligar</span></div>
+    <div style="display: flex; justify-content: center; gap: 32px; padding: 14px; border-top: 1px solid #50505A; font-size: 15px; color: #C3C3CA"><span>Restart</span><span>Turn off</span></div>
   </div>
 </div>
 </sc-if>
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#58D8A4","options":["#58D8A4","#FFB547","#7AA7FF","#FF7A8A"]},"admin":{"editor":"boolean","default":true},"dispositivo":{"editor":"enum","options":["portatil","xbox","playstation","nintendo","teclado"],"default":"portatil"},"$preview":{"width":1280,"height":720}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#58D8A4","options":["#58D8A4","#FFB547","#7AA7FF","#FF7A8A"]},"admin":{"editor":"boolean","default":true},"device":{"editor":"enum","options":["handheld","xbox","playstation","nintendo","keyboard"],"default":"handheld"},"$preview":{"width":1280,"height":720}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -516,19 +516,19 @@ class Component extends DCLogic {
     const s = this.state;
     const A = this.props.accent ?? '#58D8A4';
     const nick = s.nick || 'Maou';
-    const idUsuario = s.idUsuario || 'AS-0000-0000-0000';
+    const userId = s.userId || 'LB-0000-0000-0000';
     const avBg = s.avBg || '#E0683A';
-    const avGlyph = s.avGlyph || 'letra';
-    const GAMES = [['Jogo 1', '#C2552B'], ['Jogo 2', '#2F5FD0'], ['Jogo 3', '#7A44C9']];
+    const avGlyph = s.avGlyph || 'letter';
+    const GAMES = [['Game 1', '#C2552B'], ['Game 2', '#2F5FD0'], ['Game 3', '#7A44C9']];
     const games = GAMES.map((g, i) => ({
       name: g[0],
       style: 'width: 270px; height: 270px; flex-shrink: 0; background: ' + g[1] + '; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; border: 4px solid ' + (s.dock < 0 && s.game === i ? A : 'transparent') + '; outline: ' + (s.dock < 0 && s.game === i ? '3px solid #2B2B2F' : 'none') + '; outline-offset: -7px',
       pick: () => this.setState({ game: i, dock: -1 })
     }));
     const DOCK = [
-      ['online', 'Navegador', 'Navegador'], ['news', 'Novidades', null], ['shop', 'Loja', 'Loja'],
-      ['gallery', 'Galeria', null], ['cards', 'Cartuchos digitais', null], ['pads', 'Controles', null],
-      ['share', 'Jogo compartilhado', 'Jogo compartilhado'], ['settings', 'Configurações do sistema', null], ['power', 'Energia', null]
+      ['online', 'Browser', 'Browser'], ['news', 'News', null], ['shop', 'Shop', 'Shop'],
+      ['gallery', 'Gallery', null], ['cards', 'Digital cartridges', null], ['pads', 'Controllers', null],
+      ['share', 'Shared game', 'Shared game'], ['settings', 'System Settings', null], ['power', 'Power', null]
     ];
     const dock = DOCK.map((d, i) => ({
       name: d[1],
@@ -543,31 +543,31 @@ class Component extends DCLogic {
     }));
 
     const PROFILE = [
-      { label: 'Perfil', card: true },
-      { label: 'Lista de amigos', sub: 'Online: 0', msg: 'Envie solicitações de amizade aos usuários com quem quer jogar online!', btn: 'Solicitações de amizade' },
-      { label: 'Populares', msg: 'Os jogos que seus amigos jogarem serão exibidos de acordo com o histórico de jogo.' },
-      { label: 'Convites para jogar online', msg: 'Aqui você verá os convites de amigos que lhe convidarem para jogar partidas online em softwares compatíveis.' },
-      { label: 'Sugestões de amizade', msg: 'Se você tiver amigos em jogos para celular que também usam o sistema, eles aparecerão aqui como sugestões de amizade.' },
-      { label: 'Adicionar amigo', rows: [['Solicitações de amizade recebidas'], ['Procurar usuários próximos'], ['Procurar usuários com quem jogou'], ['Procurar por ID do usuário', '', 'Seu ID do usuário: ' + idUsuario], ['Solicitações de amizade enviadas']] },
-      { label: 'Configurações de usuário', rows: [['#Configurações de perfil'], ['Apelido', nick, '', 'kb'], ['Editar ícone', '', '', 'icon'], ['Configurações do histórico de jogo', '', '', 'history'], ['#Configurações de amigos'], ['Configurações de amigos', '', '', 'friends'], ['Gerenciar lista de usuários bloqueados'], ['#Galeria'], ['Publicações em redes sociais'], ['#Ajuda ao usuário'], ['Código para o serviço de atendimento']] }
+      { label: 'Profile', card: true },
+      { label: 'Friend list', sub: 'Online: 0', msg: 'Send friend requests to the users you want to play online with!', btn: 'Friend requests' },
+      { label: 'Popular', msg: 'The games your friends play will be shown based on their play history.' },
+      { label: 'Invitations to play online', msg: 'Here you will see invitations from friends who invite you to play online matches in compatible software.' },
+      { label: 'Friend suggestions', msg: 'If you have friends in mobile games that also use the system, they will show up here as friend suggestions.' },
+      { label: 'Add friend', rows: [['Friend requests received'], ['Search for users nearby'], ['Search for users you played with'], ['Search by user ID', '', 'Your user ID: ' + userId], ['Friend requests sent']] },
+      { label: 'User settings', rows: [['#Profile settings'], ['Nickname', nick, '', 'kb'], ['Edit icon', '', '', 'icon'], ['Play history settings', '', '', 'history'], ['#Friend settings'], ['Friend settings', '', '', 'friends'], ['Manage blocked users list'], ['#Gallery'], ['Social media posts'], ['#User help'], ['Support service code']] }
     ];
     const SETTINGS = [
-      { label: 'Assistência e segurança', rows: [['Informações sobre saúde e segurança'], ['Histórico de erros']] },
-      { label: 'Modo avião', rows: [['Modo avião', 'Não', 'Todas as comunicações sem fio, como Wi-Fi e Bluetooth, serão desativadas. Também é possível mudar esta opção nas configurações rápidas.']] },
-      { label: 'Brilho da tela', rows: [['Brilho', '70%', 'Também é possível ajustar o brilho nas configurações rápidas (segure o botão Home).'], ['Brilho automático', 'Não']] },
-      { label: 'Áudio Bluetooth', rows: [['Sincronizar dispositivo', '', 'É possível conectar até dois controles sem fio ao usar o áudio Bluetooth. Microfones Bluetooth não são suportados.']] },
-      { label: 'Bloqueio da tela', rows: [['Bloquear no modo repouso', 'Sim', 'Bloqueia a tela para que seja necessário apertar três vezes o mesmo botão para sair do modo repouso.']] },
-      { label: 'Controle parental', rows: [['Configurar o controle parental', '', 'Restrinja certas funcionalidades neste console, pelo próprio console ou por um celular.']] },
-      { label: 'Internet', rows: [['Configurações de internet'], ['Testar conexão'], ['#Estado da conexão'], ['Conexão', 'Rede Wi-Fi'], ['Rede sem fio', '[NOME DA REDE]'], ['Segurança', 'WPA2-PSK (AES)'], ['Endereço IP', '[IP]']] },
-      { label: 'Gerenciar dados', storage: true, rows: [['Mover dados entre o console e o cartão microSD'], ['Arquivamento rápido', '', 'Arquiva os softwares selecionados para liberar espaço.'], ['Gerenciar softwares'], ['Dados salvos na nuvem'], ['Transferência de dados salvos'], ['Gerenciar capturas de tela e vídeos'], ['Apagar dados salvos']] },
-      { label: 'Usuários', rows: [['Continuar sem selecionar um perfil', 'Não', 'Pula a tela de seleção de usuário, exceto em alguns softwares específicos.'], ['Adicionar um usuário'], ['Transferir usuário']] },
-      { label: 'Avatar', rows: [['Criar ou editar um avatar', '', 'Crie seus próprios avatares para usar em softwares compatíveis.']] },
-      { label: 'Figuras NFC', rows: [['Registrar proprietário e apelido'], ['Apagar dados de jogo'], ['Formatar figura']] },
-      { label: 'Temas', rows: [['Claro'], ['Escuro', 'Ativo']] },
-      { label: 'Notificações', rows: [['Notificações de downloads concluídos', 'Sim'], ['Notificações de amigos'], ['Notificações do Serviço online'], ['Notificações de alarme', '', 'Após configurar um alarme, você receberá uma notificação na data e hora escolhidas.'], ['Som das notificações', 'Sim']] },
-      { label: 'Modo repouso', rows: [['Automático', '10 minutos'], ['Suspender ao reproduzir conteúdo', 'Não', 'Evita que o modo repouso automático seja ativado durante vídeos. O console entrará em repouso depois de quatro horas.'], ['Manter conexão à internet ativa no modo repouso', 'Sim'], ['Sair se o carregador for desconectado', 'Sim']] },
-      { label: 'Controles e sensores', rows: [['Mudar ordem ou modo de segurar'], ['Mudar o mapeamento dos botões', '', 'Personalize o mapeamento dos botões de cada controle e salve para usar depois.'], ['Vibração dos controles', 'Sim'], ['Atualizar controles'], ['Calibrar botões analógicos'], ['Calibrar sensores de movimento'], ['Sensibilidade da tela tátil', 'Padrão'], ['Testar dispositivos de entrada'], ['Dessincronizar controles']] },
-      { label: 'Sistema', rows: [['Atualização do sistema', '', 'Versão atual: 0.1.0'], ['Apelido do console', 'Console de Maou'], ['Idioma', 'Português'], ['Região', 'Américas'], ['Data e hora'], ['Bateria do console (%)', 'Sim'], ['Som', 'Estéreo'], ['Teclado USB', 'Português'], ['Mudar esquema de cores', 'Padrão'], ['Zoom', 'Não'], ['Atualizações automáticas de softwares', 'Sim'], ['Transferir para outro console'], ['Opções de formatação']] }
+      { label: 'Support and safety', rows: [['Health and safety information'], ['Error history']] },
+      { label: 'Airplane mode', rows: [['Airplane mode', 'No', 'All wireless communication, such as Wi-Fi and Bluetooth, will be turned off. You can also change this option in the quick settings.']] },
+      { label: 'Screen brightness', rows: [['Brightness', '70%', 'You can also adjust the brightness in the quick settings (hold the Home button).'], ['Automatic brightness', 'No']] },
+      { label: 'Bluetooth audio', rows: [['Pair device', '', 'Up to two wireless controllers can be connected while using Bluetooth audio. Bluetooth microphones are not supported.']] },
+      { label: 'Screen lock', rows: [['Lock in sleep mode', 'Yes', 'Locks the screen so you have to press the same button three times to leave sleep mode.']] },
+      { label: 'Parental controls', rows: [['Set up parental controls', '', 'Restrict some features on this system, from the system itself or from a phone.']] },
+      { label: 'Internet', rows: [['Internet settings'], ['Test connection'], ['#Connection status'], ['Connection', 'Wi-Fi network'], ['Wireless network', '[NETWORK NAME]'], ['Security', 'WPA2-PSK (AES)'], ['IP address', '[IP]']] },
+      { label: 'Data management', storage: true, rows: [['Move data between the system and the microSD card'], ['Quick archive', '', 'Archives the selected software to free up space.'], ['Manage software'], ['Cloud saved data'], ['Saved data transfer'], ['Manage screenshots and videos'], ['Delete saved data']] },
+      { label: 'Users', rows: [['Continue without selecting a profile', 'No', 'Skips the user selection screen, except in some specific software.'], ['Add a user'], ['Transfer user']] },
+      { label: 'Avatar', rows: [['Create or edit an avatar', '', 'Create your own avatars to use in compatible software.']] },
+      { label: 'NFC figures', rows: [['Register owner and nickname'], ['Delete game data'], ['Format figure']] },
+      { label: 'Themes', rows: [['Light'], ['Dark', 'Active']] },
+      { label: 'Notifications', rows: [['Finished download notifications', 'Yes'], ['Friend notifications'], ['Online service notifications'], ['Alarm notifications', '', 'After setting an alarm, you will be notified at the chosen date and time.'], ['Notification sound', 'Yes']] },
+      { label: 'Sleep mode', rows: [['Automatic', '10 minutes'], ['Sleep while playing media', 'No', 'Keeps automatic sleep mode from starting during videos. The system will sleep after four hours.'], ['Keep the internet connection on in sleep mode', 'Yes'], ['Wake when the charger is unplugged', 'Yes']] },
+      { label: 'Controllers and sensors', rows: [['Change order or grip'], ['Change button mapping', '', 'Customize the button mapping of each controller and save it for later.'], ['Controller vibration', 'Yes'], ['Update controllers'], ['Calibrate analog sticks'], ['Calibrate motion sensors'], ['Touch screen sensitivity', 'Default'], ['Test input devices'], ['Disconnect controllers']] },
+      { label: 'System', rows: [['System update', '', 'Current version: 0.1.0'], ['Device nickname', 'Maou\'s console'], ['Language', 'Portuguese'], ['Region', 'Americas'], ['Date and time'], ['System battery (%)', 'Yes'], ['Sound', 'Stereo'], ['USB keyboard', 'Portuguese'], ['Change color scheme', 'Default'], ['Zoom', 'No'], ['Automatic software updates', 'Yes'], ['Transfer to another system'], ['Formatting options']] }
     ];
 
     const TOTAL = 12;
@@ -599,7 +599,7 @@ class Component extends DCLogic {
       };
     });
 
-    const CARTS = [['Jogo 7', '#2F7FD0'], ['Jogo 8', '#8A5A2B'], ['App de vídeo', '#C23B3B'], ['Jogo 9', '#3B4BA8'], ['Jogo 10', '#2A8F6A']];
+    const CARTS = [['Game 7', '#2F7FD0'], ['Game 8', '#8A5A2B'], ['Video app', '#C23B3B'], ['Game 9', '#3B4BA8'], ['Game 10', '#2A8F6A']];
     const cartridges = CARTS.map((c, i) => ({
       name: c[0],
       style: 'width: 150px; height: 150px; background: ' + c[1] + '; display: flex; align-items: center; justify-content: center; padding: 0; border: 4px solid ' + (s.cart === i ? A : 'transparent'),
@@ -607,16 +607,16 @@ class Component extends DCLogic {
     }));
 
     const GAL = [
-      ['Jogo 1', '#C2552B', 0, '07/12/2026 17:01'], ['Jogo 1', '#A8492A', 30, '07/12/2026 16:58'], ['Jogo 2', '#2F5FD0', 0, '06/12/2026 21:14'],
-      ['Jogo 3', '#7A44C9', 0, '06/12/2026 20:40'], ['Jogo 3', '#6A3BB0', 0, '06/12/2026 20:39'], ['Jogo 2', '#2A52B5', 29, '05/12/2026 19:02'],
-      ['Lobby', '#3A3A40', 0, '05/12/2026 18:30'], ['Jogo 1', '#B9612F', 0, '04/12/2026 22:10'], ['Jogo 3', '#5E3699', 15, '03/12/2026 13:44'],
-      ['Jogo 2', '#3768DB', 0, '02/12/2026 10:05'], ['Lobby', '#44444B', 0, '01/12/2026 09:12'], ['Jogo 1', '#CF6A3B', 0, '30/11/2026 23:51'],
-      ['Jogo 3', '#8452D3', 0, '29/11/2026 18:20'], ['Jogo 2', '#2B57C2', 0, '28/11/2026 15:33'], ['Jogo 1', '#B65028', 30, '27/11/2026 21:07'],
-      ['Jogo 2', '#3463CC', 0, '26/11/2026 11:11']
+      ['Game 1', '#C2552B', 0, '07/12/2026 17:01'], ['Game 1', '#A8492A', 30, '07/12/2026 16:58'], ['Game 2', '#2F5FD0', 0, '06/12/2026 21:14'],
+      ['Game 3', '#7A44C9', 0, '06/12/2026 20:40'], ['Game 3', '#6A3BB0', 0, '06/12/2026 20:39'], ['Game 2', '#2A52B5', 29, '05/12/2026 19:02'],
+      ['Lobby', '#3A3A40', 0, '05/12/2026 18:30'], ['Game 1', '#B9612F', 0, '04/12/2026 22:10'], ['Game 3', '#5E3699', 15, '03/12/2026 13:44'],
+      ['Game 2', '#3768DB', 0, '02/12/2026 10:05'], ['Lobby', '#44444B', 0, '01/12/2026 09:12'], ['Game 1', '#CF6A3B', 0, '30/11/2026 23:51'],
+      ['Game 3', '#8452D3', 0, '29/11/2026 18:20'], ['Game 2', '#2B57C2', 0, '28/11/2026 15:33'], ['Game 1', '#B65028', 30, '27/11/2026 21:07'],
+      ['Game 2', '#3463CC', 0, '26/11/2026 11:11']
     ];
     const gsel = s.galSel || 0;
     const gallery = GAL.map((g, i) => ({
-      name: g[0], isVideo: g[2] > 0, dur: '0:' + (g[2] < 10 ? '0' : '') + g[2], aria: (g[2] > 0 ? 'Vídeo de ' : 'Captura de ') + g[0] + ', ' + g[3],
+      name: g[0], isVideo: g[2] > 0, dur: '0:' + (g[2] < 10 ? '0' : '') + g[2], aria: (g[2] > 0 ? 'Video of ' : 'Screenshot of ') + g[0] + ', ' + g[3],
       style: 'position: relative; width: 100%; aspect-ratio: 16 / 9; background: ' + g[1] + '; padding: 0; border: 4px solid ' + (gsel === i ? A : 'transparent') + '; outline: ' + (gsel === i ? '2px solid #2B2B2F' : 'none') + '; outline-offset: -6px',
       pick: () => { if (gsel === i) { this.setState({ screen: 'viewer' }); } else { this.setState({ galSel: i }); } },
       open: () => this.setState({ galSel: i, screen: 'viewer' })
@@ -624,23 +624,23 @@ class Component extends DCLogic {
     const vg = GAL[gsel];
     const view = { name: vg[0], color: vg[1], isVideo: vg[2] > 0, isShot: !(vg[2] > 0), date: vg[3], pos: (gsel + 1) + ' / ' + GAL.length };
     const toGallery = () => this.setState({ screen: 'gallery' });
-    const viewHints = [{ btn: 'A', text: 'Editar e publicar', act: () => {} }, { btn: 'Y', text: 'Detalhes', act: () => {} }, { btn: 'B', text: 'Voltar', act: toGallery }];
+    const viewHints = [{ btn: 'A', text: 'Edit and post', act: () => {} }, { btn: 'Y', text: 'Details', act: () => {} }, { btn: 'B', text: 'Back', act: toGallery }];
     const CHANNELS = [
-      { name: 'Novidades do Lobby', pub: 'Lobby', color: A, ink: '#1E1E22', initial: 'A', isNew: false },
-      { name: '[Jogo 2]', pub: '[Desenvolvedora]', color: '#2F5FD0', ink: '#fff', initial: 'J', isNew: true },
-      { name: 'Loja', pub: 'Lobby', color: '#FF9B4A', ink: '#1E1E22', initial: 'L', isNew: false },
-      { name: '[Jogo 3]', pub: '[Desenvolvedora]', color: '#7A44C9', ink: '#fff', initial: 'J', isNew: false },
-      { name: '[Jogo 1]', pub: '[Desenvolvedora]', color: '#C2552B', ink: '#fff', initial: 'J', isNew: false }
+      { name: 'Lobby News', pub: 'Lobby', color: A, ink: '#1E1E22', initial: 'A', isNew: false },
+      { name: '[Game 2]', pub: '[Developer]', color: '#2F5FD0', ink: '#fff', initial: 'J', isNew: true },
+      { name: 'Shop', pub: 'Lobby', color: '#FF9B4A', ink: '#1E1E22', initial: 'L', isNew: false },
+      { name: '[Game 3]', pub: '[Developer]', color: '#7A44C9', ink: '#fff', initial: 'J', isNew: false },
+      { name: '[Game 1]', pub: '[Developer]', color: '#C2552B', ink: '#fff', initial: 'J', isNew: false }
     ];
     const follows = s.follows || [true, false, true, false, false];
     const chIcon = (c, size) => 'width: ' + size + 'px; height: ' + size + 'px; border-radius: 50%; flex-shrink: 0; background: ' + c.color + '; color: ' + c.ink + '; font-size: ' + Math.round(size * 0.42) + 'px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center';
     const NEWS = [
-      { art: 'Bem-vindo ao Lobby', title: 'Conheça a nova Home do Lobby e tudo o que dá para fazer só com o controle', color: '#2E5E54', ch: 0, badge: false },
-      { art: '[Jogo 2]', title: '[Jogo 2] já está disponível na Loja', color: '#2F5FD0', ch: 1, badge: true },
-      { art: 'Atualização 0.1.1', title: 'Atualização do sistema traz o novo teclado virtual com acentos e cedilha', color: '#3E3E66', ch: 0, badge: false },
-      { art: 'Dica', title: 'Use L e R para mover o cursor quando estiver digitando no teclado virtual', color: '#5A4A2A', ch: 0, badge: false },
-      { art: 'Promoção', title: '[Jogos em promoção na Loja esta semana]', color: '#B8782A', ch: 2, badge: false },
-      { art: '[Jogo 3]', title: '[Novidade sobre o Jogo 3]', color: '#7A44C9', ch: 3, badge: true }
+      { art: 'Welcome to Lobby', title: 'Meet the new Lobby Home and everything you can do with just the controller', color: '#2E5E54', ch: 0, badge: false },
+      { art: '[Game 2]', title: '[Game 2] is now available in the Shop', color: '#2F5FD0', ch: 1, badge: true },
+      { art: 'Update 0.1.1', title: 'System update brings the new virtual keyboard with accents and cedilla', color: '#3E3E66', ch: 0, badge: false },
+      { art: 'Tip', title: 'Use L and R to move the cursor while typing on the virtual keyboard', color: '#5A4A2A', ch: 0, badge: false },
+      { art: 'Sale', title: '[Games on sale in the Shop this week]', color: '#B8782A', ch: 2, badge: false },
+      { art: '[Game 3]', title: '[News about Game 3]', color: '#7A44C9', ch: 3, badge: true }
     ];
     const nsel = s.newsSel || 0;
     const newsCards = NEWS.map((n, i) => ({
@@ -658,19 +658,19 @@ class Component extends DCLogic {
       style: 'display: flex; align-items: center; gap: 18px; width: 100%; margin-bottom: 10px; padding: 14px 20px; background: #3A3A40; color: #EDEDF0; border: 4px solid ' + (csel === x.i ? A : 'transparent'),
       pick: () => { if (csel === x.i) { const f = follows.slice(); f[x.i] = !f[x.i]; this.setState({ follows: f }); } else { this.setState({ chanSel: x.i }); } }
     }));
-    const chanFilters = ['Todos os canais', 'Canais seguidos'].map((label, i) => ({ label: label, pick: () => this.setState({ chanFilter: i }), dot: 'width: 14px; height: 14px; border-radius: 50%; background: ' + (cfilter === i ? A : '#5A5A62') }));
+    const chanFilters = ['All channels', 'Followed channels'].map((label, i) => ({ label: label, pick: () => this.setState({ chanFilter: i }), dot: 'width: 14px; height: 14px; border-radius: 50%; background: ' + (cfilter === i ? A : '#5A5A62') }));
     const draftBg = s.draftBg || avBg, draftGlyph = s.draftGlyph || avGlyph, iconRow = s.iconRow || 0;
     const rowBtn = (sel) => 'display: flex; justify-content: space-between; align-items: center; width: 100%; background: ' + (sel ? '#232327' : 'none') + '; color: #EDEDF0; font-size: 20px; padding: 14px 18px; border: 3px solid ' + (sel ? A : 'transparent') + '; box-shadow: ' + (sel ? 'none' : 'inset 0 -1px 0 #3F3F45');
-    const GLYPHS = [['letra', 'Inicial'], ['escudo', 'Escudo'], ['estrela', 'Estrela'], ['raio', 'Raio'], ['coracao', 'Coração'], ['controle', 'Controle']];
+    const GLYPHS = [['letter', 'Initial'], ['shield', 'Shield'], ['star', 'Star'], ['bolt', 'Bolt'], ['heart', 'Heart'], ['controller', 'Controller']];
     const glyphOpts = GLYPHS.map((g) => ({ glyph: g[0], label: g[1], style: 'padding: 0; border-radius: 50%; background: none; border: 3px solid ' + (draftGlyph === g[0] ? A : 'transparent'), pick: () => this.setState({ draftGlyph: g[0] }) }));
     const BGS = ['#E0683A', '#2F5FD0', '#7A44C9', '#1C7F72', '#B83A3A', '#9A6A12', '#3E6B3A', '#8A3B5C'];
-    const colorOpts = BGS.map((c, i) => ({ label: 'Cor ' + (i + 1), style: 'width: 48px; height: 48px; padding: 0; background: ' + c + '; border: 3px solid ' + (draftBg === c ? A : 'transparent') + '; box-shadow: inset 0 0 0 2px #2B2B2F', pick: () => this.setState({ draftBg: c }) }));
+    const colorOpts = BGS.map((c, i) => ({ label: 'Color ' + (i + 1), style: 'width: 48px; height: 48px; padding: 0; background: ' + c + '; border: 3px solid ' + (draftBg === c ? A : 'transparent') + '; box-shadow: inset 0 0 0 2px #2B2B2F', pick: () => this.setState({ draftBg: c }) }));
     const saveIcon = () => this.setState({ avBg: draftBg, avGlyph: draftGlyph, screen: 'profile', draftBg: null, draftGlyph: null });
     const KB_MAX = 10;
     const kbText = s.kbText ?? nick, kbCaret = s.kbCaret ?? kbText.length, kbLayout = s.kbLayout || 'abc';
     const KR1 = '1234567890=', KR4 = 'zxcvbnm,.-+';
     const KL = { abc: [KR1, 'qwertyuiop°', 'asdfghjklçª', KR4], sym: [KR1, '@#$%&*()_/\\', '"\';:!?[]{}|', '~^`<>€£¥§•…'], acc: [KR1, 'àáâãäåèéêëì', 'íîïòóôõöùúû', KR4], ext: [KR1, 'ñńņňçćčšśžź', 'ýÿłđßæœøþðü', KR4] };
-    const kbIns = (ch) => { if (kbText.length >= KB_MAX) { this.setState({ kbMsg: 'Limite de ' + KB_MAX + ' caracteres.' }); return; } this.setState({ kbText: kbText.slice(0, kbCaret) + ch + kbText.slice(kbCaret), kbCaret: kbCaret + 1, kbShift: false, kbMsg: '' }); };
+    const kbIns = (ch) => { if (kbText.length >= KB_MAX) { this.setState({ kbMsg: 'Limit of ' + KB_MAX + ' characters.' }); return; } this.setState({ kbText: kbText.slice(0, kbCaret) + ch + kbText.slice(kbCaret), kbCaret: kbCaret + 1, kbShift: false, kbMsg: '' }); };
     const kbFocus = (id) => s.kbFocus === id ? 'border: 4px solid ' + A + ';' : 'border: 4px solid transparent;';
     const kbPlace = (c, r, w, h) => ' grid-column: ' + c + ' / span ' + w + '; grid-row: ' + r + ' / span ' + h + ';';
     const kbBase = 'position: relative; padding: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box;';
@@ -678,35 +678,35 @@ class Component extends DCLogic {
     KL[kbLayout].forEach((row, r) => { Array.from(row).forEach((ch, c) => { const id = 'k' + r + '-' + c; const sh = s.kbShift ? ch.toUpperCase() : ch; kbKeys.push({ label: sh, aria: sh, hasBadge: false, badge: '', labelStyle: 'font-size: 30px; color: #fff', style: kbBase + kbPlace(c + 1, r + 1, 1, 1) + ' background: #77777D;' + kbFocus(id), act: () => { this.setState({ kbFocus: id }); kbIns(sh); } }); }); });
     const kbAdd = (id, label, aria, c, r, w, h, o) => kbKeys.push({ label: label, aria: aria, hasBadge: !!o.badge, badge: o.badge || '', labelStyle: o.ls || 'font-size: 20px; color: #fff', style: kbBase + kbPlace(c, r, w, h) + ' background: ' + (o.bg || '#6A6A70') + ';' + kbFocus(id), act: () => { this.setState({ kbFocus: id }); if (o.fn) o.fn(); } });
     const kbTab = (id, label, c, lay) => kbAdd(id, label, label, c, 5, 1, 1, { ls: 'font-size: 19px; color: ' + (kbLayout === lay ? A : '#fff') + '; border-bottom: 3px solid ' + (kbLayout === lay ? A : 'transparent') + '; padding-bottom: 2px', fn: () => this.setState({ kbLayout: lay }) });
-    kbAdd('lang', 'PT', 'Idioma do teclado', 1, 5, 1, 1, { ls: 'font-size: 20px; font-weight: 600; color: #fff' });
-    kbAdd('shift', '⇧', 'Maiúscula', 2, 5, 1, 1, { ls: 'font-size: 28px; color: ' + (s.kbShift ? A : '#fff'), fn: () => this.setState({ kbShift: !s.kbShift }) });
+    kbAdd('lang', 'PT', 'Keyboard language', 1, 5, 1, 1, { ls: 'font-size: 20px; font-weight: 600; color: #fff' });
+    kbAdd('shift', '⇧', 'Shift', 2, 5, 1, 1, { ls: 'font-size: 28px; color: ' + (s.kbShift ? A : '#fff'), fn: () => this.setState({ kbShift: !s.kbShift }) });
     kbTab('tabc', 'ABC', 3, 'abc'); kbTab('tsym', '#+=', 4, 'sym'); kbTab('tacc', 'ÀÁÂ', 5, 'acc'); kbTab('text', 'ÑŃŅ', 6, 'ext');
-    kbAdd('space', 'Espaço', 'Espaço', 7, 5, 5, 1, { badge: 'Y', bg: '#8A8A90', ls: 'font-size: 21px; color: #fff', fn: () => kbIns(' ') });
-    kbAdd('back', '⌫', 'Apagar', 12, 1, 1, 1, { badge: 'B', bg: '#EDEDF0', ls: 'font-size: 30px; color: #3A3A40', fn: () => { if (kbCaret > 0) this.setState({ kbText: kbText.slice(0, kbCaret - 1) + kbText.slice(kbCaret), kbCaret: kbCaret - 1, kbMsg: '' }); } });
-    kbAdd('enter', 'Enter', 'Enter, indisponível', 12, 2, 1, 2, { ls: 'font-size: 20px; color: #9A9AA0' });
-    kbAdd('ok', 'OK', 'Confirmar', 12, 4, 1, 2, { badge: '+', bg: A, ls: 'font-size: 24px; font-weight: 600; color: #1E1E22', fn: () => { if (!kbText.trim()) { this.setState({ kbMsg: 'O apelido não pode ficar vazio.' }); return; } this.setState({ nick: kbText.trim(), kb: false, kbText: null, kbCaret: null, kbMsg: '' }); } });
+    kbAdd('space', 'Space', 'Space', 7, 5, 5, 1, { badge: 'Y', bg: '#8A8A90', ls: 'font-size: 21px; color: #fff', fn: () => kbIns(' ') });
+    kbAdd('back', '⌫', 'Delete', 12, 1, 1, 1, { badge: 'B', bg: '#EDEDF0', ls: 'font-size: 30px; color: #3A3A40', fn: () => { if (kbCaret > 0) this.setState({ kbText: kbText.slice(0, kbCaret - 1) + kbText.slice(kbCaret), kbCaret: kbCaret - 1, kbMsg: '' }); } });
+    kbAdd('enter', 'Enter', 'Enter, unavailable', 12, 2, 1, 2, { ls: 'font-size: 20px; color: #9A9AA0' });
+    kbAdd('ok', 'OK', 'Confirm', 12, 4, 1, 2, { badge: '+', bg: A, ls: 'font-size: 24px; font-weight: 600; color: #1E1E22', fn: () => { if (!kbText.trim()) { this.setState({ kbMsg: 'The nickname cannot be empty.' }); return; } this.setState({ nick: kbText.trim(), kb: false, kbText: null, kbCaret: null, kbMsg: '' }); } });
     const openKbFn = () => this.setState({ kb: true, kbText: nick, kbCaret: nick.length, kbLayout: 'abc', kbFocus: 'k2-0', kbMsg: '' });
     const openIconFn = () => this.setState({ screen: 'iconEdit', draftBg: avBg, draftGlyph: avGlyph, iconRow: 0 });
-    const VIS = ['Todos os usuários', 'Amigos', 'Melhores amigos', 'Nenhum'];
+    const VIS = ['All users', 'Friends', 'Best friends', 'Nobody'];
     const histVis = s.histVis || 0, histRow = s.histRow || 0;
     const hRow = (sel) => 'display: block; width: 100%; text-align: left; background: ' + (sel ? '#232327' : 'none') + '; color: #EDEDF0; font-size: 19px; padding: 16px 18px; border: 3px solid ' + (sel ? A : 'transparent') + '; box-shadow: ' + (sel ? 'none' : 'inset 0 -1px 0 #3F3F45');
     const visOpts = VIS.map((label, i) => ({ label: label, sel: histVis === i, style: 'display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left; background: ' + (histVis === i ? '#2B2B2F' : 'none') + '; color: ' + (histVis === i ? A : '#EDEDF0') + '; font-size: 19px; padding: 14px 18px; border: 3px solid ' + (histVis === i ? A : 'transparent') + '; box-shadow: ' + (histVis === i ? 'none' : 'inset 0 -1px 0 #4A4A52'), pick: () => this.setState({ histVis: i, visSheet: false }) }));
-    const HISTORY = s.histCleared ? [] : [{ name: 'Jogo 1', hours: 20, color: '#C2552B' }, { name: 'Jogo 2', hours: 20, color: '#2F5FD0' }, { name: 'Jogo 3', hours: 10, color: '#7A44C9' }];
-    const WHO = ['Todos os amigos', 'Melhores amigos', 'Nenhum'];
+    const HISTORY = s.histCleared ? [] : [{ name: 'Game 1', hours: 20, color: '#C2552B' }, { name: 'Game 2', hours: 20, color: '#2F5FD0' }, { name: 'Game 3', hours: 10, color: '#7A44C9' }];
+    const WHO = ['All friends', 'Best friends', 'Nobody'];
     const SUBS = {
-      friends: { title: 'Configurações de amigos', top: 'Seu ID do usuário: ' + idUsuario, topLeft: false, back: () => this.setState({ screen: 'profile', sec: 6 }), rows: [
-        { id: 'fOnline', label: 'Quem pode ver se você está online?', kind: 'choice', opts: WHO, sheetNote: 'Essas informações poderão ser vistas pelos usuários do grupo selecionado e por outros usuários que usam o mesmo console.', note: 'Você pode escolher se quer que seus amigos vejam ou não que você está online. No entanto, não é possível jogar partidas online com amigos que não possam ver que você está online.' },
-        { id: 'fReq', label: 'Receber solicitações de amizade', kind: 'toggle' },
-        { id: 'fNotif', label: 'Configurações das notificações de amigos', kind: 'link', to: 'friendNotif' },
+      friends: { title: 'Friend settings', top: 'Your user ID: ' + userId, topLeft: false, back: () => this.setState({ screen: 'profile', sec: 6 }), rows: [
+        { id: 'fOnline', label: 'Who can see if you are online?', kind: 'choice', opts: WHO, sheetNote: 'This information can be seen by the users in the selected group and by other users of the same system.', note: 'You can choose whether your friends see that you are online. However, you cannot play online matches with friends who cannot see that you are online.' },
+        { id: 'fReq', label: 'Receive friend requests', kind: 'toggle' },
+        { id: 'fNotif', label: 'Friend notification settings', kind: 'link', to: 'friendNotif' },
         { gap: true },
-        { id: 'fNew', label: 'Emitir novo ID do usuário', kind: 'dialog', note: 'O seu ID do usuário será alterado.', dlg: 'O seu ID do usuário será emitido novamente.\nNão será possível receber outro ID por 30 dias.', okLabel: 'Novo ID' }
+        { id: 'fNew', label: 'Issue a new user ID', kind: 'dialog', note: 'Your user ID will be changed.', dlg: 'Your user ID will be issued again.\nYou will not be able to get another ID for 30 days.', okLabel: 'New ID' }
       ] },
-      friendNotif: { title: 'Notificações de amigos', top: 'Você apenas receberá notificações de amigos quando estiver online.', topLeft: true, back: () => this.setState({ subId: 'friends', subRow: 2 }), rows: [
-        { id: 'nReq', label: 'Solicitações de amizade', kind: 'toggle' },
-        { id: 'nOnline', label: 'Usuários online', kind: 'toggle' },
-        { id: 'nFriendOn', label: 'Notificar quando amigos estiverem online', kind: 'choice', opts: WHO, note: 'Uma vez que receber a notificação de que um amigo está online, você não receberá mais notificações se esse amigo voltar a se conectar em um período de 30 minutos.' },
-        { id: 'nInv', label: 'Notificações de convites', kind: 'choice', opts: WHO, note: 'Você receberá uma notificação quando um amigo lhe convidar para jogar online.' },
-        { id: 'nVoice', label: 'Notificações de conversa por voz', kind: 'toggle', note: 'Você receberá uma notificação quando alguém com quem você está jogando começar uma chamada de voz.' }
+      friendNotif: { title: 'Friend notifications', top: 'You will only get friend notifications while you are online.', topLeft: true, back: () => this.setState({ subId: 'friends', subRow: 2 }), rows: [
+        { id: 'nReq', label: 'Friend requests', kind: 'toggle' },
+        { id: 'nOnline', label: 'Online users', kind: 'toggle' },
+        { id: 'nFriendOn', label: 'Notify when friends come online', kind: 'choice', opts: WHO, note: 'Once you are notified that a friend is online, you will not be notified again if that friend reconnects within 30 minutes.' },
+        { id: 'nInv', label: 'Invitation notifications', kind: 'choice', opts: WHO, note: 'You will be notified when a friend invites you to play online.' },
+        { id: 'nVoice', label: 'Voice chat notifications', kind: 'toggle', note: 'You will be notified when someone you are playing with starts a voice call.' }
       ] }
     };
     const subVals = s.subVals || {};
@@ -723,7 +723,7 @@ class Component extends DCLogic {
     const subRows = subDef.rows.map((r) => {
       if (r.gap) return { isGap: true, isRow: false };
       si += 1; const idx = si; const sel = subRow === idx;
-      const value = r.kind === 'toggle' ? ((subVals[r.id] ?? true) ? 'Sim' : 'Não') : (r.kind === 'choice' ? r.opts[subVals[r.id] || 0] : '');
+      const value = r.kind === 'toggle' ? ((subVals[r.id] ?? true) ? 'Yes' : 'No') : (r.kind === 'choice' ? r.opts[subVals[r.id] || 0] : '');
       return { isGap: false, isRow: true, label: r.label, value: value, note: r.note || '', hasNote: !!r.note,
         style: 'display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left; background: ' + (sel ? '#232327' : 'none') + '; color: #EDEDF0; font-size: 19px; padding: 16px 18px; border: 3px solid ' + (sel ? A : 'transparent') + '; box-shadow: ' + (sel ? 'none' : 'inset 0 -1px 0 #3F3F45'),
         pick: () => { this.setState({ subRow: idx }); actSub(r); } };
@@ -733,33 +733,33 @@ class Component extends DCLogic {
     const sheet = { title: sheetDef ? sheetDef.label : '', note: sheetDef ? (sheetDef.sheetNote || '') : '', hasNote: !!(sheetDef && sheetDef.sheetNote),
       opts: sheetDef ? sheetDef.opts.map((label, i) => ({ label: label, sel: sheetCur === i, style: 'display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left; background: ' + (sheetCur === i ? '#2B2B2F' : 'none') + '; color: ' + (sheetCur === i ? A : '#EDEDF0') + '; font-size: 19px; padding: 14px 18px; border: 3px solid ' + (sheetCur === i ? A : 'transparent') + '; box-shadow: ' + (sheetCur === i ? 'none' : 'inset 0 -1px 0 #4A4A52'), pick: () => setVal(sheetDef.id, i) })) : [] };
     const dlgDef = s.subDlg ? subDef.rows.find((r) => r.id === s.subDlg) : null;
-    const dlg = { text: dlgDef ? dlgDef.dlg : '', okLabel: dlgDef ? dlgDef.okLabel : '', ok: () => { const n = (s.idCount || 0) + 1; const d = String(1000 + n * 4271).slice(-4); this.setState({ idUsuario: 'AS-' + d + '-' + String(5000 + n * 1373).slice(-4) + '-' + String(2000 + n * 3911).slice(-4), idCount: n, subDlg: null }); } };
+    const dlg = { text: dlgDef ? dlgDef.dlg : '', okLabel: dlgDef ? dlgDef.okLabel : '', ok: () => { const n = (s.idCount || 0) + 1; const d = String(1000 + n * 4271).slice(-4); this.setState({ userId: 'LB-' + d + '-' + String(5000 + n * 1373).slice(-4) + '-' + String(2000 + n * 3911).slice(-4), idCount: n, subDlg: null }); } };
     const subRowDefs = subDef.rows.filter((r) => !r.gap);
     const back = () => this.go('home');
-    let hints = [{ btn: 'B', text: 'Voltar', act: back }, { btn: 'A', text: 'OK', act: () => {} }];
-    if (s.screen === 'home') hints = [{ btn: '+', text: 'Opções', act: () => {} }, { btn: 'A', text: 'Iniciar', act: () => {} }];
-    if (s.screen === 'news') hints = [{ btn: 'Y', text: 'Lista de canais', act: () => this.setState({ screen: 'channels' }) }, { btn: 'X', text: 'Lista de favoritos', act: () => {} }, { btn: 'B', text: 'Voltar', act: back }, { btn: 'A', text: 'OK', act: () => this.setState({ screen: 'article' }) }];
-    if (s.screen === 'channels') hints = [{ btn: 'B', text: 'Voltar', act: () => this.setState({ screen: 'news' }) }, { btn: 'A', text: 'OK', act: () => { const f = follows.slice(); f[csel] = !f[csel]; this.setState({ follows: f }); } }];
-    if (s.screen === 'article') hints = [{ btn: 'B', text: 'Voltar', act: () => this.setState({ screen: 'news' }) }];
-    if (s.screen === 'sub') hints = [{ btn: 'B', text: 'Voltar', act: subDef.back }, { btn: 'A', text: 'OK', act: () => { const r = subRowDefs[subRow]; if (r) actSub(r); } }];
-    if (s.screen === 'history') hints = [{ btn: 'B', text: 'Voltar', act: () => this.setState({ screen: 'profile', sec: 6 }) }, { btn: 'A', text: 'OK', act: () => { if (histRow === 0) this.setState({ visSheet: true }); else this.setState({ clearDlg: true }); } }];
-    if (s.screen === 'iconEdit') hints = [{ btn: 'B', text: 'Cancelar', act: () => this.setState({ screen: 'profile', draftBg: null, draftGlyph: null }) }, { btn: 'A', text: 'OK', act: saveIcon }];
-    if (s.screen === 'gallery') hints = [{ btn: 'Y', text: 'Filtrar', act: () => {} }, { btn: 'X', text: 'Seleção múltipla', act: () => {} }, { btn: 'B', text: 'Voltar', act: back }, { btn: 'A', text: 'Abrir', act: () => this.setState({ screen: 'viewer' }) }];
-    if (s.screen === 'cards') hints = [{ btn: 'Y', text: 'Ordenar/filtrar', act: () => {} }, { btn: 'X', text: 'Seleção múltipla', act: () => {} }, { btn: 'B', text: 'Voltar', act: back }, { btn: 'A', text: 'OK', act: () => {} }];
-    if (isProfile && s.sec === 1) hints = [{ btn: 'Y', text: 'Atualizar', act: () => {} }].concat(hints);
+    let hints = [{ btn: 'B', text: 'Back', act: back }, { btn: 'A', text: 'OK', act: () => {} }];
+    if (s.screen === 'home') hints = [{ btn: '+', text: 'Options', act: () => {} }, { btn: 'A', text: 'Start', act: () => {} }];
+    if (s.screen === 'news') hints = [{ btn: 'Y', text: 'Channel list', act: () => this.setState({ screen: 'channels' }) }, { btn: 'X', text: 'Favorites list', act: () => {} }, { btn: 'B', text: 'Back', act: back }, { btn: 'A', text: 'OK', act: () => this.setState({ screen: 'article' }) }];
+    if (s.screen === 'channels') hints = [{ btn: 'B', text: 'Back', act: () => this.setState({ screen: 'news' }) }, { btn: 'A', text: 'OK', act: () => { const f = follows.slice(); f[csel] = !f[csel]; this.setState({ follows: f }); } }];
+    if (s.screen === 'article') hints = [{ btn: 'B', text: 'Back', act: () => this.setState({ screen: 'news' }) }];
+    if (s.screen === 'sub') hints = [{ btn: 'B', text: 'Back', act: subDef.back }, { btn: 'A', text: 'OK', act: () => { const r = subRowDefs[subRow]; if (r) actSub(r); } }];
+    if (s.screen === 'history') hints = [{ btn: 'B', text: 'Back', act: () => this.setState({ screen: 'profile', sec: 6 }) }, { btn: 'A', text: 'OK', act: () => { if (histRow === 0) this.setState({ visSheet: true }); else this.setState({ clearDlg: true }); } }];
+    if (s.screen === 'iconEdit') hints = [{ btn: 'B', text: 'Cancel', act: () => this.setState({ screen: 'profile', draftBg: null, draftGlyph: null }) }, { btn: 'A', text: 'OK', act: saveIcon }];
+    if (s.screen === 'gallery') hints = [{ btn: 'Y', text: 'Filter', act: () => {} }, { btn: 'X', text: 'Multiple selection', act: () => {} }, { btn: 'B', text: 'Back', act: back }, { btn: 'A', text: 'Open', act: () => this.setState({ screen: 'viewer' }) }];
+    if (s.screen === 'cards') hints = [{ btn: 'Y', text: 'Sort/filter', act: () => {} }, { btn: 'X', text: 'Multiple selection', act: () => {} }, { btn: 'B', text: 'Back', act: back }, { btn: 'A', text: 'OK', act: () => {} }];
+    if (isProfile && s.sec === 1) hints = [{ btn: 'Y', text: 'Update', act: () => {} }].concat(hints);
 
     const presses = s.presses || 0;
     const dots = [0, 1, 2].map((i) => ({ style: 'width: 14px; height: 14px; border-radius: 50%; border: 2px solid #EDEDF0; box-sizing: border-box; background: ' + (i < presses ? '#EDEDF0' : 'transparent') }));
 
-    const DEVS = [['portatil', 'Portátil'], ['xbox', 'Controle Xbox'], ['playstation', 'Controle PlayStation'], ['nintendo', 'Controle Nintendo'], ['teclado', 'Teclado e mouse']];
-    const devId = s.dev || this.props.dispositivo || 'portatil';
+    const DEVS = [['handheld', 'Handheld'], ['xbox', 'Xbox controller'], ['playstation', 'PlayStation controller'], ['nintendo', 'Nintendo controller'], ['keyboard', 'Keyboard and mouse']];
+    const devId = s.dev || this.props.device || 'handheld';
     const devIdx = Math.max(0, DEVS.findIndex((d) => d[0] === devId));
     const GLY = {
-      portatil: { A: 'A', B: 'B', X: 'Y', Y: 'X', '+': '≡' },
+      handheld: { A: 'A', B: 'B', X: 'Y', Y: 'X', '+': '≡' },
       xbox: { A: 'A', B: 'B', X: 'Y', Y: 'X', '+': '≡' },
       playstation: { A: '✕', B: '○', X: '△', Y: '□', '+': 'OPT' },
       nintendo: { A: 'A', B: 'B', X: 'X', Y: 'Y', '+': '+' },
-      teclado: { A: 'Enter', B: 'Esc', X: 'F1', Y: 'F2', '+': 'F3' }
+      keyboard: { A: 'Enter', B: 'Esc', X: 'F1', Y: 'F2', '+': 'F3' }
     };
     hints = hints.map((h) => {
       const g = (GLY[devId] || {})[h.btn] || h.btn;
@@ -767,9 +767,9 @@ class Component extends DCLogic {
       return Object.assign({}, h, { btn: g, showBtn: true, btnStyle: 'min-width: 22px; height: 22px; padding: 0 ' + (wide ? 7 : 0) + 'px; box-sizing: border-box; border-radius: 11px; background: #EDEDF0; color: #2B2B2F; font-size: ' + (wide ? 11 : 13) + 'px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center' });
     });
     return {
-      accent: A, userAdmin: this.props.admin ?? true, devLabel: DEVS[devIdx][1], devPortatil: devId === 'portatil', devXbox: devId === 'xbox', devPlay: devId === 'playstation', devNintendo: devId === 'nintendo', devTeclado: devId === 'teclado', cycleDev: () => this.setState({ dev: DEVS[(devIdx + 1) % DEVS.length][0] }),
+      accent: A, userAdmin: this.props.admin ?? true, devLabel: DEVS[devIdx][1], devHandheld: devId === 'handheld', devXbox: devId === 'xbox', devPlay: devId === 'playstation', devNintendo: devId === 'nintendo', devKeyboard: devId === 'keyboard', cycleDev: () => this.setState({ dev: DEVS[(devIdx + 1) % DEVS.length][0] }),
       isHome: s.screen === 'home', isSplit: isProfile || isSettings, isProfile: isProfile, isSettings: isSettings,
-      isCards: s.screen === 'cards', isPads: s.screen === 'pads', isPlaceholder: s.screen === 'placeholder', isLock: s.screen === 'lock', isGallery: s.screen === 'gallery', idUsuario: idUsuario, isSub: s.screen === 'sub', sub: { title: subDef.title, top: subDef.top, topStyle: subDef.topLeft ? 'font-size: 16px; color: #D7D7DD; margin: 6px 18px 14px' : 'font-size: 14px; color: #C9C9D0; text-align: right; margin: 6px 18px 8px', rows: subRows }, showSubSheet: s.screen === 'sub' && !!s.subSheet, sheet: sheet, closeSubSheet: () => this.setState({ subSheet: null }), showSubDlg: s.screen === 'sub' && !!s.subDlg, dlg: dlg, closeSubDlg: () => this.setState({ subDlg: null }), nick: nick, avBg: avBg, avGlyph: avGlyph, isIconEdit: s.screen === 'iconEdit', goIconEdit: openIconFn, draftBg: draftBg, draftGlyph: draftGlyph, iconRow0: rowBtn(iconRow === 0), iconRow1: rowBtn(iconRow === 1), showGlyphs: iconRow === 0, showColors: iconRow === 1, pickGlyphRow: () => this.setState({ iconRow: 0 }), pickColorRow: () => this.setState({ iconRow: 1 }), glyphOpts: glyphOpts, colorOpts: colorOpts, saveIcon: saveIcon, kbOpen: !!s.kb, openKb: openKbFn, kbKeys: kbKeys, kbBefore: kbText.slice(0, kbCaret), kbAfter: kbText.slice(kbCaret), kbCounter: kbText.length + '/' + KB_MAX, kbHint: s.kbMsg || '', kbCancel: () => this.setState({ kb: false, kbText: null, kbCaret: null, kbMsg: '' }), isNews: s.screen === 'news', isChannels: s.screen === 'channels', isArticle: s.screen === 'article', featuredNews: newsCards.slice(0, 3), recentNews: newsCards.slice(3), art: art, channels: channels, chanFilters: chanFilters, goChannels: () => this.setState({ screen: 'channels' }), isViewer: s.screen === 'viewer', gallery: gallery, galCount: GAL.length, view: view, viewHints: viewHints,
+      isCards: s.screen === 'cards', isPads: s.screen === 'pads', isPlaceholder: s.screen === 'placeholder', isLock: s.screen === 'lock', isGallery: s.screen === 'gallery', userId: userId, isSub: s.screen === 'sub', sub: { title: subDef.title, top: subDef.top, topStyle: subDef.topLeft ? 'font-size: 16px; color: #D7D7DD; margin: 6px 18px 14px' : 'font-size: 14px; color: #C9C9D0; text-align: right; margin: 6px 18px 8px', rows: subRows }, showSubSheet: s.screen === 'sub' && !!s.subSheet, sheet: sheet, closeSubSheet: () => this.setState({ subSheet: null }), showSubDlg: s.screen === 'sub' && !!s.subDlg, dlg: dlg, closeSubDlg: () => this.setState({ subDlg: null }), nick: nick, avBg: avBg, avGlyph: avGlyph, isIconEdit: s.screen === 'iconEdit', goIconEdit: openIconFn, draftBg: draftBg, draftGlyph: draftGlyph, iconRow0: rowBtn(iconRow === 0), iconRow1: rowBtn(iconRow === 1), showGlyphs: iconRow === 0, showColors: iconRow === 1, pickGlyphRow: () => this.setState({ iconRow: 0 }), pickColorRow: () => this.setState({ iconRow: 1 }), glyphOpts: glyphOpts, colorOpts: colorOpts, saveIcon: saveIcon, kbOpen: !!s.kb, openKb: openKbFn, kbKeys: kbKeys, kbBefore: kbText.slice(0, kbCaret), kbAfter: kbText.slice(kbCaret), kbCounter: kbText.length + '/' + KB_MAX, kbHint: s.kbMsg || '', kbCancel: () => this.setState({ kb: false, kbText: null, kbCaret: null, kbMsg: '' }), isNews: s.screen === 'news', isChannels: s.screen === 'channels', isArticle: s.screen === 'article', featuredNews: newsCards.slice(0, 3), recentNews: newsCards.slice(3), art: art, channels: channels, chanFilters: chanFilters, goChannels: () => this.setState({ screen: 'channels' }), isViewer: s.screen === 'viewer', gallery: gallery, galCount: GAL.length, view: view, viewHints: viewHints,
       viewPrev: () => this.setState({ galSel: (gsel - 1 + GAL.length) % GAL.length }), viewNext: () => this.setState({ galSel: (gsel + 1) % GAL.length }),
       showFooter: s.screen !== 'lock' && s.screen !== 'viewer' && !s.kb, showPower: !!s.power,
       placeholderTitle: s.placeholderTitle || '',
@@ -778,10 +778,10 @@ class Component extends DCLogic {
       canLeft: off > 0, canRight: off < maxOff,
       rowLeft: () => this.setState({ rowOff: Math.max(0, off - 1) }),
       rowRight: () => this.setState({ rowOff: Math.min(maxOff, off + 1) }), selGameName: s.dock < 0 ? GAMES[s.game][0] : '', dock: dock, dockLabel: s.dock >= 0 ? DOCK[s.dock][1] : '',
-      splitTitle: isProfile ? 'Página de ' + nick : 'Configurações do sistema',
+      splitTitle: isProfile ? 'Page of ' + nick : 'System Settings',
       menu: menu, showProfileCard: isProfile && !!sec.card, hasMsg: !!sec.msg, msg: sec.msg || '', hasMsgBtn: !!sec.btn, msgBtn: sec.btn || '',
       hasRows: !!sec.rows, rows: rows, showStorage: !!sec.storage,
-      storage: [{ name: 'Memória do console', free: '25,6 GB', fill: 'height: 100%; width: 8%; background: #D7D7DD' }, { name: 'Cartão microSD', free: '88,6 GB', fill: 'height: 100%; width: 26%; background: #D7D7DD' }],
+      storage: [{ name: 'System memory', free: '25,6 GB', fill: 'height: 100%; width: 8%; background: #D7D7DD' }, { name: 'microSD card', free: '88,6 GB', fill: 'height: 100%; width: 26%; background: #D7D7DD' }],
       history: HISTORY, historyEmpty: HISTORY.length === 0,
       isHistory: s.screen === 'history', histRow0: hRow(histRow === 0), histRow1: hRow(histRow === 1), histVisLabel: VIS[histVis], visOpts: visOpts, showVisSheet: s.screen === 'history' && !!s.visSheet, showClear: s.screen === 'history' && !!s.clearDlg,
       openVis: () => this.setState({ histRow: 0, visSheet: true }), closeVis: () => this.setState({ visSheet: false }), openClear: () => this.setState({ histRow: 1, clearDlg: true }), closeClear: () => this.setState({ clearDlg: false }), doClear: () => this.setState({ histCleared: true, clearDlg: false }),
@@ -792,10 +792,10 @@ class Component extends DCLogic {
       closePower: () => this.setState({ power: false }),
       goLock: () => this.setState({ power: false, screen: 'lock', lockStep: 0, presses: 0 }),
       lockIdle: !s.lockStep, lockUnlock: !!s.lockStep,
-      featured: [{ tag: 'Notícias', title: '[Título da notícia]', color: '#8A3B5C' }, { tag: 'Já disponível', title: '[Nome do jogo]', color: '#2F5FA8' }, { tag: 'Atualização', title: '[Novidade do sistema]', color: '#3E6B3A' }],
+      featured: [{ tag: 'Headlines', title: '[News title]', color: '#8A3B5C' }, { tag: 'Available now', title: '[Game name]', color: '#2F5FA8' }, { tag: 'Updates', title: '[System news]', color: '#3E6B3A' }],
       wake: () => this.setState({ lockStep: 1, presses: 0 }),
       sleepAgain: () => this.setState({ lockStep: 0, presses: 0 }),
-      goFeatured: () => this.setState({ screen: 'placeholder', placeholderTitle: 'Notícias', lockStep: 0 }),
+      goFeatured: () => this.setState({ screen: 'placeholder', placeholderTitle: 'Headlines', lockStep: 0 }),
       pressUnlock: () => { const n = presses + 1; if (n >= 3) { this.setState({ screen: 'home', presses: 0, lockStep: 0 }); } else { this.setState({ presses: n }); } }
     };
   }

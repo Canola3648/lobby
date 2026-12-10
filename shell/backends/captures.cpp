@@ -30,7 +30,7 @@ Captures *Captures::create(QQmlEngine *, QJSEngine *)
 
 QString Captures::folder()
 {
-    // Testes e desenvolvimento: outra pasta.
+    // Tests and development: another folder.
     if (const QString p = qEnvironmentVariable("LBLAUNCH_SCREENSHOTS_DIR"); !p.isEmpty())
         return p;
     const QString images = QStandardPaths::writableLocation(QStandardPaths::PicturesLocation);

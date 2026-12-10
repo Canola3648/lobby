@@ -33,7 +33,7 @@ public:
     enum Network { NoNetwork, Cable, Wifi };
     Q_ENUM(Network)
 
-    // raizSys: troca /sys nos testes. usarDBus: falso nos testes.
+    // sysRoot: replaces /sys in the tests. useDBus: false in the tests.
     SystemState(const QString &sysRoot, bool useDBus, QObject *parent);
 
     static SystemState *instance();

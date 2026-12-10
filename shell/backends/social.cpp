@@ -192,7 +192,7 @@ void Social::readLines()
     }
 }
 
-// --- Estado e amigos ------------------------------------------------------------
+// --- State and friends ----------------------------------------------------------
 
 void Social::updateState(const QJsonObject &obj)
 {
@@ -208,7 +208,7 @@ void Social::updateState(const QJsonObject &obj)
         m_myId.clear();
     rememberKey(obj.value(QStringLiteral("contact_id")).toString());
     setCurrentState(currentState, obj.value(QStringLiteral("progress")).toInt());
-    emit currentStateChanged(); // meuId pode ter mudado sozinho
+    emit currentStateChanged(); // myId may have changed on its own
 }
 
 void Social::rememberKey(const QString &hexKey)
