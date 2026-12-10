@@ -1,4 +1,4 @@
-// Novidades: leitura de feeds (RSS 1.0, RSS 2.0, Atom), canais e "Novo".
+// News: reading feeds (RSS 1.0, RSS 2.0, Atom), channels and "New".
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
@@ -65,7 +65,7 @@ private slots:
             "             \"items\":[{\"title\":\"Old\",\"date\":\"2026-01-01\"},{\"title\":\"New\",\"date\":\"2026-12-01\",\"art\":\"Art\"}]},"
             "            {\"id\":\"b\",\"name\":\"Other\",\"publisher\":\"X\",\"color\":\"#123456\",\"following\":false,\"feed\":\"https://exemplo.invalid/feed\"}]}");
         f.close();
-        // Feed guardado no cache aparece mesmo sem rede.
+        // A feed kept in the cache shows even without network.
         QDir().mkpath(folder.path() + QStringLiteral("/cache"));
         QFile cache(folder.path() + QStringLiteral("/cache/b.xml"));
         QVERIFY(cache.open(QIODevice::WriteOnly));
@@ -75,10 +75,10 @@ private slots:
         News n(f.fileName(), folder.path() + QStringLiteral("/cache"), nullptr);
         QCOMPARE(n.channels().size(), 2);
         QVariantList items = n.items();
-        QCOMPARE(items.size(), 2);   // só o canal seguido
+        QCOMPARE(items.size(), 2);   // only the followed channel
         QCOMPARE(items[0].toMap().value("title").toString(), QStringLiteral("New"));
         QCOMPARE(items[0].toMap().value("artwork").toString(), QStringLiteral("Art"));
-        QCOMPARE(items[1].toMap().value("artwork").toString(), QStringLiteral("Lobby"));   // sem arte: nome do canal
+        QCOMPARE(items[1].toMap().value("artwork").toString(), QStringLiteral("Lobby"));   // no art: channel name
         QVERIFY(n.hasNews());
 
         QSignalSpy changed(&n, &News::changed);
@@ -86,7 +86,7 @@ private slots:
         QCOMPARE(changed.count(), 1);
         items = n.items();
         QCOMPARE(items.size(), 3);
-        QCOMPARE(items[0].toMap().value("title").toString(), QStringLiteral("From the feed"));   // 02/12 é mais nova que 01/12
+        QCOMPARE(items[0].toMap().value("title").toString(), QStringLiteral("From the feed"));   // 12/02 is newer than 12/01
         QVERIFY(n.channels()[1].toMap().value("following").toBool());
 
         n.markSeen();

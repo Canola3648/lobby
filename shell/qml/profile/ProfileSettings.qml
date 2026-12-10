@@ -1,4 +1,4 @@
-// Configurações de usuário: perfil, histórico de jogo, amigos e ajuda.
+// User settings: profile, play history, friends and help.
 import QtQuick
 import Lobby.Shell
 
@@ -7,9 +7,13 @@ Column {
     property var view
     readonly property string noService: qsTr("The online service doesn't exist yet. This option will work when it becomes available.")
 
-    function whoCanSeeOption(key, title, options) {
-        view.choose(title, options, Math.max(0, options.indexOf(Settings.value(key))),
-                      (i) => Settings.set(key, options[i]))
+    // The setting keeps a stable value ("all", "friends", "best", "nobody");
+    // the panel shows the label in the interface language.
+    readonly property var whoCanSeeLabels: ({ all: qsTr("All users"), friends: qsTr("Friends"),
+                                             best: qsTr("Best friends"), nobody: qsTr("Nobody") })
+    function whoCanSeeOption(key, title, values, labels) {
+        view.choose(title, labels, Math.max(0, values.indexOf(Settings.value(key))),
+                    (i) => Settings.set(key, values[i]))
     }
 
     GroupTitle { caption: qsTr("Profile settings") }
@@ -46,8 +50,8 @@ Column {
             SettingRow {
                 rowStyle: "subscreen"
                 label: qsTr("Who can see your play history?")
-                value: Settings.value("profile/historyVisible", Settings.revision)
-                onConfirmed: sectionItem.whoCanSeeOption("profile/historyVisible", label,
+                value: sectionItem.whoCanSeeLabels[Settings.value("profile/historyVisible", Settings.revision)] ?? ""
+                onConfirmed: sectionItem.whoCanSeeOption("profile/historyVisible", label, ["all", "friends", "best", "nobody"],
                                                 [qsTr("All users"), qsTr("Friends"), qsTr("Best friends"), qsTr("Nobody")])
             }
             SettingRow {
@@ -83,8 +87,9 @@ Column {
             SettingRow {
                 rowStyle: "subscreen"
                 label: qsTr("Who can see if you are online?")
-                value: Settings.value("profile/onlineVisible", Settings.revision)
-                onConfirmed: sectionItem.whoCanSeeOption("profile/onlineVisible", label, [qsTr("All friends"), qsTr("Best friends"), qsTr("Nobody")])
+                value: ({ friends: qsTr("All friends"), best: qsTr("Best friends"), nobody: qsTr("Nobody") })[Settings.value("profile/onlineVisible", Settings.revision)] ?? ""
+                onConfirmed: sectionItem.whoCanSeeOption("profile/onlineVisible", label, ["friends", "best", "nobody"],
+                                                [qsTr("All friends"), qsTr("Best friends"), qsTr("Nobody")])
             }
             YesNoRow { label: qsTr("Receive friend requests"); key: "profile/receiveRequests" }
             SettingRow {
@@ -94,7 +99,8 @@ Column {
             }
             SettingRow {
                 objectName: "row_newId"
-                // Com o Serviço online, o ID é a chave do cofre: trocar seria perder os amigos.
+                // With the online service, the ID is the vault key: changing it would lose the
+                // friends.
                 visible: !Social.vaultExists
                 rowStyle: "subscreen"
                 label: qsTr("Issue a new user ID")

@@ -1,6 +1,6 @@
-// Configuracoes: preferências do Lobby que não pertencem a um serviço do
-// sistema (tema, bloqueio, modo repouso, notificações, controles...).
-// Guardadas em ~/.config/Lobby/lblaunch.ini, junto com o perfil do Usuario.
+// Settings: Lobby preferences that do not belong to a system service (theme,
+// lock, sleep mode, notifications, controllers...). Kept in
+// ~/.config/Lobby/lblaunch.ini, together with the User profile.
 #pragma once
 
 #include <QHash>
@@ -18,13 +18,13 @@ class Settings : public QObject
     QML_ELEMENT
     QML_SINGLETON
 
-    // Muda a cada alteração. Em bindings, passe-a como segundo argumento para
-    // o valor ser relido: Configuracoes.valor("x", Configuracoes.revisao).
+    // Changes on every update. In bindings, pass it as the second argument so
+    // the value is read again: Settings.value("x", Settings.revision).
     Q_PROPERTY(int revision READ revision NOTIFY changed)
-    // Atalhos para o que outras telas consultam o tempo todo.
+    // Shortcuts for what other screens check all the time.
     Q_PROPERTY(bool lightTheme READ lightTheme NOTIFY changed)
     Q_PROPERTY(bool blockInSleep READ blockInSleep NOTIFY changed)
-    // Minutos sem uso até o modo repouso automático (0 = nunca).
+    // Idle minutes until automatic sleep mode (0 = never).
     Q_PROPERTY(int automaticSleep READ automaticSleep NOTIFY changed)
     Q_PROPERTY(QString version READ version CONSTANT)
 
@@ -35,21 +35,22 @@ public:
     static Settings *create(QQmlEngine *, QJSEngine *);
 
     int revision() const { return m_revision; }
-    bool lightTheme() const { return value(QStringLiteral("theme")).toString() == QLatin1String("isLight"); }
+    bool lightTheme() const { return value(QStringLiteral("theme")).toString() == QLatin1String("light"); }
     bool blockInSleep() const { return value(QStringLiteral("lock/onSleep")).toBool(); }
     int automaticSleep() const { return value(QStringLiteral("sleep/automatic")).toInt(); }
 
-    // Valor guardado, no mesmo tipo do padrão (o INI guarda tudo como texto).
+    // Stored value, in the same type as the default (INI stores everything as
+    // text).
     Q_INVOKABLE QVariant value(const QString &key, int revision = 0) const;
     Q_INVOKABLE void set(const QString &key, const QVariant &value);
     Q_INVOKABLE QVariant defaultValue(const QString &key) const { return m_patterns.value(key); }
-    // Apaga as preferências do Lobby (o perfil e o primeiro boot ficam).
+    // Deletes the Lobby preferences (the profile and the first boot stay).
     Q_INVOKABLE void restoreDefaults();
 
     QString version() const;
-    // Últimos avisos e erros do registro da sessão (mais recentes primeiro).
+    // Latest warnings and errors from the session log (most recent first).
     Q_INVOKABLE QStringList errorsHistory(int max = 50) const;
-    // Para mostrar só o que o aparelho tem (ex.: /sys/class/nfc).
+    // To show only what the device has (e.g. /sys/class/nfc).
     Q_INVOKABLE bool exists(const QString &path) const;
 
 signals:

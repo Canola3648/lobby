@@ -7,7 +7,7 @@ Column {
         objectName: "theme_light"
         label: qsTr("Light")
         value: Settings.lightTheme ? qsTr("Active") : ""
-        onConfirmed: Settings.set("theme", "isLight")
+        onConfirmed: Settings.set("theme", "light")
     }
     SettingRow {
         objectName: "theme_dark"

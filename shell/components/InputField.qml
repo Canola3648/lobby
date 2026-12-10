@@ -1,5 +1,6 @@
-// Campo de texto navegável. Com controle conectado, A abre o teclado
-// virtual; sem controle, digita direto no teclado físico (Enter/Esc saem).
+// Navigable text field. With a controller connected, A opens the virtual
+// keyboard; without a controller, typing goes straight to the physical keyboard
+// (Enter/Esc leave).
 import QtQuick
 import Lobby.Shell
 
@@ -10,7 +11,7 @@ FocusableArea {
     property bool password: false
     property int max: 32
     property string placeholder: ""
-    // Frase no topo do teclado virtual.
+    // Sentence at the top of the virtual keyboard.
     property string question: password ? qsTr("Enter the password.") : qsTr("Enter the text.")
     property int fontSize: 18
     readonly property bool editing: input.activeFocus
@@ -75,6 +76,6 @@ FocusableArea {
             font.pixelSize: field.fontSize
         }
     }
-    // Sair do campo quando a seleção vai para outro item.
+    // Leave the field when the selection moves to another item.
     onSelectedChanged: if (!selected) input.focus = false
 }

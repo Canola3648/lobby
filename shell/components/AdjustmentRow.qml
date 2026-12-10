@@ -1,5 +1,5 @@
-// Linha com valor ajustável por Esquerda/Direita (ex.: dia, hora). O valor
-// aparece entre setas; o mouse clica nas setas.
+// Row with a value adjusted by Left/Right (e.g. day, hour). The value appears
+// between arrows; the mouse clicks the arrows.
 import QtQuick
 import Lobby.Shell
 

@@ -1,13 +1,13 @@
-// Linha de escolha ligada a uma preferência (Configuracoes): A abre o painel
-// com as opções; o valor mostrado é o rótulo da opção atual.
+// Choice row tied to a preference (Settings): A opens the panel with the
+// options; the value shown is the label of the current option.
 import QtQuick
 import Lobby.Shell
 
 SettingRow {
     id: row
     property string key: ""
-    property var options: []     // rótulos
-    property var values: []    // valores guardados, na mesma ordem
+    property var options: []     // labels
+    property var values: []    // stored values, in the same order
     property string panelNote: ""
     property var view: null
 

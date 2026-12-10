@@ -1,4 +1,4 @@
-// Linha Sim/Não ligada a uma preferência (Configuracoes). A inverte.
+// Yes/No row tied to a preference (Settings). A toggles it.
 import QtQuick
 import Lobby.Shell
 

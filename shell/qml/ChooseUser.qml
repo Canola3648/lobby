@@ -1,6 +1,6 @@
-// "Quem vai usar o software?": aparece sempre que um jogo ou app é aberto.
-// Painel embaixo, com a Home desfocada por cima. Cartão grande do usuário
-// e um "+" que leva para Configurações > Usuários.
+// "Who will use the software?": shows every time a game or app is opened. Panel
+// at the bottom, with Home blurred above. Big user card and a "+" that leads to
+// Settings > Users.
 import QtQuick
 import Lobby.Shell
 
@@ -31,7 +31,7 @@ Item {
         function onActionFired(action) { if (action === Input.Back) choice.close() }
     }
 
-    // Clicar na parte de cima (a Home desfocada) também volta.
+    // Clicking the top part (the blurred Home) also goes back.
     MouseArea {
         anchors { left: parent.left; right: parent.right; top: parent.top; bottom: panel.top }
         acceptedButtons: Qt.AllButtons

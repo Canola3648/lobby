@@ -1,5 +1,5 @@
-// Tela de teste da fase 1: menu lateral + grade de tiles + botões, para
-// navegar com controle, teclado e mouse e ver o rodapé trocar sozinho.
+// Phase 1 test screen: side menu + tile grid + buttons, to navigate with
+// controller, keyboard and mouse and see the footer change on its own.
 import QtQuick
 import Lobby.Shell
 
@@ -30,7 +30,8 @@ Item {
                 "X", "Y", qsTr("Plus"), qsTr("Minus"), "L", "R", "Home"][action] ?? String(action)
     }
 
-    // Sem os controles à mão: simula um PlayStation ou Nintendo para ver os glifos.
+    // Without the controllers at hand: simulates a PlayStation or Nintendo to see
+    // the glyphs.
     function switchSimulated() {
         Input.disconnectController(9001)
         simulated = (simulated + 1) % 3
@@ -38,7 +39,7 @@ Item {
         else if (simulated === 2) Input.connectController(9001, Input.Nintendo)
     }
 
-    // Cabeçalho
+    // Header
     Text {
         x: 48; y: 26
         text: qsTr("Navigation test")
@@ -72,7 +73,7 @@ Item {
         }
     }
 
-    // Grade de tiles
+    // Tile grid
     Grid {
         id: grid
         x: 360; y: 104
@@ -96,7 +97,7 @@ Item {
         }
     }
 
-    // Botões
+    // Buttons
     Row {
         x: 360; y: 460
         spacing: 18
@@ -117,7 +118,7 @@ Item {
         }
     }
 
-    // Estado da entrada
+    // Input state
     Column {
         x: 360; y: 540
         spacing: 6

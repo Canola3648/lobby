@@ -7,7 +7,7 @@
 Q_LOGGING_CATEGORY(lcControllers, "lblaunch.controllers")
 
 namespace {
-constexpr int stickLimit = 16000; // ~50% do curso
+constexpr int stickLimit = 16000; // ~50% of the travel
 constexpr int readIntervalMs = 8;
 
 Input::Device familyOf(SDL_GameController *c)
@@ -30,8 +30,8 @@ Input::Device familyOf(SDL_GameController *c)
     }
 }
 
-// Com SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS=0, A/B/X/Y do SDL são posições
-// (baixo/direita/esquerda/cima) em qualquer controle.
+// With SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS=0, SDL's A/B/X/Y are positions
+// (bottom/right/left/top) on any controller.
 bool buttonOf(Uint8 b, Input::Button &output)
 {
     switch (b) {
@@ -67,7 +67,7 @@ SdlControllers::SdlControllers(Input *input, QObject *parent)
         return;
     }
     m_isStarted = true;
-    // Vibrar (Procurar controles) e número do jogador (luzes, onde houver).
+    // Vibrate (Find controllers) and player number (lights, where available).
     connect(m_input, &Input::requestedVibration, this, [this](int id, int ms) {
         if (auto it = m_controllers.constFind(id); it != m_controllers.cend())
             SDL_GameControllerRumble(it->pointer, 0xC000, 0xC000, Uint32(ms));
@@ -76,7 +76,8 @@ SdlControllers::SdlControllers(Input *input, QObject *parent)
         for (auto it = m_controllers.cbegin(); it != m_controllers.cend(); ++it)
             SDL_GameControllerSetPlayerIndex(it->pointer, m_input->player(it.key()) - 1);
     });
-    // Controles já conectados chegam como SDL_CONTROLLERDEVICEADDED na primeira leitura.
+    // Controllers already connected arrive as SDL_CONTROLLERDEVICEADDED on the first
+    // read.
     connect(&m_reading, &QTimer::timeout, this, &SdlControllers::read);
     m_reading.start(readIntervalMs);
 }

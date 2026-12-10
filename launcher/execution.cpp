@@ -29,7 +29,7 @@ Q_LOGGING_CATEGORY(logExec, "lblaunch.execution")
 Execution::Execution(QObject *parent)
     : QObject(parent)
 {
-    // Saindo do shell: o jogo e o Xwayland dele não ficam órfãos.
+    // Leaving the shell: the game and its Xwayland are not orphaned.
     if (auto *app = QCoreApplication::instance())
         connect(app, &QCoreApplication::aboutToQuit, this, [this]() {
             if (m_pgid > 0) {
@@ -110,14 +110,14 @@ QProcessEnvironment Execution::environment(const QProcessEnvironment &base, cons
         env.remove(QStringLiteral("DISPLAY"));
     else
         env.insert(QStringLiteral("DISPLAY"), display);
-    // Bibliotecas que escolhem sozinhas: Wayland primeiro, X11 de reserva.
+    // Libraries that choose on their own: Wayland first, X11 as a fallback.
     env.insert(QStringLiteral("SDL_VIDEODRIVER"), QStringLiteral("wayland,x11"));
     env.insert(QStringLiteral("QT_QPA_PLATFORM"), QStringLiteral("wayland;xcb"));
     env.insert(QStringLiteral("GDK_BACKEND"), QStringLiteral("wayland,x11"));
     env.insert(QStringLiteral("MOZ_ENABLE_WAYLAND"), QStringLiteral("1"));
     env.insert(QStringLiteral("ELECTRON_OZONE_PLATFORM_HINT"), QStringLiteral("auto"));
-    // Variáveis do próprio shell que não valem para o jogo (as LBLAUNCH_NAV_
-    // são do navegador, para os testes).
+    // The shell's own variables that do not apply to the game (LBLAUNCH_NAV_
+    // ones are for the browser, for the tests).
     for (const QString &k : env.keys())
         if (k.startsWith(QLatin1String("LBLAUNCH_")) && !k.startsWith(QLatin1String("LBLAUNCH_NAV_")))
             env.remove(k);
@@ -132,11 +132,12 @@ int Execution::prepareXDisplay()
         return -1;
     QDir().mkpath(QStringLiteral("/tmp/.X11-unix"));
     for (int n = 2; n < 64; ++n) {
-        // Trava no padrão do X: /tmp/.X<n>-lock com o pid em 10 colunas.
+        // Lock in the X convention: /tmp/.X<n>-lock with the pid in 10 columns.
         const QByteArray lock = QStringLiteral("/tmp/.X%1-lock").arg(n).toLocal8Bit();
         int fdLock = ::open(lock.constData(), O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0444);
         if (fdLock < 0) {
-            // Trava velha (o dono morreu sem limpar): pode reaproveitar.
+            // Stale lock (the owner died without cleaning up): it can be
+            // reused.
             QFile f(QString::fromLocal8Bit(lock));
             const qint64 owner = f.open(QIODevice::ReadOnly) ? f.readAll().trimmed().toLongLong() : 0;
             if (owner <= 0 || ::kill(pid_t(owner), 0) == 0 || errno != ESRCH)
@@ -147,7 +148,7 @@ int Execution::prepareXDisplay()
                 continue;
         }
         const QByteArray pid = QByteArray::number(qint64(getpid())).rightJustified(10, ' ') + '\n';
-        if (::write(fdLock, pid.constData(), pid.size()) < 0) { /* sem pid: só não serve de diagnóstico */ }
+        if (::write(fdLock, pid.constData(), pid.size()) < 0) { /* without the pid it is just less useful for diagnostics */ }
         ::close(fdLock);
 
         const QByteArray path = QStringLiteral("/tmp/.X11-unix/X%1").arg(n).toLocal8Bit();
@@ -191,8 +192,8 @@ int Execution::prepareXDisplay()
 
 void Execution::startXwayland()
 {
-    // Primeiro cliente X11: agora sim sobe o Xwayland, que pega os sockets
-    // já abertos (a conexão espera na fila até ele aceitar).
+    // First X11 client: now Xwayland starts, taking the sockets already open
+    // (the connection waits in the queue until it accepts).
     qDeleteAll(m_xWarnings);
     m_xWarnings.clear();
     if (m_xwayland || m_displayX < 0)
@@ -202,12 +203,13 @@ void Execution::startXwayland()
     const QList<int> fds = m_fdsX;
     m_xwayland->setChildProcessModifier([fds]() {
         for (int fd : fds)
-            fcntl(fd, F_SETFD, 0); // o filho herda os sockets de escuta
+            fcntl(fd, F_SETFD, 0); // the child inherits the listening sockets
     });
     QStringList args { QStringLiteral(":%1").arg(m_displayX) };
     for (int fd : fds)
         args << QStringLiteral("-listenfd") << QString::number(fd);
-    // Rootful em tela cheia: o jogo X11 fica dentro de uma janela Wayland só.
+    // Rootful in full screen: the X11 game stays inside a single Wayland
+    // window.
     args << QStringLiteral("-fullscreen") << QStringLiteral("-noreset") << QStringLiteral("-nolock");
     m_xwayland->start(QStandardPaths::findExecutable(QStringLiteral("Xwayland")), args);
     qCInfo(logExec) << "X11 client connected: Xwayland on" << args.first();
@@ -226,8 +228,8 @@ void Execution::endXwayland()
         m_displayX = -1;
     }
     if (m_xwayland) {
-        // Sem esperar: o Xwayland é cliente deste compositor e precisa dele
-        // rodando para sair. O kill fica para depois, se não sair.
+        // No waiting: Xwayland is a client of this compositor and needs it
+        // running to exit. The kill comes later, if it does not exit.
         QProcess *x = m_xwayland;
         m_xwayland = nullptr;
         x->terminate();
@@ -240,7 +242,8 @@ bool Execution::launch(const QString &id)
 {
     auto *b = Library::instance();
     QStringList cmd = b->command(id);
-    // Gamescope por jogo (opção do software): ele vira o cliente e abre o jogo.
+    // gamescope per game (software option): it becomes the client and opens the
+    // game.
     if (!cmd.isEmpty() && b->usesGamescope(id))
         cmd = QStringList { QStringLiteral("gamescope"), QStringLiteral("-f"), QStringLiteral("--") } + cmd;
     if (cmd.isEmpty())
@@ -281,7 +284,8 @@ bool Execution::startCommand(const QString &id, const QString &name, const QStri
     m_name = name;
     m_command = command;
     emit currentStateChanged();
-    // O navegador é Wayland puro: sem DISPLAY, o Chromium não sobe o Xwayland à toa.
+    // The browser is pure Wayland: without DISPLAY, Chromium does not start Xwayland
+    // for nothing.
     openProcess(id == QLatin1String(browserId) ? -1 : prepareXDisplay());
     return true;
 }
@@ -292,12 +296,12 @@ void Execution::openProcess(int display)
     m_process->setProcessEnvironment(environment(QProcessEnvironment::systemEnvironment(), m_socket,
                                                display >= 0 ? QStringLiteral(":%1").arg(display) : QString()));
     m_process->setWorkingDirectory(QDir::homePath());
-    // Saída do jogo num arquivo, para depurar.
+    // Game output to a file, for debugging.
     const QString folder = QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation) + QStringLiteral("/lblaunch");
     QDir().mkpath(folder);
     m_process->setStandardOutputFile(folder + QStringLiteral("/game.log"));
     m_process->setProcessChannelMode(QProcess::MergedChannels);
-    // Grupo de processos próprio: fechar pega também os filhos (scripts, launchers).
+    // Its own process group: closing also takes the children (scripts, launchers).
     m_process->setChildProcessModifier([]() { setsid(); });
     connect(m_process, &QProcess::finished, this, [this](int code) { processFinished(code); });
     const QString name = m_name;
@@ -321,7 +325,7 @@ bool Execution::gamePid(qint64 pid) const
         return false;
     if (m_xwayland && m_xwayland->processId() == pid)
         return true;
-    // Sobe pela árvore de processos até achar o grupo do jogo.
+    // Walks up the process tree until it finds the game's group.
     for (int i = 0; i < 32 && pid > 1; ++i) {
         if (pid == m_pgid)
             return true;
@@ -346,10 +350,10 @@ void Execution::close()
         return;
     if (m_pgid > 0) {
         ::kill(-static_cast<pid_t>(m_pgid), SIGTERM);
-        // Suspenso, o jogo só trata o SIGTERM depois de acordar.
+        // While suspended, the game only handles SIGTERM after it wakes up.
         ::kill(-static_cast<pid_t>(m_pgid), SIGCONT);
         const qint64 group = m_pgid;
-        // Quem não sair em 5 s é encerrado à força.
+        // Whatever does not exit within 5 s is killed.
         QTimer::singleShot(5000, QCoreApplication::instance(), [group]() { ::kill(-static_cast<pid_t>(group), SIGKILL); });
     }
     endXwayland();

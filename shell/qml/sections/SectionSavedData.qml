@@ -6,7 +6,7 @@ Column {
     property var view
     Component.onCompleted: Storage.refresh()
 
-    // Barras de espaço dos discos (mockup: duas barras lado a lado).
+    // Disk space bars (mockup: two bars side by side).
     Item {
         width: parent.width; height: 96
         Row {

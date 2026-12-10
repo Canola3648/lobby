@@ -1,10 +1,10 @@
-// Serviço do teclado virtual: um campo pede para ser editado e o Main
-// mostra o TecladoVirtual por cima de tudo enquanto "campo" não for nulo.
+// Virtual keyboard service: a field asks to be edited and Main shows the
+// VirtualKeyboard on top of everything while "field" is not null.
 pragma Singleton
 import QtQuick
 
 QtObject {
-    // CampoTexto em edição (ou null).
+    // InputField being edited (or null).
     property var field: null
     readonly property bool isOpen: field !== null
 

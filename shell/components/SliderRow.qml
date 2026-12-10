@@ -1,5 +1,5 @@
-// Linha com barra (volume, brilho): Esquerda/Direita mudam o valor em
-// "passo"; o mouse clica ou arrasta na barra; a roda também ajusta.
+// Row with a bar (volume, brightness): Left/Right change the value by "step";
+// the mouse clicks or drags on the bar; the wheel also adjusts it.
 import QtQuick
 import Lobby.Shell
 
@@ -9,7 +9,7 @@ FocusableArea {
     property string note: ""
     property int value: 0        // 0..100
     property int step: 5
-    // Largura da barra; -1 = automática (até 300 px, sem cobrir o rótulo).
+    // Bar width; -1 = automatic (up to 300 px, without covering the label).
     property int trackWidth: -1
     signal change(int newOne)
 
@@ -55,7 +55,7 @@ FocusableArea {
             Item {
                 id: track
                 anchors { right: pct.left; rightMargin: 16; verticalCenter: parent.verticalCenter }
-                // Até 300 px, sem nunca passar por cima do rótulo (painéis estreitos).
+                // Up to 300 px, never going over the label (narrow panels).
                 width: row.trackWidth > 0 ? row.trackWidth
                        : Math.max(80, Math.min(300, parent.width - labelText.implicitWidth - pct.width - 40))
                 height: 28

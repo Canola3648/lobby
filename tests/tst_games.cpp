@@ -18,7 +18,7 @@ class TstGames : public QObject
 private slots:
     void initTestCase()
     {
-        // Configuração descartável (ordem de uso fica no lblaunch.ini).
+        // Throwaway settings (the order of use is in lblaunch.ini).
         QVERIFY(m_config.isValid());
         qputenv("XDG_CONFIG_HOME", m_config.path().toUtf8());
     }
@@ -81,23 +81,23 @@ private slots:
         base.insert(QStringLiteral("QT_QUICK_BACKEND"), QStringLiteral("software"));
         const auto env = Execution::environment(base, QStringLiteral("wayland-lblaunch"), QString());
         QCOMPARE(env.value(QStringLiteral("WAYLAND_DISPLAY")), QStringLiteral("wayland-lblaunch"));
-        QVERIFY(!env.contains(QStringLiteral("DISPLAY")));   // sem Xwayland: sem X11
+        QVERIFY(!env.contains(QStringLiteral("DISPLAY")));   // no Xwayland: no X11
         QVERIFY(!env.contains(QStringLiteral("QT_QUICK_BACKEND")));
         QCOMPARE(env.value(QStringLiteral("SDL_VIDEODRIVER")), QStringLiteral("wayland,x11"));
         QCOMPARE(Execution::environment(base, QStringLiteral("w"), QStringLiteral(":3")).value(QStringLiteral("DISPLAY")), QStringLiteral(":3"));
     }
 
-    // Abrir, reconhecer os processos do jogo e fechar o grupo inteiro.
+    // Open, recognize the game processes and close the whole group.
     void openAndClose()
     {
         Execution ex(nullptr);
         QSignalSpy ended(&ex, &Execution::ended);
-        // Um "jogo" que abre um filho: fechar tem de levar os dois.
+        // A "game" that opens a child: closing has to take both.
         QVERIFY(ex.startCommand(QStringLiteral("test"), QStringLiteral("Teste"),
                                   { QStringLiteral("sh"), QStringLiteral("-c"), QStringLiteral("sleep 30 & wait") }));
         QVERIFY(ex.isRunning());
         QCOMPARE(ex.activeName(), QStringLiteral("Teste"));
-        // Só um por vez.
+        // Only one at a time.
         QVERIFY(!ex.startCommand(QStringLiteral("other"), QStringLiteral("Other"), { QStringLiteral("true") }));
         QTest::qWait(200);
         QVERIFY(ex.gamePid(getpid()) == false);
@@ -107,7 +107,7 @@ private slots:
         QCOMPARE(ended.at(0).at(0).toString(), QStringLiteral("test"));
     }
 
-    // O Xwayland só sobe quando um cliente X11 conecta.
+    // Xwayland only starts when an X11 client connects.
     void xwaylandOnDemand()
     {
         if (QStandardPaths::findExecutable(QStringLiteral("Xwayland")).isEmpty())
@@ -122,7 +122,7 @@ private slots:
         QVERIFY(QFile::exists(QStringLiteral("/tmp/.X%1-lock").arg(n)));
         QTest::qWait(100);
         QVERIFY(!ex.xwaylandRunning());
-        // Um "cliente X11" conecta: agora o Xwayland é iniciado.
+        // An "X11 client" connects: now Xwayland is started.
         QLocalSocket client;
         client.connectToServer(path);
         QVERIFY(client.waitForConnected(1000));
@@ -130,7 +130,7 @@ private slots:
         QSignalSpy ended(&ex, &Execution::ended);
         ex.close();
         QTRY_COMPARE_WITH_TIMEOUT(ended.count(), 1, 3000);
-        // Display limpo ao fechar.
+        // Display cleaned up on close.
         QVERIFY(!QFile::exists(path));
         QVERIFY(!QFile::exists(QStringLiteral("/tmp/.X%1-lock").arg(n)));
     }
@@ -161,7 +161,7 @@ private slots:
         b.deleteHistory();
         QVERIFY(b.history().isEmpty());
         QSignalSpy changed(&b, &Library::historyChanged);
-        b.registerTime(QStringLiteral("h1"), 0);   // zero não conta
+        b.registerTime(QStringLiteral("h1"), 0);   // zero does not count
         QCOMPARE(changed.count(), 0);
         b.registerTime(QStringLiteral("h1"), 90);
         b.registerTime(QStringLiteral("h1"), 30);

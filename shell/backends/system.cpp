@@ -16,7 +16,7 @@
 namespace {
 QDBusMessage method(const QString &name, const QString &method, const QVariantList &args = {})
 {
-    // org.freedesktop.<nome>1 em /org/freedesktop/<nome>1.
+    // org.freedesktop.<name>1 at /org/freedesktop/<name>1.
     const QString service = QStringLiteral("org.freedesktop.") + name + QLatin1Char('1');
     auto m = QDBusMessage::createMethodCall(service, QStringLiteral("/org/freedesktop/") + name + QLatin1Char('1'), service, method);
     m.setArguments(args);
@@ -108,7 +108,8 @@ void System::call(const QDBusMessage &msg, const QString &success, std::function
 {
     m_busy = true;
     emit busyChanged();
-    // Assíncrono: o polkit chama o agente deste mesmo processo para pedir a senha.
+    // Asynchronous: polkit calls the agent in this same process to ask for the
+    // password.
     auto *w = new QDBusPendingCallWatcher(QDBusConnection::systemBus().asyncCall(msg, 120000), this);
     connect(w, &QDBusPendingCallWatcher::finished, this, [this, success, after](QDBusPendingCallWatcher *w) {
         w->deleteLater();
@@ -119,7 +120,7 @@ void System::call(const QDBusMessage &msg, const QString &success, std::function
         }
         m_busy = false;
         emit busyChanged();
-        // O relógio da barra usa o fuso da libc: relê depois de mudar.
+        // The bar clock uses the libc time zone: read it again after changing.
         tzset();
         refresh();
         SystemState::instance()->updateTime();
@@ -152,7 +153,7 @@ void System::setDateTime(int year, int month, int day, int time, int minute)
     auto set = [this, usec]() {
         call(method(QStringLiteral("timedate"), QStringLiteral("SetTime"), { usec, false, true }), trUi("Date and time changed."));
     };
-    if (m_ntp) // com NTP ligado, o timedated recusa SetTime
+    if (m_ntp) // with NTP on, timedated refuses SetTime
         call(method(QStringLiteral("timedate"), QStringLiteral("SetNTP"), { false, true }), QString(), set);
     else
         set();
@@ -166,7 +167,7 @@ void System::setNickname(const QString &nickname)
 
 void System::setKeyboard(const QString &layout)
 {
-    // layout, modelo, variante, opções, converter para o console, interativo.
+    // layout, model, variant, options, convert for the console, interactive.
     call(method(QStringLiteral("locale"), QStringLiteral("SetX11Keyboard"), { layout, QString(), QString(), QString(), true, true }),
            trUi("Keyboard layout changed. It takes effect the next time Lobby starts."));
 }

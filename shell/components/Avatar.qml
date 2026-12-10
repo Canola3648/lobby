@@ -1,5 +1,5 @@
-// Ícone de usuário: cor de fundo + desenho (ou a inicial do apelido).
-// Administrador: anel dourado por dentro da borda.
+// User icon: background color + drawing (or the nickname's initial).
+// Administrator: golden ring inside the border.
 import QtQuick
 import Lobby.Shell
 
@@ -32,7 +32,7 @@ Rectangle {
         sourceSize: Qt.size(width * 2, height * 2)
         source: visible ? "qrc:/lblaunch/avatar/" + avatar.drawing + ".svg" : ""
     }
-    // Anel de administrador (dourado, com uma sombra fina por dentro).
+    // Administrator ring (golden, with a thin shadow inside).
     Rectangle {
         visible: avatar.admin
         anchors.fill: parent

@@ -1,6 +1,5 @@
-// Página do usuário (mockup: tela dividida, como as Configurações). Perfil,
-// histórico de jogo e as seções de amigos, que ficam prontas para quando
-// existir o Serviço online.
+// User page (mockup: split screen, like Settings). Profile, play history and
+// the friend sections, ready for when the online service exists.
 import QtQuick
 import Lobby.Shell
 

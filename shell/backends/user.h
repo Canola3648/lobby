@@ -1,5 +1,5 @@
-// Usuario: quem está usando o Lobby (apelido, ícone, se é administrador)
-// e se o primeiro boot já foi feito. Guardado em ~/.config/Lobby/lblaunch.ini.
+// User: who is using Lobby (nickname, icon, whether they are an administrator)
+// and whether the first boot is done. Kept in ~/.config/Lobby/lblaunch.ini.
 #pragma once
 
 #include <QColor>
@@ -17,15 +17,17 @@ class User : public QObject
     QML_SINGLETON
 
     Q_PROPERTY(QString login READ login CONSTANT)
-    // Nome que veio do Linux (GECOS ou login); sugestão de apelido no primeiro boot.
+    // Name that came from Linux (GECOS or login); suggested nickname on the first
+    // boot.
     Q_PROPERTY(QString systemName READ systemName CONSTANT)
     Q_PROPERTY(QString nickname READ nickname WRITE setNickname NOTIFY profileChanged)
     Q_PROPERTY(bool admin READ admin NOTIFY adminChanged)
-    // Ícone: cor de fundo e desenho (letra, escudo, estrela, raio, coracao, controle).
+    // Icon: background color and drawing (letter, shield, star, bolt, heart,
+    // controller).
     Q_PROPERTY(QColor iconColor READ iconColor WRITE setIconColor NOTIFY profileChanged)
     Q_PROPERTY(QString iconDrawing READ iconDrawing WRITE setIconDrawing NOTIFY profileChanged)
-    // ID do usuário (LB-0000-0000-0000): sorteado na primeira vez e, com o
-    // Serviço online, derivado da chave do cofre (Social::idCurto).
+    // User ID (LB-0000-0000-0000): drawn at random the first time and, with the
+    // online service, derived from the vault key (Social::shortId).
     Q_PROPERTY(QString userId READ userId NOTIFY profileChanged)
     Q_PROPERTY(bool firstBootDone READ firstBootDone WRITE setFirstBootDone NOTIFY firstBootDoneChanged)
 
@@ -48,13 +50,13 @@ public:
     void setFirstBootDone(bool done);
 
     QString userId() const;
-    // Troca o ID do usuário por um novo (sem o Serviço online).
+    // Replaces the user ID with a new one (without the online service).
     Q_INVOKABLE void issueNewId();
-    // Com o Serviço online, o ID vem da chave do cofre do TermChat.
+    // With the online service, the ID comes from the TermChat vault key.
     void setKeyId(const QString &id);
     static QString generateId();
 
-    // Lê de novo os grupos (depois de virar administrador).
+    // Reads the groups again (after becoming an administrator).
     Q_INVOKABLE void updateAdmin();
 
 signals:

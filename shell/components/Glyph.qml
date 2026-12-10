@@ -1,10 +1,10 @@
-// Glifo de botão (A, B, X, Y, +...) no formato do dispositivo em uso.
+// Button glyph (A, B, X, Y, +...) in the shape of the device in use.
 import QtQuick
 import Lobby.Shell
 
 Rectangle {
     id: glyph
-    // Chave abstrata do mockup: A (confirmar), B (voltar), X, Y, +, L, R.
+    // Abstract key from the mockup: A (confirm), B (back), X, Y, +, L, R.
     property string btn: "A"
     property int size: 22
     property color textColor: Theme.background

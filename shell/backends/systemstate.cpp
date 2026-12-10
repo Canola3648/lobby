@@ -52,7 +52,7 @@ SystemState::SystemState(const QString &sysRoot, bool useDBus, QObject *parent)
     m_reading.start(readIntervalMs);
 
     if (m_useDBus) {
-        // Reage na hora a mudanças; a leitura periódica cobre o resto.
+        // Reacts right away to changes; periodic reading covers the rest.
         auto bus = QDBusConnection::systemBus();
         bus.connect(nmService, QStringLiteral("/org/freedesktop/NetworkManager"), QStringLiteral("org.freedesktop.NetworkManager"),
                     QStringLiteral("StateChanged"), this, SLOT(refresh()));
@@ -83,7 +83,7 @@ void SystemState::updateTime()
         m_time = newOne;
         emit timeChanged();
     }
-    // Acorda logo depois da virada do minuto.
+    // Wakes up right after the minute turns.
     const QTime t = now.time();
     m_clock.start((60 - t.second()) * 1000 - t.msec() + 50);
 }
@@ -163,7 +163,7 @@ bool SystemState::batteryFromUPower()
         return false; // UPower ausente
     const int pct = qRound(dbusProperty(serviceUp, path, iface, QStringLiteral("Percentage")).toDouble());
     const uint currentState = dbusProperty(serviceUp, path, iface, QStringLiteral("State")).toUInt();
-    // 1 = carregando, 4 = carga completa (na tomada)
+    // 1 = charging, 4 = fully charged (plugged in)
     setBattery(present.toBool(), pct, currentState == 1 || currentState == 4);
     return true;
 }
@@ -173,7 +173,7 @@ bool SystemState::cableConnectedFromSys(QString *interface) const
     const QDir dir(m_sysRoot + QStringLiteral("/class/net"));
     for (const QString &name : dir.entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
         const QString base = dir.filePath(name);
-        // Placa física (tem "device"), sem "wireless", com link de verdade.
+        // Physical card (has "device"), without "wireless", with a real link.
         if (!QFileInfo::exists(base + QStringLiteral("/device")) || QFileInfo::exists(base + QStringLiteral("/wireless")))
             continue;
         if (readFile(base + QStringLiteral("/operstate")) == QLatin1String("up")
@@ -244,8 +244,8 @@ void SystemState::power(const QString &method)
     m_lastPower = method;
     if (qEnvironmentVariableIntValue("LBLAUNCH_NO_POWER"))
         return;
-    // Assíncrono: o agente do polkit está neste mesmo processo e pode precisar
-    // mostrar o cartão de senha (ex.: outro usuário com sessão aberta).
+    // Asynchronous: the polkit agent is in this same process and may need to
+    // show the password card (e.g. another user with an open session).
     auto msg = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.login1"), QStringLiteral("/org/freedesktop/login1"),
                                               QStringLiteral("org.freedesktop.login1.Manager"), method);
     msg << true; // interactive

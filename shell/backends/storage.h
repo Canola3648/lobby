@@ -1,5 +1,5 @@
-// Armazenamento: espaço dos discos (Gerenciar dados) e quanto ocupam as
-// pastas padrão de capturas, vídeos e downloads.
+// Storage: disk space (Manage data) and how much the standard screenshot, video
+// and download folders take.
 #pragma once
 
 #include <QObject>
@@ -15,10 +15,10 @@ class Storage : public QObject
     QML_ELEMENT
     QML_SINGLETON
 
-    // [{ nome, livre ("25,6 GB"), ocupado (0..1) }]: disco do sistema e,
-    // se houver, a pasta pessoal em outro disco ou um disco externo.
+    // [{ name, free ("25.6 GB"), used (0..1) }]: system disk and, if there is
+    // one, the home folder on another disk or an external disk.
     Q_PROPERTY(QVariantList disks READ disks NOTIFY disksChanged)
-    // [{ nome, caminho, tamanho ("1,2 GB") }] de Imagens, Vídeos e Downloads.
+    // [{ name, path, size ("1.2 GB") }] of Pictures, Videos and Downloads.
     Q_PROPERTY(QVariantList folders READ folders NOTIFY foldersChanged)
 
 public:

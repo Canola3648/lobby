@@ -24,28 +24,28 @@ Depends: ${shlibs:Depends}, ${misc:Depends},
 Recommends: lblaunch-browser, network-manager, upower, fonts-inter, pipewire, pipewire-pulse, wireplumber,
             bluez, accountsservice, polkitd, xwayland, xdg-user-dirs, power-profiles-daemon,
             wf-recorder, ffmpeg
-Description: Lobby - interface no estilo console
- Interface do Lobby (Home, tela de bloqueio, primeiro boot), feita para
- ser usada com controle, com teclado e mouse como apoio.
+Description: Lobby - console-style interface
+ The Lobby interface (Home, lock screen, first boot), made to be used
+ with a controller, with keyboard and mouse as support.
 
 Package: lblaunch-session
 Architecture: any
 Depends: ${misc:Depends}, lblaunch (= ${binary:Version}), cage
 Recommends: vulkan-tools
 Suggests: gamescope
-Description: Lobby - sessão do sistema
- Sessão "Lobby" para a tela de login da distribuição, rodando no cage.
- Inclui lblaunch-autologin, que liga a entrada direta no Lobby pelo tty1.
+Description: Lobby - system session
+ "Lobby" session for the distribution's login screen, running in cage.
+ Includes lblaunch-autologin, which turns on direct entry into Lobby from tty1.
 
 Package: lblaunch-data
 Architecture: all
 Depends: ${misc:Depends}
-Description: Lobby - dados independentes de arquitetura
- Ícones e desenhos próprios do Lobby.
+Description: Lobby - architecture-independent data
+ Lobby's own icons, drawings and translations.
 
 Package: lblaunch-browser
 Architecture: any
 Depends: ${shlibs:Depends}, ${misc:Depends}, qml6-module-qtwebengine, qml6-module-qtquick, qml6-module-qtquick-window
-Description: Lobby - navegador
- Navegador do Lobby (QtWebEngine), em processo próprio, usável com
- controle: cursor no analógico e teclado virtual do shell.
+Description: Lobby - browser
+ The Lobby browser (QtWebEngine), in its own process, usable with a
+ controller: cursor on the analog stick and the shell's virtual keyboard.

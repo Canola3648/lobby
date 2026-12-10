@@ -1,7 +1,7 @@
-// Diálogo de confirmação (mockup: "Emitir novo ID", "Apagar histórico").
-// Com textoOk vazio vira aviso de um botão só (OK). Com "imagem" (ícone de
-// um jogo), o ícone vai à esquerda com o avatar no canto e o texto à
-// direita, alinhado à esquerda (ex.: "Fechar o software?").
+// Confirmation dialog (mockup: "Issue new ID", "Delete history"). With an empty
+// OK text it becomes a one-button notice (OK). With "image" (a game icon), the
+// icon goes on the left with the avatar in the corner and the text on the
+// right, left aligned (e.g. "Close the software?").
 import QtQuick
 import Lobby.Shell
 
@@ -18,7 +18,7 @@ Rectangle {
     property string image: ""
     property color imageColor: "transparent"
     readonly property bool withImage: image !== "" || imageColor.a > 0
-    // Começar no botão de confirmar (fechar jogo), e não no Cancelar.
+    // Start on the confirm button (close game), not on Cancel.
     property bool focusOnOk: false
     readonly property bool noticeOnly: okText === ""
     signal ok()
@@ -30,7 +30,7 @@ Rectangle {
         previousScope = FocusEngine.scope
         previousSelection = FocusEngine.current
         FocusEngine.scope = card
-        // Só se ainda estiver aberto (o mesmo botão pode fechá-lo antes).
+        // Only if it is still open (the same button may close it first).
         Qt.callLater(() => { if (FocusEngine.scope === card) FocusEngine.select(defaultButton) })
     }
     Component.onDestruction: {
@@ -55,7 +55,7 @@ Rectangle {
             width: parent.width
             Item {
                 width: parent.width; height: dialog.withImage ? 270 : Math.max(140, message.height + 64)
-                // Ícone do jogo com o avatar de quem está usando.
+                // Game icon with the avatar of who is using it.
                 Rectangle {
                     id: imageFrame
                     visible: dialog.withImage
@@ -124,7 +124,7 @@ Rectangle {
             }
         }
     }
-    // Confirmações começam no Cancelar, como no mockup; aviso no OK.
+    // Confirmations start on Cancel, as in the mockup; notices on OK.
     readonly property FocusableArea defaultButton: noticeOnly || focusOnOk ? okButton : cancelButton
 
     component DialogButton: FocusableArea {

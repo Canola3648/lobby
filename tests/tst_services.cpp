@@ -1,6 +1,6 @@
-// Partes dos backends de serviços que não dependem do sistema: leitura do
-// wpctl/pw-dump, segurança do Wi-Fi, tipo de dispositivo Bluetooth e brilho
-// por um /sys de mentira.
+// Parts of the service backends that do not depend on the system: reading
+// wpctl/pw-dump, Wi-Fi security, Bluetooth device type and brightness through a
+// fake /sys.
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -64,7 +64,7 @@ private slots:
     }
     void systemReadsFromTimedated()
     {
-        // Só onde o systemd-timedated existe (máquina de desenvolvimento).
+        // Only where systemd-timedated exists (development machine).
         System s(nullptr);
         if (s.timezone().isEmpty())
             QSKIP("no timedated");
@@ -92,7 +92,7 @@ private slots:
         write(base + QStringLiteral("intel_backlight/brightness"), "250\n");
         Brightness b(sys.path(), nullptr);
         QVERIFY(b.isAvailable());
-        QCOMPARE(b.device(), QStringLiteral("acpi_video0")); // firmware ganha de raw
+        QCOMPARE(b.device(), QStringLiteral("acpi_video0")); // firmware beats raw
         QCOMPARE(b.value(), 50);
 
         QTemporaryDir empty;

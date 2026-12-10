@@ -1,5 +1,5 @@
-// Diálogo do atalho Energia: modo repouso (vai para a tela de bloqueio),
-// e embaixo Reiniciar e Desligar o computador (logind).
+// Power shortcut dialog: sleep mode (goes to the lock screen), and below
+// Restart and Turn off the computer (logind).
 import QtQuick
 import Lobby.Shell
 
@@ -30,7 +30,7 @@ Rectangle {
         target: Input
         function onActionFired(action) { if (action === Input.Back) dialog.close() }
     }
-    // Clique fora do cartão fecha.
+    // Clicking outside the card closes it.
     TapHandler { onTapped: dialog.close() }
 
     Rectangle {
@@ -39,7 +39,7 @@ Rectangle {
         width: 560
         height: column.height
         color: Theme.card
-        TapHandler {} // não deixa o clique atravessar
+        TapHandler {} // does not let the click through
 
         Column {
             id: column

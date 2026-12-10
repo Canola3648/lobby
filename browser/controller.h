@@ -1,7 +1,7 @@
-// Controle do navegador: lê o controle pelo SDL (cada processo lê o seu) e
-// vira um cursor na tela. Analógico esquerdo ou direcional movem o cursor,
-// A clica, analógico direito rola. Os cliques e a rolagem viram eventos de
-// mouse de verdade na janela, para a página não saber a diferença.
+// Browser controller: reads the controller through SDL (each process reads its
+// own) and turns it into an on-screen cursor. The left stick or the D-pad move
+// the cursor, A clicks, the right stick scrolls. Clicks and scrolling become
+// real mouse events in the window, so the page cannot tell the difference.
 #pragma once
 
 #include <QHash>
@@ -17,18 +17,19 @@ class Controller : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(QPointF cursor READ cursor NOTIFY cursorChanged)
-    // O cursor some quando o mouse de verdade é usado e volta ao mexer o controle.
+    // The cursor hides when the real mouse is used and comes back when the
+    // controller moves.
     Q_PROPERTY(bool showCursor READ showCursor NOTIFY cursorChanged)
     Q_PROPERTY(bool connected READ connected NOTIFY connectedChanged)
-    // Rótulos dos botões do último controle usado: { confirmar, voltar, cima, esquerda, mais, l, r }.
+    // Button labels of the last controller used: { confirm, back, up, left, plus, l, r }.
     Q_PROPERTY(QVariantMap labels READ labels NOTIFY connectedChanged)
-    // Com o teclado do shell aberto, o controle não mexe no navegador.
+    // With the shell keyboard open, the controller does not touch the browser.
     Q_PROPERTY(bool isPaused READ isPaused WRITE setIsPaused NOTIFY isPausedChanged)
-    // Menu aberto: o cursor para; direcional/analógico viram "acima"/"abaixo"
-    // e o confirmar não clica na página.
+    // Menu open: the cursor stops; D-pad/stick become "above"/"below" and
+    // confirm does not click the page.
     Q_PROPERTY(bool menuMode READ menuMode WRITE setMenuMode NOTIFY menuModeChanged)
-    // Lista da página aberta (<select>): direcional/analógico viram as setas,
-    // confirmar vira Enter e voltar vira Esc (os dois fecham a lista).
+    // Page list open (<select>): D-pad/stick become the arrow keys, confirm
+    // becomes Enter and back becomes Esc (both close the list).
     Q_PROPERTY(bool listMode READ listMode WRITE setListMode NOTIFY listModeChanged)
 
 public:
@@ -53,15 +54,15 @@ public:
     void script(const QString &caption);
 
 signals:
-    // "confirmar", "voltar", "l", "r", "mais", "cima" (botão de cima), "esquerda" (botão da esquerda);
-    // no modo menu também "acima" e "abaixo" (direcional ou analógico).
+    // "confirm", "back", "l", "r", "plus", "up" (top button), "left" (left button); in menu mode
+    // also "above" and "below" (D-pad or stick).
     void btn(const QString &name);
     void cursorChanged();
     void connectedChanged();
     void isPausedChanged();
     void menuModeChanged();
     void listModeChanged();
-    // Clicou com o controle (para ver se caiu num campo de texto).
+    // Clicked with the controller (to check whether it landed on a text field).
     void tapped();
 
 protected:
@@ -69,9 +70,11 @@ protected:
 
 private:
     void read();
-    // Botão pela posição ("confirmar", "voltar", ...), do controle ou do roteiro.
+    // Button by position ("confirm", "back", ...), from the controller or the
+    // script.
     void press(const QString &name);
-    // Confirma à direita (padrão Nintendo ou layout forçado em Controles)?
+    // Confirm on the right (Nintendo convention or layout forced in
+    // Controllers)?
     bool confirmRight(int instance) const;
     void resetAxes();
     void key(int code);
@@ -82,8 +85,8 @@ private:
     QHash<int, _SDL_GameController *> m_controllers;
     enum Family { Generic, Xbox, PlayStation, Nintendo };
     QHash<int, Family> m_families;
-    int m_last = -1; // controle que fez o último comando
-    int m_forcedLayout = 0; // 0 automático, 1 confirma embaixo, 2 confirma à direita (controles/layout)
+    int m_last = -1; // controller that sent the last command
+    int m_forcedLayout = 0; // 0 automatic, 1 confirm on the bottom, 2 confirm on the right (controllers/layout)
     QTimer m_reading;
     QPointF m_cursor;
     bool m_showCursor = false;
@@ -98,7 +101,7 @@ private:
     bool m_synthetic = false;
 };
 
-// Pede texto ao shell (teclado virtual do Lobby) pelo D-Bus da sessão.
+// Asks the shell for text (Lobby's virtual keyboard) over the session D-Bus.
 class ShellKeyboard : public QObject
 {
     Q_OBJECT
@@ -106,7 +109,7 @@ class ShellKeyboard : public QObject
 public:
     using QObject::QObject;
     bool isOpen() const { return m_isOpen; }
-    // false se o shell não estiver rodando (navegador aberto fora do Lobby).
+    // false if the shell is not running (browser opened outside Lobby).
     Q_INVOKABLE bool request(const QString &question, const QString &caption, bool password);
 signals:
     void answered(const QString &caption);

@@ -1,4 +1,4 @@
-// Tela provisória para atalhos que ainda não existem (fases 4 a 6).
+// Placeholder screen for shortcuts that do not exist yet (phases 4 to 6).
 import QtQuick
 import Lobby.Shell
 

@@ -1,4 +1,5 @@
-// Home: seleção inicial, rolagem estilo Netflix, atalhos e volta ao último jogo.
+// Home: initial selection, Netflix-style scrolling, shortcuts and going back to
+// the last game.
 import QtQuick
 import QtTest
 import Lobby.Shell
@@ -41,18 +42,19 @@ Item {
             const row = child(home, "row")
             for (let i = 0; i < 3; ++i) Input.trigger(Input.Right)
             compare(FocusEngine.current, child(home, "tile3"))
-            compare(child(home, "gameName").text, "") // vazio não tem nome
+            compare(child(home, "gameName").text, "") // an empty slot has no name
             for (let i = 0; i < 20; ++i) Input.trigger(Input.Right)
             compare(FocusEngine.current, child(home, "tile11"))
             tryCompare(row, "contentX", row.contentWidth - row.width)
-            // Confirmar num vazio não inicia nada.
+            // Confirming on an empty slot starts nothing.
             const spy = createTemporaryQmlObject('import QtTest; SignalSpy { signalName: "startGame" }', root)
             spy.target = home
             Input.trigger(Input.Confirm)
             compare(spy.count, 0)
         }
 
-        // Toque: tocar no tile abre o jogo; arrastar a fileira rola sem abrir.
+        // Touch: tapping the tile opens the game; dragging the row scrolls
+        // without opening.
         function test_touchTapsAndDrags() {
             const home = create(14)
             const row = child(home, "row")
@@ -65,7 +67,7 @@ Item {
             tryCompare(spy, "count", 1)
             compare(spy.signalArguments[0][0], 1)
             compare(FocusEngine.current, tile1)
-            // Arrastar para a esquerda: a fileira anda e nenhum jogo abre.
+            // Dragging to the left: the row moves and no game opens.
             const y = center.y
             let ev = touchEvent(root)
             ev.press(0, root, 900, y).commit()
@@ -90,16 +92,17 @@ Item {
             const home = create(12)
             const row = child(home, "row")
             for (let i = 0; i < 3; ++i) Input.trigger(Input.Right)
-            compare(row.contentX, 0) // 4 inteiros visíveis: ainda não rola
+            compare(row.contentX, 0) // 4 whole tiles visible: does not scroll yet
             Input.trigger(Input.Right) // 5º tile
             tryCompare(row, "contentX", 284)
             for (let i = 0; i < 10; ++i) Input.trigger(Input.Right)
             compare(FocusEngine.current, child(home, "tile11"))
-            // Para com 60 px de margem depois do último tile.
+            // Stops with a 60 px margin after the last tile.
             tryCompare(row, "contentX", row.contentWidth - row.width)
             const last = child(home, "tile11")
             compare(row.width - (last.x + last.width - row.contentX), 60)
-            // Voltando, rola o mínimo para o tile caber com a margem esquerda.
+            // Going back, scrolls the minimum for the tile to fit with the left
+            // margin.
             for (let i = 0; i < 11; ++i) Input.trigger(Input.Left)
             tryCompare(row, "contentX", 0)
         }
@@ -114,10 +117,10 @@ Item {
             compare(child(home, "gameName").text, "")
             Input.trigger(Input.Right)
             Input.trigger(Input.Right)
-            // Subir volta para o último jogo selecionado.
+            // Moving up goes back to the last selected game.
             Input.trigger(Input.Up)
             compare(FocusEngine.current, child(home, "tile2"))
-            // Do jogo para o usuário e de volta.
+            // From the game to the user and back.
             Input.trigger(Input.Up)
             compare(FocusEngine.current, child(home, "user"))
             Input.trigger(Input.Down)

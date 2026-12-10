@@ -1,5 +1,6 @@
-// Painel de escolha que sobe de baixo (mockup: "Quem pode ver..."): lista de
-// opções com a atual marcada. A escolhe e fecha; B fecha sem mudar.
+// Choice panel that rises from the bottom (mockup: "Who can see..."): a list of
+// options with the current one marked. A chooses and closes; B closes without
+// changing.
 import QtQuick
 import Lobby.Shell
 
@@ -37,7 +38,7 @@ Rectangle {
         enabled: !Input.cardOpen
         function onActionFired(action) { if (action === Input.Back) panel.close() }
     }
-    // Bloqueia clique e passagem do mouse nos itens de trás.
+    // Blocks clicks and mouse hover on the items behind.
     MouseArea { anchors.fill: parent; hoverEnabled: true; onClicked: panel.close() }
 
     Rectangle {

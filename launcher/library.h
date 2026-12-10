@@ -1,7 +1,7 @@
-// Biblioteca: jogos e apps instalados, lidos dos atalhos .desktop das pastas
-// XDG (inclui os criados pela Steam e pelo Flatpak). Vira os tiles da Home,
-// do mais recente para o mais antigo. Steam só existe no x64; no ARM os
-// atalhos dela simplesmente não aparecem.
+// Library: installed games and apps, read from the .desktop shortcuts in the
+// XDG folders (including the ones created by Steam and Flatpak). They become
+// the Home tiles, from the most recent to the oldest. Steam only exists on x64;
+// on ARM its shortcuts simply do not show up.
 #pragma once
 
 #include <QDateTime>
@@ -15,13 +15,13 @@ class QJSEngine;
 
 struct DesktopInput
 {
-    QString id;          // nome do arquivo sem .desktop
+    QString id;          // file name without .desktop
     QString name;
-    QStringList command; // já sem os códigos %f, %u...
-    QString icon;       // caminho do arquivo ou nome do tema
+    QStringList command; // already without the %f, %u... codes
+    QString icon;       // file path or theme name
     QStringList categories;
-    QString file;     // caminho do .desktop
-    bool valid = false; // Type=Application, visível, com Exec
+    QString file;     // path of the .desktop
+    bool valid = false; // Type=Application, visible, with Exec
 };
 
 class Library : public QObject
@@ -30,7 +30,7 @@ class Library : public QObject
     QML_ELEMENT
     QML_SINGLETON
 
-    // [{ id, nome, icone (url ou ""), cor }] em ordem de uso.
+    // [{ id, name, icon (url or ""), color }] in order of use.
     Q_PROPERTY(QVariantList games READ games NOTIFY gamesChanged)
     Q_PROPERTY(int historyRevision READ historyRevision NOTIFY historyChanged)
 
@@ -41,40 +41,41 @@ public:
 
     QVariantList games() const { return m_games; }
     Q_INVOKABLE void refresh();
-    // Comando para abrir (vazio se o id não existe).
+    // Command to open it (empty if the id does not exist).
     QStringList command(const QString &id) const;
     QString name(const QString &id) const;
-    // Marca o uso (o jogo vai para o primeiro tile).
+    // Marks the use (the game moves to the first tile).
     Q_INVOKABLE void markUsed(const QString &id);
 
-    // Histórico de jogo: tempo jogado por jogo, do último usado para o primeiro.
-    // [{ id, nome, icone, cor, segundos }]. O argumento só serve para o QML
-    // reavaliar quando "revisaoHistorico" muda.
+    // Play history: time played per game, from the last used to the first. [{
+    // id, name, icon, color, seconds }]. The argument only makes QML re-evaluate
+    // when the history revision changes.
     Q_INVOKABLE QVariantList history(int revision = 0) const;
     Q_INVOKABLE void deleteHistory();
     void registerTime(const QString &id, qint64 seconds);
     int historyRevision() const { return m_historyRevision; }
 
-    // Opções do software: pacote, versão, origem, pasta de dados... Lento
-    // (dpkg, apt-cache): roda em outra thread e chega por detalhesProntos.
+    // Software options: package, version, origin, data folder... Slow (dpkg,
+    // apt-cache): runs in another thread and arrives through the details-ready
+    // signal.
     Q_INVOKABLE void loadDetails(const QString &id);
-    // Remove o pacote (pkexec apt-get remove: pede a senha pelo cartão do
-    // shell). Os dados salvos ficam na pasta pessoal.
+    // Removes the package (pkexec apt-get remove: asks for the password through
+    // the shell card). Saved data stays in the home folder.
     Q_INVOKABLE void uninstall(const QString &id, const QString &package);
-    // Abrir este jogo pelo gamescope (só se ele estiver instalado).
+    // Open this game through gamescope (only if it is installed).
     Q_INVOKABLE bool gamescopeInstalled() const;
     Q_INVOKABLE bool usesGamescope(const QString &id) const;
     Q_INVOKABLE void setGamescope(const QString &id, bool use);
 
-    // Para os testes e para detalhes(): onde o jogo costuma guardar dados.
+    // For the tests and for details(): where the game usually keeps its data.
     static QString dataFolder(const QString &id, const QStringList &command, const QString &home);
-    // "Versão instalada" e "candidata" da saída do apt-cache policy.
+    // "Installed" and "Candidate" versions from the apt-cache policy output.
     static QPair<QString, QString> readPolicy(const QString &output);
 
     static DesktopInput readDesktop(const QByteArray &content, const QString &id);
     static QStringList clearCommand(const QString &exec);
     static bool isGame(const DesktopInput &e);
-    // Pastas XDG de dados (XDG_DATA_HOME + XDG_DATA_DIRS + Flatpak).
+    // XDG data folders (XDG_DATA_HOME + XDG_DATA_DIRS + Flatpak).
     static QStringList defaultFolders();
 
 signals:

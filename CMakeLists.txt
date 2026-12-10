@@ -7,7 +7,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Quick DBus Network)
 qt_standard_project_setup(REQUIRES 6.8)
 
-# Todos os módulos QML gerados ficam juntos em build/qml.
+# All generated QML modules go together in build/qml.
 set(QT_QML_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/qml)
 
 option(LBLAUNCH_BUILD_TESTS "Compila os testes" ON)
@@ -16,9 +16,9 @@ option(LBLAUNCH_BUILD_SPIKES "Compila os testes de viabilidade (spikes/)" OFF)
 add_subdirectory(shell)
 add_subdirectory(browser)
 
-# TermChat (Serviço online): núcleo em C com projeto CMake próprio, compilado
-# à parte em build/termchat. Só com o libsodium-dev instalado; sem ele o Lobby
-# compila igual e o Serviço online aparece como indisponível.
+# TermChat (online service): C core with its own CMake project, built separately
+# in build/termchat. Only with libsodium-dev installed; without it Lobby builds
+# the same and the online service shows as unavailable.
 find_path(LBLAUNCH_SODIUM_H sodium.h)
 if(LBLAUNCH_SODIUM_H)
     include(ExternalProject)
@@ -30,14 +30,14 @@ if(LBLAUNCH_SODIUM_H)
         BUILD_ALWAYS ON)
     set(LBLAUNCH_TERMCHATD ${CMAKE_BINARY_DIR}/termchat/termchatd)
 else()
-    message(STATUS "libsodium-dev não encontrado: o TermChat (Serviço online) não será compilado")
+    message(STATUS "libsodium-dev not found: TermChat (online service) will not be built")
 endif()
 
 if(LBLAUNCH_BUILD_TESTS)
     enable_testing()
     add_subdirectory(tests)
     if(LBLAUNCH_SODIUM_H)
-        # Testes do próprio TermChat (sem rede; o tor_smoke roda à mão).
+        # TermChat's own tests (no network; tor_smoke is run by hand).
         add_test(NAME termchat COMMAND ${CMAKE_CTEST_COMMAND} --test-dir ${CMAKE_BINARY_DIR}/termchat --output-on-failure)
     endif()
 endif()
@@ -46,11 +46,12 @@ if(LBLAUNCH_BUILD_SPIKES)
     add_subdirectory(spikes/compositor)
 endif()
 
-# Sessão e dados (instalados pelos pacotes lblaunch-session e lblaunch-data).
+# Session and data (installed by the lblaunch-session and lblaunch-data
+# packages).
 include(GNUInstallDirs)
 install(PROGRAMS session/lblaunch-session DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES session/lblaunch.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/wayland-sessions)
-# Login automático no tty1 (opcional, ligado com "lblaunch-autologin ativar USUARIO").
+# Automatic login on tty1 (optional, turned on with "lblaunch-autologin enable USER").
 install(PROGRAMS session/lblaunch-autologin DESTINATION ${CMAKE_INSTALL_SBINDIR})
 install(FILES session/lblaunch-profile.sh DESTINATION ${CMAKE_INSTALL_SYSCONFDIR}/profile.d RENAME lblaunch.sh)
 install(DIRECTORY assets/ DESTINATION ${CMAKE_INSTALL_DATADIR}/lblaunch)

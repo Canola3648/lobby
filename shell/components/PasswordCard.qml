@@ -1,6 +1,6 @@
-// Cartão de senha (estilo do iOS): pedidos do polkit e a entrada no Serviço
-// online. Aparece por cima de qualquer tela; senha errada faz o cartão
-// balançar e limpa o campo (quem usa chama errou()).
+// Password card (iOS style): polkit requests and signing in to the online
+// service. Shows on top of any screen; a wrong password shakes the card and
+// clears the field (the caller calls failed()).
 import QtQuick
 import Lobby.Shell
 

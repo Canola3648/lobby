@@ -1,13 +1,14 @@
-// Gravacao: guarda sempre os últimos segundos da tela enquanto um software
-// está aberto e, ao segurar o botão de captura, salva os últimos 30 s em
-// vídeo (MP4) na pasta Vídeos do usuário (XDG).
+// Recording: always keeps the last seconds of the screen while a software is
+// open and, when the capture button is held, saves the last 30 s as video (MP4)
+// in the user's Videos folder (XDG).
 //
-// Como funciona: o wf-recorder captura a saída do cage (wlr-screencopy) e
-// codifica em H.264 (VAAPI na GPU quando há, senão x264 bem leve), mandando
-// MPEG-TS por um FIFO para o ffmpeg, que corta em pedaços de 2 s numa pasta
-// em XDG_RUNTIME_DIR (memória) e reaproveita os nomes em anel (~40 s). Salvar
-// junta os pedaços dos últimos 30 s sem recodificar (-c copy).
-// Sem o wf-recorder ou o ffmpeg, a gravação some e segurar o botão tira foto.
+// How it works: wf-recorder captures the cage output (wlr-screencopy) and
+// encodes it in H.264 (VAAPI on the GPU when available, otherwise a very light
+// x264), sending MPEG-TS through a FIFO to ffmpeg, which cuts it into 2 s
+// chunks in a folder in XDG_RUNTIME_DIR (memory) and reuses the names in a ring
+// (~40 s). Saving joins the chunks of the last 30 s without re-encoding (-c
+// copy). Without wf-recorder or ffmpeg, recording disappears and holding the
+// button takes a picture.
 #pragma once
 
 #include <QDateTime>
@@ -27,9 +28,9 @@ class Recording : public QObject
 
     // wf-recorder e ffmpeg instalados.
     Q_PROPERTY(bool isAvailable READ isAvailable CONSTANT)
-    // Quem usa liga e desliga (o Main: software aberto e opção ligada).
+    // The user turns it on and off (Main: software open and option on).
     Q_PROPERTY(bool isOn READ isOn WRITE setIsOn NOTIFY isOnChanged)
-    // A captura está rodando e já há pedaços para salvar.
+    // Capture is running and there are already chunks to save.
     Q_PROPERTY(bool recording READ recording NOTIFY recordingChanged)
     Q_PROPERTY(bool saving READ saving NOTIFY savingChanged)
 
@@ -49,11 +50,11 @@ public:
     bool recording() const { return m_recording; }
     bool saving() const { return m_saving; }
 
-    // Salva os últimos 30 s; "origem" entra no nome do arquivo, como nas fotos.
+    // Saves the last 30 s; "source" goes into the file name, as with pictures.
     Q_INVOKABLE bool saveClip(const QString &origin = QString());
 
     static QString folder();
-    // Miniatura do vídeo no cache (~/.cache/lblaunch/miniaturas/<nome>.jpg).
+    // Video thumbnail in the cache (~/.cache/lblaunch/thumbnails/<name>.jpg).
     static QString thumbnail(const QString &video);
 
 signals:
@@ -64,7 +65,8 @@ signals:
     void failed(const QString &message);
 
 private:
-    // Do melhor para o mais simples: se um modo falha logo ao abrir, tenta o próximo.
+    // From the best to the simplest: if a mode fails right after opening, try the
+    // next one.
     struct Mode { bool vaapi; bool audio; };
     QList<Mode> m_modes;
     int m_mode = 0;

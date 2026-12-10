@@ -1,5 +1,4 @@
 #include "settings.h"
-#include "i18n.h"
 
 #include <QDir>
 #include <QFile>
@@ -25,8 +24,8 @@ Settings::Settings(QObject *parent)
         { QStringLiteral("notifications/friends"), true },
         { QStringLiteral("notifications/online"), true },
         { QStringLiteral("notifications/sound"), true },
-        { QStringLiteral("profile/historyVisible"), trUi("Friends") },
-        { QStringLiteral("profile/onlineVisible"), trUi("All friends") },
+        { QStringLiteral("profile/historyVisible"), QStringLiteral("friends") },
+        { QStringLiteral("profile/onlineVisible"), QStringLiteral("friends") },
         { QStringLiteral("profile/notifyRequests"), true },
         { QStringLiteral("profile/notifyOnline"), true },
         { QStringLiteral("profile/notifyInvites"), true },
@@ -95,7 +94,7 @@ QString Settings::version() const
 
 QStringList Settings::errorsHistory(int max) const
 {
-    // Registro gravado pela entrada automática (/etc/profile.d/lblaunch.sh).
+    // Log written by the automatic entry (/etc/profile.d/lblaunch.sh).
     const QString base = QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation);
     QFile f(QDir(base.isEmpty() ? QDir::homePath() + QStringLiteral("/.local/state") : base)
                 .filePath(QStringLiteral("lblaunch/session.log")));

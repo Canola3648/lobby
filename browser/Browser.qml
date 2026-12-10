@@ -1,10 +1,10 @@
-// Janela do navegador: barra de endereço em cima, página no meio e dicas
-// embaixo. Com controle: cursor na tela (analógico esquerdo ou direcional),
-// confirmar clica, voltar (ou L) volta a página, R avança, analógico direito
-// rola, botão de cima abre o endereço, botão da esquerda recarrega, + abre o
-// menu (favoritos, bloqueio de anúncios, limpar dados). Campos de texto da
-// página usam o teclado virtual do shell. Teclado: Alt+←/→, F5, Ctrl+L,
-// Ctrl+D (favorito) e Esc.
+// Browser window: address bar at the top, page in the middle and hints at the
+// bottom. With a controller: on-screen cursor (left stick or D-pad), confirm
+// clicks, back (or L) goes back a page, R goes forward, the right stick
+// scrolls, the top button opens the address, the left button reloads, + opens
+// the menu (favorites, ad blocking, clear data). Text fields on the page use
+// the shell's virtual keyboard. Keyboard: Alt+←/→, F5, Ctrl+L, Ctrl+D
+// (favorite) and Esc.
 import QtQuick
 import QtQuick.Window
 import QtWebEngine
@@ -20,16 +20,16 @@ Window {
     property string initialAddress: ""
     property string initialNotice: ""
     readonly property url startPage: "qrc:/qt/qml/Lobby/Browser/start.html"
-    // Painel por cima da página: "" (nenhum), "menu", "favoritos" ou "limpar".
+    // Panel over the page: "" (none), "menu", "favorites" or "clear".
     property string panel: ""
     readonly property bool menuOpen: panel !== ""
     property int itemMenu: 0
     readonly property bool onStartPage: page.url.toString().startsWith("qrc:")
     readonly property bool favorite: !onStartPage && favorites.list && favorites.has(page.url.toString())
-    // Campo da página esperando o texto do teclado do shell.
+    // Page field waiting for the text from the shell keyboard.
     property bool editingField: false
     property bool sendAfter: false
-    // Escala: a interface foi desenhada para 1280×720.
+    // Scale: the interface was designed for 1280×720.
     readonly property real s: Math.min(width / 1280, height / 720)
 
     QtObject {
@@ -45,14 +45,14 @@ Window {
     Binding { target: controller; property: "isPaused"; value: shellKeyboard.isOpen }
     Binding { target: controller; property: "menuMode"; value: win.menuOpen }
 
-    // Zoom: as páginas são mostradas como numa tela de 1280×720 (no Full HD,
-    // 150%), para ler de longe; o menu aumenta ou diminui a partir daí.
+    // Zoom: pages are shown as on a 1280×720 screen (150% on Full HD), to read
+    // from a distance; the menu zooms in or out from there.
     property real zoomScale: 1.0
     readonly property real zoom: Math.max(0.5, Math.min(4, Math.max(1, win.s) * zoomScale))
     function applyZoom() { if (Math.abs(page.zoomFactor - zoom) > 0.001) page.zoomFactor = zoom }
     onZoomChanged: applyZoom()
 
-    // Aviso curto no canto (downloads, favoritos).
+    // Short notice in the corner (downloads, favorites).
     function notify(caption) { notice.caption = caption; notice.visible = true; noticeEnd.restart() }
     Component.onCompleted: if (initialNotice) notify(initialNotice)
 
@@ -60,14 +60,14 @@ Window {
     function toggleFavorite() {
         if (onStartPage) return
         const address = page.url.toString()
-        if (favorites.has(address)) { favorites.unregister(address); notify(qsTr("Removed from favorites.")) }
-        else { favorites.addFriend(page.title, address); notify(qsTr("Added to favorites.")) }
+        if (favorites.has(address)) { favorites.remove(address); notify(qsTr("Removed from favorites.")) }
+        else { favorites.add(page.title, address); notify(qsTr("Added to favorites.")) }
     }
 
-    // --- Bloqueio de anúncios -----------------------------------------------------
-    // A rede é filtrada no C++ (Bloqueador); aqui só o CSS que esconde os
-    // espaços dos anúncios: o geral entra em todas as páginas (script do
-    // perfil) e o de cada site, quando a página termina de carregar.
+    // --- Ad blocking --------------------------------------------------------------
+    // Network requests are filtered in C++ (Blocker); here only the CSS that hides
+    // the ad slots: the general one goes into every page (profile script) and the
+    // per-site one when the page finishes loading.
     function updateAdsCss() {
         profile.userScripts.clear()
         if (!blocker.isActive || !blocker.generalCss) return
@@ -92,7 +92,7 @@ Window {
         function onIsActiveChanged() { win.updateAdsCss(); page.reload() }
     }
 
-    // Favoritos na página inicial (lista de links que o cursor alcança).
+    // Favorites on the start page (a list of links the cursor can reach).
     function showFavoritesOnStartPage() {
         if (!onStartPage) return
         const texts = { lang: qsTr("en"), page: qsTr("Home page"), title: qsTr("Browser"), search: qsTr("Search"),
@@ -111,7 +111,8 @@ Window {
         const t = caption.trim()
         if (t === "") return ""
         if (/^[a-z]+:\/\//i.test(t)) return t
-        // "exemplo.com" ou "exemplo.com/caminho" sem espaços: endereço; o resto: pesquisa.
+        // "example.com" or "example.com/path" without spaces: an address; anything else: a
+        // search.
         if (!/\s/.test(t) && /^[^\/]+\.[a-z]{2,}(\/.*)?$/i.test(t)) return "https://" + t
         return "https://duckduckgo.com/?q=" + encodeURIComponent(t)
     }
@@ -121,7 +122,7 @@ Window {
         if (!shellKeyboard.request(qsTr("Enter an address or search."), page.url.toString().startsWith("qrc:") ? "" : page.url.toString(), false))
             addressBar.forceActiveFocus()
     }
-    // Depois de um clique do controle: se caiu num campo de texto, pede o texto ao shell.
+    // After a controller click: if it landed on a text field, ask the shell for the text.
     function showField() {
         page.runJavaScript(`(function () {
             var e = document.activeElement; if (!e) return null;
@@ -151,7 +152,7 @@ Window {
         })(${JSON.stringify(caption)}, ${sendAfter})`)
     }
 
-    // Itens do painel aberto: { nome, detalhe, acao, remover }.
+    // Items of the open panel: { name, detail, action, remove }.
     readonly property var menuOptions: panel === "favorites" ? favoritesOptions
                                     : panel === "clearAll" ? clearOptions : mainOptions
     readonly property var mainOptions: [
@@ -172,7 +173,7 @@ Window {
     readonly property var favoritesOptions: favorites.list.length === 0
         ? [{ name: qsTr("No favorites yet."), detail: "", action: () => {}, keep: true }]
         : favorites.list.map(f => ({ name: f.title, detail: f.address.replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, ""),
-                                      action: () => page.url = f.address, unregister: () => favorites.unregister(f.address) }))
+                                      action: () => page.url = f.address, remove: () => favorites.remove(f.address) }))
     readonly property var clearOptions: [
         { name: qsTr("Cancel"), action: () => {} },
         { name: qsTr("Delete the data"), action: () => navigationData.clearAndReopen(onStartPage ? "" : page.url.toString()) }
@@ -188,8 +189,8 @@ Window {
     }
     function removeItem(idx) {
         const o = menuOptions[idx]
-        if (!o || !o.unregister) return
-        o.unregister()
+        if (!o || !o.remove) return
+        o.remove()
         itemMenu = Math.max(0, Math.min(itemMenu, menuOptions.length - 1))
         notify(qsTr("Removed from favorites."))
     }
@@ -208,7 +209,8 @@ Window {
         function onTapped() { if (!win.menuOpen) Qt.callLater(win.showField) }
         function onBtn(name) {
             if (win.menuOpen) {
-                // Voltar: dos favoritos e do "limpar" volta ao menu; do menu, fecha.
+                // Back: from favorites and "clear" it returns to the menu; from the
+                // menu, it closes.
                 if (name === "back") win.panel === "menu" ? win.panel = "" : win.openPanel("menu")
                 else if (name === "plus") win.panel = ""
                 else if (name === "above") win.itemMenu = Math.max(0, win.itemMenu - 1)
@@ -217,7 +219,7 @@ Window {
                 else if (name === "left" && win.panel === "favorites") win.removeItem(win.itemMenu)
                 return
             }
-            // Vídeo em tela cheia: voltar sai da tela cheia.
+            // Full-screen video: back leaves full screen.
             if (name === "back" && page.isFullScreen) { page.triggerWebAction(WebEngineView.ExitFullScreen); return }
             if (name === "back" || name === "l") { if (page.canGoBack) page.goBack() }
             else if (name === "r") { if (page.canGoForward) page.goForward() }
@@ -226,7 +228,7 @@ Window {
             else if (name === "plus") win.openPanel("menu")
         }
     }
-    // Teclado físico.
+    // Physical keyboard.
     Shortcut { sequences: ["Alt+Left", StandardKey.Back]; onActivated: if (page.canGoBack) page.goBack() }
     Shortcut { sequences: ["Alt+Right", StandardKey.Forward]; onActivated: if (page.canGoForward) page.goForward() }
     Shortcut { sequences: ["F5", "Ctrl+R"]; onActivated: page.reload() }
@@ -239,13 +241,14 @@ Window {
 
     WebEngineProfile {
         id: profile
-        objectName: "profile" // o main liga aqui o bloqueador de anúncios
+        objectName: "profile" // main turns the ad blocker on here
         storageName: "lblaunch"
-        // Caminhos explícitos: "Limpar dados de navegação" apaga estas pastas.
+        // Explicit paths: "Clear browsing data" deletes these folders.
         persistentStoragePath: navigationData.dataFolder
         cachePath: navigationData.cacheFolder
         httpAcceptLanguage: "pt-BR,pt;q=0.9,en;q=0.6"
-        // Downloads vão para a pasta Downloads (XDG), que é o padrão do perfil.
+        // Downloads go to the Downloads folder (XDG), which is the profile
+        // default.
         onDownloadRequested: (download) => {
             download.accept()
             win.notify(qsTr("Downloading ") + download.downloadFileName + "…")
@@ -258,10 +261,11 @@ Window {
         }
     }
 
-    // --- Barra de endereço ------------------------------------------------------
+    // --- Address bar
+    // --------------------------------------------------------------
     Rectangle {
         id: barColor
-        // Some com o vídeo em tela cheia.
+        // Hidden during full-screen video.
         width: parent.width; height: page.isFullScreen ? 0 : 56 * win.s
         visible: height > 0
         color: colors.barColor
@@ -310,7 +314,8 @@ Window {
                 }
             }
         }
-        // Estrela: adiciona ou tira dos favoritos (mouse; no controle, pelo menu).
+        // Star: adds to or removes from favorites (mouse; with a controller,
+        // through the menu).
         Rectangle {
             anchors { right: parent.right; rightMargin: 16 * win.s; verticalCenter: parent.verticalCenter }
             width: 40 * win.s; height: width; radius: width / 2
@@ -334,9 +339,10 @@ Window {
         url: win.initialAddress ? win.address(win.initialAddress) : win.startPage
         settings.fullScreenSupportEnabled: true
         onFullScreenRequested: (currentRequest) => currentRequest.accept()
-        // Janelas novas (target=_blank) abrem na mesma aba.
+        // New windows (target=_blank) open in the same tab.
         onNewWindowRequested: (currentRequest) => page.url = currentRequest.requestedUrl
-        // O Chromium guarda o zoom por site: vale o do navegador em todos.
+        // Chromium stores the zoom per site: the browser's zoom applies to all
+        // of them.
         onUrlChanged: Qt.callLater(win.applyZoom)
         onLoadingChanged: (currentRequest) => {
             Qt.callLater(win.applyZoom)
@@ -379,8 +385,8 @@ Window {
         }
     }
 
-    // --- Cursor do controle -------------------------------------------------------
-    // Centrado no ponto do clique; contorno escuro para aparecer em página clara.
+    // --- Controller cursor --------------------------------------------------------
+    // Centered on the click point; dark outline so it shows on light pages.
     Item {
         z: 10
         visible: controller.showCursor && !win.menuOpen
@@ -408,7 +414,7 @@ Window {
         Timer { id: noticeEnd; interval: 4000; onTriggered: notice.visible = false }
     }
 
-    // --- Painel: menu (+), favoritos e confirmação de limpar ------------------------
+    // --- Panel: menu (+), favorites and clear confirmation ------------------------
     Rectangle {
         anchors { left: parent.left; right: parent.right; top: parent.top; bottom: hints.top }
         visible: win.menuOpen
@@ -422,7 +428,7 @@ Window {
             height: Math.min(parent.height - 32 * win.s,
                              (panelTitle.visible ? panelTitle.implicitHeight + 36 * win.s : 0) + win.menuOptions.length * 50 * win.s + 32 * win.s)
             color: "#3A3A40"
-            MouseArea { anchors.fill: parent } // clique no quadro não fecha
+            MouseArea { anchors.fill: parent } // clicking the frame does not close it
             Text {
                 id: panelTitle
                 visible: text !== ""

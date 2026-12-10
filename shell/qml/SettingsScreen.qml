@@ -1,8 +1,8 @@
-// Configurações do sistema (mockup: tela dividida). Menu com as 16 seções à
-// esquerda; as linhas da seção escolhida à direita. No menu, mover já mostra
-// a seção; Direita ou A entra nas linhas; Esquerda ou B volta ao menu; B no
-// menu volta para a Home. A Página do usuário usa a mesma tela, com outras
-// seções (titulo, comAvatar, prefixo).
+// System settings (mockup: split screen). Menu with the 16 sections on the
+// left; the rows of the chosen section on the right. In the menu, moving
+// already shows the section; Right or A enters the rows; Left or B goes back to
+// the menu; B in the menu goes back to Home. The User page uses the same
+// screen, with other sections (title, withAvatar, prefix).
 import QtQuick
 import Lobby.Shell
 
@@ -16,9 +16,10 @@ Item {
     signal testInput()
 
     property string title: qsTr("System Settings")
-    // Avatar do usuário no cabeçalho, no lugar do ícone de engrenagem.
+    // User avatar in the header, instead of the gear icon.
     property bool withAvatar: false
-    // Arquivo de cada seção: prefixo + Id com a primeira letra maiúscula + ".qml".
+    // File of each section: prefix + Id with the first letter in uppercase +
+    // ".qml".
     property string prefix: "sections/Section"
     property var sections: [
         { id: "support", name: qsTr("Support and safety") },
@@ -38,28 +39,29 @@ Item {
         { id: "controllers", name: qsTr("Controllers and sensors") },
         { id: "system", name: qsTr("System") }
     ]
-    // Divisória depois destas seções (mockup).
+    // Divider after these sections (mockup).
     property var dividers: [0, 4, 10, 13]
 
     property int sectionItem: 0
-    // Seção para abrir já de início (id), ex.: "usuarios".
+    // Section to open right away (id), e.g. "users".
     property string initialSection: ""
     readonly property string sectionId: sections[sectionItem].id
-    // true quando a seleção está nas linhas da direita.
+    // true when the selection is on the rows on the right.
     property bool inList: false
 
-    // Camadas por cima: painel de escolha, diálogo e subtela.
+    // Layers on top: choice panel, dialog and subscreen.
     property var panel: null      // { titulo, nota, opcoes, atual, aoEscolher }
     property var dialog: null     // { texto, textoOk, aoConfirmar }
-    // Subtelas empilhadas (ex.: Internet > Wi-Fi > senha). Os componentes
-    // ficam num array; o ListModel só cresce/encolhe no fim, sem recriar
-    // as páginas de baixo.
+    // Stacked subscreens (e.g. Internet > Wi-Fi > password). The components
+    // live in an array; the ListModel only grows/shrinks at the end, without
+    // recreating the pages below.
     property var subscreenComponents: []
     ListModel { id: stack }
     readonly property int subscreenCount: stack.count
     readonly property bool layerOpen: panel !== null || dialog !== null || stack.count > 0
 
-    // --- Ações que as seções usam -------------------------------------------
+    // --- Actions the sections use
+    // ---------------------------------------------
     function choose(title, options, current, onChooseAction, note) {
         panel = { title: title, note: note ?? "", options: options, current: current, onChooseAction: onChooseAction }
     }
@@ -68,8 +70,8 @@ Item {
     }
     function notify(caption) { dialog = { caption: caption, okText: "", onConfirmAction: null } }
     function openSubscreen(title, comp) {
-        // Reatribui (push num "var" pode mexer numa cópia); o Loader de cada
-        // subtela ignora o mesmo componente, então as de baixo não recarregam.
+        // Reassigns (push on a "var" may touch a copy); each subscreen's Loader
+        // ignores the same component, so the ones below do not reload.
         subscreenComponents = subscreenComponents.concat([comp])
         stack.append({ title: title })
     }
@@ -151,7 +153,8 @@ Item {
             flick.contentY = Math.min(Math.max(0, high), y + item.height + edgeMargin - flick.height)
     }
 
-    // --- Cabeçalho -----------------------------------------------------------
+    // --- Header
+    // ---------------------------------------------------------------
     Item {
         x: 28; width: parent.width - 56; height: 72
         Icon {
@@ -238,7 +241,8 @@ Item {
         }
     }
 
-    // --- Conteúdo da seção ---------------------------------------------------
+    // --- Section content
+    // ------------------------------------------------------
     Flickable {
         id: listFlick
         x: 290 + 40; y: 72; width: parent.width - x - 56; height: parent.height - 72 - 64

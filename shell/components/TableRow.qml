@@ -1,6 +1,6 @@
-// Linha de tabela só de leitura (Estado da conexão, Teste de conexão):
-// fundo alternado, rótulo à esquerda e, à direita, o valor, um ícone ou o
-// indicador de carregando (valor vazio com "carregando").
+// Read-only table row (Connection status, Connection test): alternating
+// background, label on the left and, on the right, the value, an icon or the
+// loading indicator (empty value with "loading").
 import QtQuick
 import Lobby.Shell
 
@@ -11,7 +11,7 @@ Rectangle {
     property url icon: ""
     property bool shaded: false
     property bool loading: false
-    // "titulo": a primeira linha de um bloco (texto maior e claro).
+    // "title": the first row of a block (larger, light text).
     property bool title: false
     width: parent ? parent.width : 600
     height: title ? 58 : 38
@@ -41,7 +41,7 @@ Rectangle {
         sourceSize: Qt.size(48, 40)
         source: row.icon
     }
-    // Carregando: oito traços girando.
+    // Loading: eight spinning dashes.
     Item {
         objectName: "loading"
         visible: row.loading

@@ -1,6 +1,6 @@
-// Contas: tornar o usuário administrador (com a senha do root, uma vez) e
-// trocar a senha. Roda su/passwd num pseudoterminal e responde às perguntas
-// de senha, sem guardar nada em disco.
+// Accounts: make the user an administrator (with the root password, once) and
+// change the password. Runs su/passwd in a pseudo-terminal and answers the
+// password prompts, without saving anything to disk.
 #pragma once
 
 #include <QObject>
@@ -28,12 +28,12 @@ public:
 
     bool busy() const { return m_pid > 0; }
 
-    // Resultado em terminou("administrador", ok, mensagem).
+    // Result in finished("administrator", ok, message).
     Q_INVOKABLE void makeAdmin(const QString &rootPassword);
-    // Resultado em terminou("senha", ok, mensagem).
+    // Result in finished("password", ok, message).
     Q_INVOKABLE void changePassword(const QString &current, const QString &newOne);
 
-    // Para testes: roda qualquer programa respondendo às perguntas com as senhas.
+    // For tests: runs any program answering the prompts with the passwords.
     void run(const QString &operation, const QStringList &command, const QStringList &passwords);
 
 signals:

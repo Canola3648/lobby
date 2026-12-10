@@ -1,6 +1,6 @@
-// Menu rápido: aparece ao segurar o Home, em qualquer tela (também por cima
-// do jogo). Hora e bateria no topo; modo repouso, brilho, volume, perfil
-// de desempenho (quando o sistema tem) e modo avião. B, Home ou clicar fora fecha (o Home é tratado no Main).
+// Quick menu: shows when holding Home, on any screen (also on top of the game). Time and battery at
+// the top; sleep mode, brightness, volume, performance profile (when the system has it) and
+// airplane mode. B, Home or clicking outside closes it (Home is handled in Main).
 import QtQuick
 import Lobby.Shell
 
@@ -30,11 +30,11 @@ Item {
         target: Input
         enabled: !Input.cardOpen && !Keyboard.isOpen
         function onActionFired(action) {
-            if (action === Input.Back) menu.close()  // o Home fica com o Main
+            if (action === Input.Back) menu.close()  // Home stays with Main
         }
     }
 
-    // Véu: clicar fora fecha.
+    // Veil: clicking outside closes it.
     Rectangle {
         anchors.fill: parent
         color: Theme.veil
@@ -94,7 +94,7 @@ Item {
                 value: Audio.volume
                 onChange: (v) => Audio.setVolume(v)
             }
-            // Perfil de energia (power-profiles-daemon): A passa para o próximo.
+            // Power profile (power-profiles-daemon): A moves to the next one.
             SettingRow {
                 objectName: "quick_performance"
                 visible: Performance.isAvailable

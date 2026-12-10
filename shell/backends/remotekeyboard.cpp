@@ -22,7 +22,7 @@ RemoteKeyboard *RemoteKeyboard::create(QQmlEngine *, QJSEngine *)
     return t;
 }
 
-bool RemoteKeyboard::registerItem()
+bool RemoteKeyboard::registerService()
 {
     QDBusConnection session = QDBusConnection::sessionBus();
     if (!session.isConnected())

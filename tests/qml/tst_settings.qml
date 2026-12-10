@@ -1,5 +1,5 @@
-// Configurações: menu de seções, entrar e sair das linhas, sim/não, painel de
-// escolha, diálogo, subtela, tema e voltar para a Home.
+// Settings: section menu, entering and leaving the rows, yes/no, choice panel,
+// dialog, subscreen, theme and going back to Home.
 import QtQuick
 import QtTest
 import Lobby.Shell
@@ -15,7 +15,7 @@ Item {
     }
 
     TestCase {
-        name: "Configuracoes"
+        name: "Settings"
         when: windowShown
 
         function init() { Settings.restoreDefaults() }
@@ -44,18 +44,18 @@ Item {
             compare(t.sectionId, "airplane")
             Input.trigger(Input.Up)
             compare(t.sectionId, "support")
-            // Direita entra nas linhas; Esquerda volta ao menu.
+            // Right enters the rows; Left goes back to the menu.
             Input.trigger(Input.Right)
             verify(t.inList)
             compare(FocusEngine.current.objectName, "row_health")
             Input.trigger(Input.Down)
             compare(FocusEngine.current.objectName, "row_errors")
-            Input.trigger(Input.Down) // última linha: não sai da lista
+            Input.trigger(Input.Down) // last row: does not leave the list
             compare(FocusEngine.current.objectName, "row_errors")
             Input.trigger(Input.Left)
             verify(!t.inList)
             compare(FocusEngine.current.objectName, "section_support")
-            // B nas linhas volta ao menu; B no menu sai.
+            // B on the rows goes back to the menu; B on the menu leaves.
             Input.trigger(Input.Confirm)
             verify(t.inList)
             Input.trigger(Input.Back)
@@ -90,7 +90,7 @@ Item {
             tryVerify(() => findChild(t, "choicePanel") !== null)
             tryVerify(() => FocusEngine.current && FocusEngine.current.objectName === "option_3")
             capture(t, "panel")
-            // B fecha sem mudar e devolve a seleção.
+            // B closes without changing and gives the selection back.
             Input.trigger(Input.Back)
             tryVerify(() => findChild(t, "choicePanel") === null)
             compare(FocusEngine.current, row)
@@ -107,7 +107,7 @@ Item {
         }
 
         function test_restoreDialog() {
-            Settings.set("theme", "isLight")
+            Settings.set("theme", "light")
             const t = create()
             goToSection(t, "system")
             capture(t, "system")
@@ -115,7 +115,7 @@ Item {
             while (FocusEngine.current.objectName !== "row_restore") Input.trigger(Input.Down)
             Input.trigger(Input.Confirm)
             tryVerify(() => findChild(t, "confirmationDialog") !== null)
-            // Começa no Cancelar.
+            // Starts on Cancel.
             tryVerify(() => FocusEngine.current && FocusEngine.current.objectName === "cancelButton")
             Input.trigger(Input.Confirm)
             tryVerify(() => findChild(t, "confirmationDialog") === null)
@@ -153,7 +153,7 @@ Item {
             tryVerify(() => findChild(t, "subscreen") !== null)
             tryVerify(() => FocusEngine.current && FocusEngine.current.objectName === "row_layout")
             compare(FocusEngine.current.value, "Automatic")
-            // Escolher "Botão da direita" dentro da subtela.
+            // Choose "Right button" inside the subscreen.
             Input.trigger(Input.Confirm)
             tryVerify(() => findChild(t, "choicePanel") !== null)
             tryVerify(() => FocusEngine.current && FocusEngine.current.objectName === "option_0")
@@ -162,7 +162,7 @@ Item {
             Input.trigger(Input.Confirm)
             tryVerify(() => findChild(t, "choicePanel") === null)
             compare(Settings.value("controllers/layout"), 2)
-            // B do painel não fecha a subtela; o B seguinte sim.
+            // B on the panel does not close the subscreen; the next B does.
             compare(FocusEngine.current.objectName, "row_layout")
             capture(t, "subscreen")
             Input.trigger(Input.Back)
@@ -189,7 +189,7 @@ Item {
             verify(info)
             verify(["Wired connection", "Wi-Fi connection", "Not connected"].indexOf(info.value) >= 0)
             capture(t, "internet")
-            // Testar conexão (valores falsos, sem rede): indicador, depois a tabela cheia.
+            // Test connection (fake values, no network): indicator, then the full table.
             Input.trigger(Input.Right)
             Input.trigger(Input.Down)
             compare(FocusEngine.current.objectName, "row_test")
@@ -205,7 +205,7 @@ Item {
             capture(t, "internet-teste")
             Input.trigger(Input.Back)
             tryCompare(t, "subscreenCount", 0)
-            // Configurações de internet: a linha do cabo está sempre lá.
+            // Internet settings: the cable row is always there.
             Input.trigger(Input.Up)
             Input.trigger(Input.Confirm)
             tryCompare(t, "subscreenCount", 1)
@@ -267,7 +267,7 @@ Item {
             Input.trigger(Input.Left)
             Input.trigger(Input.Left)
             compare(l.value, 45)
-            compare(FocusEngine.current, l) // não saiu da linha
+            compare(FocusEngine.current, l) // did not leave the row
         }
     }
 }

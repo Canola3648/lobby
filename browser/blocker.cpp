@@ -23,8 +23,8 @@ constexpr List lists[] = {
     { "easylistportuguese.txt", "https://easylist-downloads.adblockplus.org/easylistportuguese.txt" },
     { "easyprivacy.txt", "https://easylist.to/easylist/easyprivacy.txt" },
 };
-constexpr qint64 validityMs = 4LL * 24 * 3600 * 1000; // as listas pedem 4 dias
-// Enquanto as listas não chegam (primeira vez sem rede): os maiores.
+constexpr qint64 validityMs = 4LL * 24 * 3600 * 1000; // the lists ask for 4 days
+// Until the lists arrive (first run without network): the biggest ones.
 constexpr const char *basicDomains[] = {
     "doubleclick.net", "googlesyndication.com", "googleadservices.com", "adservice.google.com",
     "googletagservices.com", "pagead2.googlesyndication.com", "adnxs.com", "criteo.com", "criteo.net",
@@ -38,14 +38,14 @@ QSettings setting()
     return QSettings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("lblaunch"), QStringLiteral("lblaunch-browser"));
 }
 
-// "exemplo.com.br" para "a.b.exemplo.com.br": o bastante para saber se o
-// pedido vem do mesmo site (sem a lista completa de sufixos públicos).
+// "example.com.br" for "a.b.example.com.br": enough to tell whether a request
+// comes from the same site (without the full public suffix list).
 QString siteOf(const QString &host)
 {
     const QStringList parts = host.split(u'.', Qt::SkipEmptyParts);
     if (parts.size() <= 2)
         return host;
-    // Segundo nível curto (com.br, co.uk, gov.br...): pega três partes.
+    // Short second level (com.br, co.uk, gov.br...): takes three parts.
     const bool shortForm = parts.at(parts.size() - 2).size() <= 3 && parts.last().size() == 2;
     return parts.mid(parts.size() - (shortForm ? 3 : 2)).join(u'.');
 }
@@ -65,7 +65,7 @@ bool containsSuffix(const QSet<QString> &set, const QString &host)
     }
 }
 
-// Domínio de uma regra "||dominio^" (ou "||dominio^$opcoes"); vazio se a regra tiver caminho.
+// Domain of a "||domain^" rule (or "||domain^$options"); empty if the rule has a path.
 QString ruleDomain(QStringView body, QStringView &options)
 {
     const qsizetype dollar = body.indexOf(u'$');
@@ -89,7 +89,8 @@ Blocker::Blocker(QObject *parent)
     for (const char *d : basicDomains)
         basic->lock.insert(QString::fromLatin1(d));
     m_rules = basic;
-    // Depois de abrir a janela: ler e compilar as listas não atrasa a página inicial.
+    // After the window opens: reading and compiling the lists does not delay the
+    // start page.
     QTimer::singleShot(0, this, &Blocker::load);
 }
 
@@ -165,8 +166,8 @@ void Blocker::readList(const QString &caption, Rules &r)
                 r.third_party.insert(d);
             continue;
         }
-        // Esconder elementos: "##seletor" ou "a.com,b.com##seletor" (sem
-        // exceções "#@#", sintaxe estendida "#?#"/"#$#" nem "~site").
+        // Hiding elements: "##selector" or "a.com,b.com##selector" (no "#@#"
+        // exceptions, no extended "#?#"/"#$#" syntax and no "~site").
         const qsizetype mark = row.indexOf(u"##");
         if (mark < 0)
             continue;
@@ -198,7 +199,7 @@ void Blocker::interceptRequest(QWebEngineUrlRequestInfo &info)
 {
     if (!m_isActive)
         return;
-    // A página que a pessoa abriu nunca é bloqueada, só o que vem dentro dela.
+    // The page the person opened is never blocked, only what comes inside it.
     if (info.resourceType() == QWebEngineUrlRequestInfo::ResourceTypeMainFrame)
         return;
     const QUrl url = info.requestUrl();
@@ -214,7 +215,8 @@ void Blocker::interceptRequest(QWebEngineUrlRequestInfo &info)
 
 void Blocker::load()
 {
-    // Lê e compila numa thread à parte; troca as regras de uma vez no fim.
+    // Reads and compiles in a separate thread; swaps the rules at once at the
+    // end.
     QStringList files;
     for (const List &l : lists)
         files << folder() + u'/' + QString::fromLatin1(l.file);
@@ -227,7 +229,8 @@ void Blocker::load()
             if (f.open(QIODevice::ReadOnly))
                 readList(QString::fromUtf8(f.readAll()), *r);
         }
-        // Uma regra CSS por seletor: um seletor inválido não derruba os outros.
+        // One CSS rule per selector: an invalid selector does not break the
+        // others.
         QString css;
         css.reserve(r->generalSelectors.size() * 48);
         for (const QString &s : std::as_const(r->generalSelectors))
@@ -240,7 +243,8 @@ void Blocker::load()
         }, Qt::QueuedConnection);
     });
     connect(work, &QThread::finished, work, &QObject::deleteLater);
-    // Na primeira leitura, confere se as listas venceram (depois, a cada 6 h).
+    // On the first read, checks whether the lists expired (afterwards, every 6
+    // h).
     if (!m_checked) {
         m_checked = true;
         connect(work, &QThread::finished, this, &Blocker::downloadIfExpired);
@@ -272,7 +276,7 @@ void Blocker::downloadIfExpired()
         connect(response, &QNetworkReply::finished, this, [this, response, path] {
             response->deleteLater();
             const QByteArray savedData = response->readAll();
-            // Só troca o arquivo se veio uma lista de verdade.
+            // Only replaces the file if a real list came in.
             if (response->error() == QNetworkReply::NoError && savedData.startsWith("[Adblock")) {
                 QSaveFile f(path);
                 if (f.open(QIODevice::WriteOnly)) {
@@ -282,7 +286,7 @@ void Blocker::downloadIfExpired()
                 }
             }
             if (--m_downloading == 0 && (m_downloadedAny || response->error() == QNetworkReply::NoError))
-                load(); // recompila com as listas novas
+                load(); // recompiles with the new lists
         });
     }
 }

@@ -1,4 +1,4 @@
-// Tela de bloqueio: Continuar, três toques no mesmo botão e Voltar.
+// Lock screen: Continue, three presses on the same button and Back.
 import QtQuick
 import QtTest
 import Lobby.Shell
@@ -10,7 +10,7 @@ Item {
     Component { id: lockComponent; LockScreen {} }
 
     TestCase {
-        name: "Bloqueio"
+        name: "Lock"
         when: windowShown
 
         function create() {
@@ -28,7 +28,7 @@ Item {
             Input.trigger(Input.ActionX)
             Input.trigger(Input.ActionX)
             compare(t.touches, 2)
-            Input.trigger(Input.Confirm) // outro botão recomeça a contagem
+            Input.trigger(Input.Confirm) // another button restarts the count
             compare(t.touches, 1)
             Input.trigger(Input.Confirm)
             Input.trigger(Input.Confirm)

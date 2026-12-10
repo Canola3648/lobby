@@ -19,11 +19,11 @@ bool descendsFrom(const QQuickItem *item, const QQuickItem *ancestor)
     return false;
 }
 
-// Pontuação de um candidato na direção pedida; menor é melhor, <0 = fora.
-// Para os lados, só vale quem está na mesma "faixa"; para cima/baixo,
-// itens na mesma faixa (que se sobrepõem no eixo perpendicular) sempre
-// ganham dos de fora dela. Dentro disso, distância no eixo principal +
-// 2x o desalinhamento no eixo perpendicular.
+// Score of a candidate in the requested direction; lower is better, <0 = out.
+// Sideways, only items in the same "lane" count; up/down, items in the same
+// lane (overlapping on the perpendicular axis) always beat those outside it.
+// Within that, distance on the main axis + 2x the misalignment on the
+// perpendicular axis.
 double score(const QRectF &from, const QRectF &to, Input::Action dir)
 {
     const QPointF cFrom = from.center(), cTo = to.center();
@@ -52,10 +52,10 @@ double score(const QRectF &from, const QRectF &to, Input::Action dir)
     default:
         return -1;
     }
-    // Desempate pelo centro, para preferir o item mais alinhado.
+    // Tie-break by the center, to prefer the most aligned item.
     const bool horizontal = dir == Input::Right || dir == Input::Left;
     const double centerDeviation = horizontal ? std::abs(cTo.y() - cFrom.y()) : std::abs(cTo.x() - cFrom.x());
-    // Para os lados, só dentro da faixa (não pula para a linha de cima/baixo).
+    // Sideways, only within the lane (does not jump to the row above/below).
     if (horizontal && perpendicular > 0)
         return -1;
     const double outOfRange = perpendicular > 0 ? 1e6 : 0;

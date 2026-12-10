@@ -38,8 +38,8 @@ bool nmRunning()
     return i && i->isServiceRegistered(service).value();
 }
 
-// Chamadas montadas à mão (sem QDBusInterface, que faz introspecção
-// bloqueante) e com timeout curto, para nunca travar a interface.
+// Calls built by hand (no QDBusInterface, which does blocking introspection)
+// and with a short timeout, so the interface never freezes.
 QDBusMessage message(const QString &path, const QString &iface, const QString &method, const QVariantList &args = {})
 {
     auto m = QDBusMessage::createMethodCall(service, path, iface, method);
@@ -75,7 +75,7 @@ ConfigNM setting(const QString &connection)
     return r.isValid() ? r.value() : ConfigNM();
 }
 
-// Motivos de falha mais comuns (NMActiveConnectionStateReason).
+// Most common failure reasons (NMActiveConnectionStateReason).
 QString reasonText(uint reason)
 {
     switch (reason) {
@@ -130,7 +130,7 @@ QString Networks::describeSecurity(uint flags, uint wpa, uint rsn, bool *support
         caption = QStringLiteral("WPA-PSK");
     else if ((rsn | wpa) & 0x200) {
         caption = QStringLiteral("WPA2-Enterprise");
-        ok = false; // pede usuário e certificado: fora do Lobby por enquanto
+        ok = false; // asks for a user and a certificate: outside Lobby for now
     } else if (rsn & 0x800)
         caption = QStringLiteral("OWE");
     else if (flags & 0x1)
@@ -187,7 +187,7 @@ void Networks::refresh()
     QVariantMap details;
     QString security;
     if (!device.isEmpty()) {
-        // Redes salvas, pelo nome (e se têm senha).
+        // Saved networks, by name (and whether they have a password).
         QSet<QByteArray> saved;
         QList<QPair<QByteArray, bool>> savedInOrder;
         for (const auto &c : paths(configPath, ifaceConfig, QStringLiteral("ListConnections"))) {
@@ -201,7 +201,7 @@ void Networks::refresh()
             savedInOrder.append({ ssid, cfg.contains(QStringLiteral("802-11-wireless-security")) });
         }
         const QString isActive = prop(device, ifaceWifi, QStringLiteral("ActiveAccessPoint")).value<QDBusObjectPath>().path();
-        QHash<QString, QVariantMap> byName; // um item por nome, o de sinal mais forte
+        QHash<QString, QVariantMap> byName; // one item per name, the one with the strongest signal
         for (const auto &ap : paths(device, ifaceWifi, QStringLiteral("GetAllAccessPoints"))) {
             const QByteArray rawSsid = prop(ap.path(), ifaceAp, QStringLiteral("Ssid")).toByteArray();
             const QString ssid = QString::fromUtf8(rawSsid);
@@ -230,7 +230,7 @@ void Networks::refresh()
                               { QStringLiteral("supported"), supported } };
         }
         QList<QVariantMap> sorted = byName.values();
-        // Conectada primeiro, depois salvas, depois pelo sinal.
+        // Connected first, then saved, then by signal.
         std::sort(sorted.begin(), sorted.end(), [](const QVariantMap &a, const QVariantMap &b) {
             const auto key = [](const QVariantMap &m) {
                 return std::make_tuple(!m.value(QStringLiteral("connected")).toBool(), !m.value(QStringLiteral("saved")).toBool(),
@@ -246,7 +246,7 @@ void Networks::refresh()
                 savedNetworks.append(r);
             }
         }
-        // Salvas fora do alcance, depois das que estão perto.
+        // Saved ones out of range, after the ones nearby.
         for (const auto &[rawSsid, secured] : std::as_const(savedInOrder)) {
             const QString ssid = QString::fromUtf8(rawSsid);
             if (byName.contains(ssid))
@@ -273,7 +273,7 @@ void Networks::search()
     if (m_device.isEmpty())
         return;
     systemBus().asyncCall(message(m_device, ifaceWifi, QStringLiteral("RequestScan"), { QVariantMap() }));
-    // A lista nova chega alguns segundos depois.
+    // The new list arrives a few seconds later.
     QTimer::singleShot(4000, this, &Networks::refresh);
 }
 
@@ -295,7 +295,7 @@ void Networks::connectTo(const QString &ssid, const QString &password)
                                                   { QVariant::fromValue(QDBusObjectPath(saved)), QVariant::fromValue(QDBusObjectPath(m_device)),
                                                     QVariant::fromValue(QDBusObjectPath(QStringLiteral("/"))) }), 30000);
     } else {
-        if (!saved.isEmpty()) { // senha nova para uma rede salva: recria
+        if (!saved.isEmpty()) { // new password for a saved network: recreate it
             call(saved, connectionIface, QStringLiteral("Delete"));
         }
         ConfigNM cfg;
@@ -331,7 +331,7 @@ void Networks::connectTo(const QString &ssid, const QString &password)
         const auto args = r.arguments();
         m_activation = args.value(args.size() > 1 ? 1 : 0).value<QDBusObjectPath>().path();
         systemBus().connect(service, m_activation, activeIface, QStringLiteral("StateChanged"), this, SLOT(activationState(uint, uint)));
-        // Se já estava ativa ou terminou antes do sinal chegar.
+        // If it was already active or finished before the signal arrived.
         const uint currentState = prop(m_activation, activeIface, QStringLiteral("State")).toUInt();
         if (currentState == 2 || currentState >= 3)
             activationState(currentState, 0);

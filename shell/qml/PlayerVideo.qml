@@ -1,7 +1,7 @@
-// Player de vídeo do visualizador da Galeria (QtMultimedia, backend FFmpeg).
-// Fica num arquivo próprio, carregado por Loader: sem o módulo
-// qml6-module-qtmultimedia, só o vídeo deixa de tocar e o resto da Galeria segue.
-// A = tocar/pausar (no fim, recomeça); esquerda/direita = voltar/avançar 5 s.
+// Video player of the Gallery viewer (QtMultimedia, FFmpeg backend). In its own
+// file, loaded by a Loader: without the qml6-module-qtmultimedia module, only the
+// video stops playing and the rest of the Gallery goes on. A = play/pause (at the
+// end, restarts); left/right = back/forward 5 s.
 import QtQuick
 import QtMultimedia
 import Lobby.Shell
@@ -10,9 +10,9 @@ Item {
     id: player
     objectName: "playerVideo"
     property url source
-    // Último quadro (a miniatura da Galeria): fica na tela quando o vídeo acaba.
+    // Last frame (the Gallery thumbnail): stays on screen when the video ends.
     property url cover
-    // A tela que contém o player está visível (fora dela, pausa).
+    // The screen holding the player is visible (outside it, pauses).
     property bool isActive: true
 
     readonly property bool playing: media.playbackState === MediaPlayer.PlayingState
@@ -59,14 +59,14 @@ Item {
         asynchronous: true
         cache: false
     }
-    // Clique (ou toque) no vídeo: tocar/pausar.
+    // Click (or tap) on the video: play/pause.
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.LeftButton
         onClicked: player.toggle()
     }
 
-    // Ícone grande no meio quando pausado ou no fim.
+    // Big icon in the middle when paused or at the end.
     Rectangle {
         anchors.centerIn: parent
         width: 96; height: 96; radius: 48
@@ -86,7 +86,7 @@ Item {
         return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0")
     }
 
-    // Barra de tempo: aparece ao mexer e some 3 s depois enquanto toca.
+    // Time bar: shows when moving and hides 3 s later while playing.
     Item {
         id: barColor
         objectName: "videoBar"
@@ -132,7 +132,8 @@ Item {
                 width: 14; height: 14; radius: 7
                 color: "white"
             }
-            // Clicar ou arrastar na barra (mouse ou toque) vai para o ponto.
+            // Clicking or dragging on the bar (mouse or touch) jumps to that
+            // point.
             MouseArea {
                 anchors.fill: parent
                 anchors.margins: -8

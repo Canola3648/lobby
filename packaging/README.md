@@ -1,1 +1,1 @@
-# Repositório apt (fase 8). Os pacotes .deb são gerados de debian/ com scripts/empacotar.sh.
+# apt repository (phase 8). The .deb packages are built from debian/ with scripts/package.sh.

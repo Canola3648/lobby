@@ -1,7 +1,7 @@
-// Linha de configuração genérica (mockup: lista à direita das Configurações).
-// Mostra o rótulo, o valor na cor de destaque e, abaixo, uma nota opcional.
-// O que a linha faz (sim/não, escolha, link, diálogo) fica com quem a usa,
-// pelo sinal "confirmado".
+// Generic settings row (mockup: list on the right of Settings). Shows the
+// label, the value in the accent color and, below, an optional note. What the
+// row does (yes/no, choice, link, dialog) is up to the caller, through the
+// "confirmed" signal.
 import QtQuick
 import Lobby.Shell
 
@@ -10,9 +10,9 @@ FocusableArea {
     property string label: ""
     property string value: ""
     property string note: ""
-    // Tamanhos: "lista" (Configurações, 17 px) ou "subtela" (páginas de 920 px, 19 px).
+    // Sizes: "list" (Settings, 17 px) or "subscreen" (920 px pages, 19 px).
     property string rowStyle: "list"
-    // Conteúdo extra à direita (ex.: ícone do usuário).
+    // Extra content on the right (e.g. the user icon).
     default property alias extra: rightArea.data
 
     readonly property bool large: rowStyle === "subscreen"

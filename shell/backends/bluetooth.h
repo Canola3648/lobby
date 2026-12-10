@@ -1,7 +1,7 @@
-// Bluetooth: adaptador e dispositivos pelo BlueZ (fones, caixas de som,
-// controles). Registra um agente simples que aceita o pareamento sem
-// código, que é o caso de fones e controles. Sem adaptador, "disponivel"
-// fica false.
+// Bluetooth: adapter and devices through BlueZ (headphones, speakers,
+// controllers). Registers a simple agent that accepts pairing without a code,
+// which is the case for headphones and controllers. Without an adapter,
+// "available" stays false.
 #pragma once
 
 #include <QObject>
@@ -41,14 +41,14 @@ public:
     Q_INVOKABLE void turnOn(bool isOn);
     Q_INVOKABLE void search();
     Q_INVOKABLE void stopSearching();
-    // Pareia (se preciso), marca como confiável e conecta.
+    // Pairs (if needed), marks as trusted and connects.
     Q_INVOKABLE void connectTo(const QString &path);
     Q_INVOKABLE void disconnectFrom(const QString &path);
     Q_INVOKABLE void forget(const QString &path);
-    // Esquece todos os controles pareados (Dessincronizar controles).
+    // Forgets all paired controllers (Disconnect controllers).
     Q_INVOKABLE int forgetControllers();
 
-    // Para os testes: tipo pelo ícone e pela classe do BlueZ.
+    // For the tests: type by the BlueZ icon and class.
     static QString deviceType(const QString &icon, uint kind);
 
 signals:

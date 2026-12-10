@@ -1,4 +1,5 @@
-// Teclado virtual: abre com controle, digita, apaga, espaço, OK e cancelar.
+// Virtual keyboard: opens with a controller, types, deletes, space, OK and
+// cancel.
 import QtQuick
 import QtTest
 import Lobby.Shell
@@ -34,17 +35,17 @@ Item {
             compare(keyboard().caption, "Maoua")
             Input.trigger(Input.Back) // B apaga
             compare(keyboard().caption, "Maou")
-            Input.trigger(Input.LeftStick) // maiúscula
+            Input.trigger(Input.LeftStick) // uppercase
             Input.trigger(Input.Confirm)
             compare(keyboard().caption, "MaouA")
-            Input.trigger(Input.ActionY) // espaço
-            Input.trigger(Input.ActionY) // passou do limite
+            Input.trigger(Input.ActionY) // space
+            Input.trigger(Input.ActionY) // past the limit
             compare(keyboard().caption, "MaouA ")
             verify(keyboard().notice.indexOf("Limit") === 0)
             Input.trigger(Input.Plus) // OK
             verify(!Keyboard.isOpen)
             compare(field.caption, "MaouA ")
-            // A seleção volta para o campo.
+            // The selection goes back to the field.
             compare(FocusEngine.current, field)
         }
 

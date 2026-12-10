@@ -1,8 +1,8 @@
-# lblaunch-browser: navegador em processo próprio (QtWebEngine). Só é compilado
-# quando o QtWebEngine está instalado (pacote qt6-webengine-dev).
+# lblaunch-browser: browser in its own process (QtWebEngine). Only built when
+# QtWebEngine is installed (package qt6-webengine-dev).
 find_package(Qt6 6.8 QUIET COMPONENTS WebEngineQuick Network)
 if(NOT Qt6WebEngineQuick_FOUND)
-    message(STATUS "QtWebEngine não encontrado: lblaunch-browser não será compilado")
+    message(STATUS "QtWebEngine not found: lblaunch-browser will not be built")
     return()
 endif()
 find_package(SDL2 REQUIRED CONFIG)

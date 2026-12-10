@@ -1,4 +1,4 @@
-// Motor de foco: navegação espacial numa grade, itens invisíveis e escopo.
+// Focus engine: spatial navigation in a grid, invisible items and scope.
 import QtQuick
 import QtTest
 import Lobby.Shell
@@ -7,7 +7,7 @@ Item {
     id: root
     width: 800; height: 600
 
-    // Grade 3x3 de 100x100 com espaço de 20.
+    // 3x3 grid of 100x100 with a 20 gap.
     Repeater {
         id: grid
         model: 9
@@ -20,7 +20,7 @@ Item {
         }
     }
 
-    // Item à direita, desalinhado: só deve ser alcançado pela linha mais próxima.
+    // Item on the right, misaligned: should only be reached from the closest row.
     FocusableArea { id: far; x: 600; y: 260; width: 100; height: 100 }
 
     Item {
@@ -30,7 +30,7 @@ Item {
     }
 
     TestCase {
-        name: "MotorFoco"
+        name: "FocusEngine"
         when: windowShown
 
         function a(i) { return grid.itemAt(i) }
@@ -65,9 +65,9 @@ Item {
         }
 
         function test_sidesOnlyInSameRow() {
-            FocusEngine.select(a(5)) // linha do meio: "distante" está fora da faixa
+            FocusEngine.select(a(5)) // middle row: "distant" is outside the lane
             verify(!FocusEngine.moveFocus(Input.Right))
-            FocusEngine.select(a(8)) // última linha: mesma faixa
+            FocusEngine.select(a(8)) // last row: same lane
             verify(FocusEngine.moveFocus(Input.Right)); compare(FocusEngine.current, far)
         }
 
@@ -82,7 +82,7 @@ Item {
             FocusEngine.scope = dialog
             compare(FocusEngine.current, d0)
             verify(FocusEngine.moveFocus(Input.Right)); compare(FocusEngine.current, d1)
-            verify(!FocusEngine.moveFocus(Input.Up)) // a grade fica fora do escopo
+            verify(!FocusEngine.moveFocus(Input.Up)) // the grid is outside the scope
         }
 
         function test_keyboardAndConfirm() {

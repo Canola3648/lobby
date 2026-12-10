@@ -1,9 +1,9 @@
-// Desempenho: perfis de energia pelo power-profiles-daemon (ou tuned-ppd,
-// que fala a mesma interface): Economia, Equilibrado e Desempenho. Existe
-// em x64 e ARM64; sem o serviço, a opção some (regra 2 do projeto).
-// D-Bus do sistema: org.freedesktop.UPower.PowerProfiles (e o nome antigo
-// net.hadess.PowerProfiles). Trocar o perfil pode passar pelo polkit, que
-// tem o agente neste mesmo processo: por isso tudo é assíncrono.
+// Performance: power profiles through power-profiles-daemon (or tuned-ppd,
+// which speaks the same interface): Power saver, Balanced and Performance.
+// Exists on x64 and ARM64; without the service, the option disappears (project
+// rule 2). System D-Bus: org.freedesktop.UPower.PowerProfiles (and the old name
+// net.hadess.PowerProfiles). Changing the profile may go through polkit, which
+// has its agent in this same process: that is why everything is asynchronous.
 #pragma once
 
 #include <QDBusConnection>
@@ -22,13 +22,13 @@ class Performance : public QObject
     QML_SINGLETON
 
     Q_PROPERTY(bool isAvailable READ isAvailable NOTIFY changed)
-    // "power-saver", "balanced" ou "performance".
+    // "power-saver", "balanced" or "performance".
     Q_PROPERTY(QString profile READ profile NOTIFY changed)
     Q_PROPERTY(QString profileName READ profileName NOTIFY changed)
     Q_PROPERTY(QStringList profiles READ profiles NOTIFY changed)
 
 public:
-    // barramento: o do sistema; os testes passam o da sessão com um serviço falso.
+    // bus: the system one; the tests pass the session one with a fake service.
     Performance(const QDBusConnection &bus, QObject *parent);
     static Performance *instance();
     static Performance *create(QQmlEngine *, QJSEngine *);
@@ -40,7 +40,8 @@ public:
 
     Q_INVOKABLE static QString name(const QString &profile);
     Q_INVOKABLE void set(const QString &profile);
-    // O próximo da lista (Economia → Equilibrado → Desempenho → Economia).
+    // The next one in the list (Power saver → Balanced → Performance → Power
+    // saver).
     Q_INVOKABLE void next();
 
 signals:

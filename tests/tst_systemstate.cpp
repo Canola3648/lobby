@@ -1,4 +1,4 @@
-// Barra de status sem NetworkManager/UPower: leitura de um /sys falso.
+// Status bar without NetworkManager/UPower: reading a fake /sys.
 #include <QDir>
 #include <QFile>
 #include <QTemporaryDir>
@@ -42,7 +42,7 @@ private slots:
         write(sys.filePath("class/net/enp2s0/carrier"), "1");
         e.refresh();
         QCOMPARE(e.network(), SystemState::Cable);
-        // Cabo solto: volta para o Wi-Fi.
+        // Cable unplugged: goes back to Wi-Fi.
         write(sys.filePath("class/net/enp2s0/carrier"), "0");
         e.refresh();
         QCOMPARE(e.network(), SystemState::Wifi);

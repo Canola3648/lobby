@@ -1,5 +1,5 @@
-// Usuarios: contas do aparelho (Configurações > Usuários) pelo
-// AccountsService. Criar e remover passam pelo polkit (cartão de senha).
+// Users: the device accounts (Settings > Users) through AccountsService.
+// Creating and removing go through polkit (password card).
 #pragma once
 
 #include <QObject>
@@ -33,8 +33,8 @@ public:
 
     Q_INVOKABLE void refresh();
     Q_INVOKABLE void create(const QString &login, const QString &name, const QString &password, bool admin);
-    Q_INVOKABLE void unregister(int uid, bool deleteFiles);
-    // Login válido no Linux (minúsculas, números, - e _; começa com letra).
+    Q_INVOKABLE void removeUser(int uid, bool deleteFiles);
+    // Valid Linux login (lowercase, digits, - and _; starts with a letter).
     Q_INVOKABLE static bool validLogin(const QString &login);
 
 signals:

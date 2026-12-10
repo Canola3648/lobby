@@ -1,8 +1,8 @@
-// Teclado remoto: outros programas do Lobby (o navegador) pedem texto ao
-// shell pelo D-Bus da sessão, e o shell mostra o próprio teclado virtual por
-// cima deles. Serviço org.lblaunch.Shell, objeto /Teclado, interface
-// org.lblaunch.Teclado, método PedirTexto(pergunta, texto, senha) -> texto.
-// Cancelar devolve o erro org.lblaunch.Teclado.Cancelado.
+// Remote keyboard: other Lobby programs (the browser) ask the shell for text
+// over the session D-Bus, and the shell shows its own virtual keyboard on top
+// of them. Service org.lblaunch.Shell, object /Keyboard, interface
+// org.lblaunch.Keyboard, method RequestText(prompt, text, password) -> text.
+// Cancelling returns the error org.lblaunch.Keyboard.Cancelled.
 #pragma once
 
 #include <QDBusContext>
@@ -27,8 +27,9 @@ public:
     static RemoteKeyboard *instance();
     static RemoteKeyboard *create(QQmlEngine *, QJSEngine *);
 
-    // Publica no D-Bus da sessão (só no shell de verdade, não nos testes).
-    bool registerItem();
+    // Publishes on the session D-Bus (only in the real shell, not in the
+    // tests).
+    bool registerService();
     bool asking() const { return m_asking; }
 
     Q_INVOKABLE void reply(const QString &caption);

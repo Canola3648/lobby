@@ -1,4 +1,4 @@
-// Regras de entrada: confirmar/voltar por família, glifos e prioridade do controle.
+// Input rules: confirm/back by family, glyphs and controller priority.
 #include <QSignalSpy>
 #include <QTest>
 #include <QCursor>
@@ -33,7 +33,7 @@ private slots:
         QFETCH(Input::Button, back);
         QCOMPARE(Input::buttonAction(family, confirms, layout), Input::Confirm);
         QCOMPARE(Input::buttonAction(family, back, layout), Input::Back);
-        // X e Y seguem a posição (cima e esquerda) em qualquer layout.
+        // X and Y follow the position (top and left) in any layout.
         QCOMPARE(Input::buttonAction(family, Input::FaceUp, layout), Input::ActionX);
         QCOMPARE(Input::buttonAction(family, Input::FaceLeft, layout), Input::ActionY);
     }
@@ -42,7 +42,7 @@ private slots:
     {
         QTest::addColumn<Input::Device>("device");
         QTest::addColumn<Input::Layout>("layout");
-        QTest::addColumn<QStringList>("expected"); // Confirmar, Voltar, X, Y, Mais
+        QTest::addColumn<QStringList>("expected"); // Confirm, Back, X, Y, Plus
         QTest::newRow("xbox") << Input::Xbox << Input::LayoutAuto << QStringList{"A", "B", "Y", "X", "≡"};
         QTest::newRow("playstation") << Input::PlayStation << Input::LayoutAuto << QStringList{"✕", "○", "△", "□", "OPT"};
         QTest::newRow("nintendo") << Input::Nintendo << Input::LayoutAuto << QStringList{"A", "B", "X", "Y", "+"};
@@ -72,7 +72,7 @@ private slots:
         e.connectController(2, Input::Nintendo);
         QCOMPARE(e.device(), Input::Nintendo);
 
-        // O rodapé segue o controle que deu o último comando.
+        // The footer follows the controller that gave the last command.
         e.controllerButton(1, Input::FaceDown, true);
         QCOMPARE(e.device(), Input::PlayStation);
         e.controllerButton(2, Input::FaceRight, true);
@@ -145,14 +145,14 @@ private slots:
         QCOMPARE(actions.count(), total);
     }
 
-    // Home: apertar e soltar = Home; segurar = HomeSegurado (menu rápido).
+    // Home: press and release = Home; hold = HomeHeld (quick menu).
     void homePressAndHold()
     {
         Input e(nullptr);
         QSignalSpy actions(&e, &Input::actionFired);
         e.connectController(1, Input::Xbox);
         e.controllerButton(1, Input::HomeButton, true);
-        QCOMPARE(actions.count(), 0); // só age ao soltar
+        QCOMPARE(actions.count(), 0); // only acts on release
         e.controllerButton(1, Input::HomeButton, false);
         QCOMPARE(actions.count(), 1);
         QCOMPARE(actions.at(0).at(0).value<Input::Action>(), Input::Home);
@@ -162,10 +162,10 @@ private slots:
         QTRY_COMPARE_WITH_TIMEOUT(actions.count(), 1, Input::homeHoldTimeMs + 500);
         QCOMPARE(actions.at(0).at(0).value<Input::Action>(), Input::HomeHeld);
         e.controllerButton(1, Input::HomeButton, false);
-        QCOMPARE(actions.count(), 1); // soltar depois de segurar não vira Home
+        QCOMPARE(actions.count(), 1); // releasing after holding does not become Home
     }
 
-    // Super no teclado segue a mesma regra.
+    // Super on the keyboard follows the same rule.
     void superPressAndHold()
     {
         Input e(nullptr);
@@ -181,8 +181,8 @@ private slots:
         qApp->removeEventFilter(&e);
     }
 
-    // Captura: botão dedicado, View + LB (controles sem o botão) e Print Screen,
-    // também com o jogo na frente.
+    // Capture: dedicated button, View + LB (controllers without the button) and
+    // Print Screen, also with the game in front.
     void capture()
     {
         Input e(nullptr);
@@ -193,12 +193,12 @@ private slots:
         QSignalSpy actions(&e, &Input::actionFired);
         auto last = [&]() { return actions.last().at(0).value<Input::Action>(); };
         e.connectController(1, Input::Xbox);
-        // Apertar e soltar = foto (só age ao soltar).
+        // Press and release = picture (only acts on release).
         e.controllerButton(1, Input::CaptureButton, true);
         QCOMPARE(actions.count(), 0);
         e.controllerButton(1, Input::CaptureButton, false);
         QCOMPARE(last(), Input::Capture);
-        // LB sozinho é L; com View segurado vira captura.
+        // LB alone is L; with View held it becomes capture.
         e.controllerButton(1, Input::LButton, true);
         QCOMPARE(last(), Input::L);
         e.controllerButton(1, Input::LButton, false);
@@ -212,7 +212,7 @@ private slots:
         e.controllerButton(1, Input::LButton, true);
         QCOMPARE(last(), Input::L);
         e.controllerButton(1, Input::LButton, false);
-        // No jogo: os outros botões não chegam, a captura sim.
+        // In the game: the other buttons do not get through, capture does.
         e.setGameMode(true);
         actions.clear();
         e.controllerButton(1, Input::LButton, true);
@@ -227,7 +227,8 @@ private slots:
         qApp->removeEventFilter(&e);
     }
 
-    // Segurar a captura (botão, View + LB ou Print Screen) = vídeo; soltar depois não tira foto.
+    // Holding capture (button, View + LB or Print Screen) = video; releasing afterwards does not
+    // take a picture.
     void captureHeld()
     {
         Input e(nullptr);
@@ -260,7 +261,7 @@ private slots:
         qApp->removeEventFilter(&e);
     }
 
-    // Com o jogo na frente: teclas e botões vão para o jogo; só o Home fica.
+    // With the game in front: keys and buttons go to the game; only Home stays.
     void gameModeOnlyListensToHome()
     {
         Input e(nullptr);

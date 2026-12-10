@@ -19,7 +19,7 @@ Column {
         const t = keyboards.find(t => t.id === id)
         return t ? t.name : id
     }
-    // Fuso em dois passos: região e depois cidade.
+    // Time zone in two steps: region and then city.
     function chooseTimezone() {
         const all = System.timezones()
         const regions = [...new Set(all.map(f => f.split("/")[0]))].sort()
@@ -120,7 +120,7 @@ Column {
         id: dateTime
         Column {
             id: page
-            // Valores do ajuste manual (começam na hora atual).
+            // Manual adjustment values (start at the current time).
             property date now: new Date()
             property int day: now.getDate()
             property int month: now.getMonth() + 1

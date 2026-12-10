@@ -1,5 +1,5 @@
-// Cores e medidas do tema (ver docs/especificacao-ui.md). Escuro por padrão;
-// o claro é escolhido em Configurações > Temas.
+// Theme colors and sizes (see docs/ui-specification.md). Dark by default; light
+// is chosen in Settings > Themes.
 pragma Singleton
 import QtQuick
 import Lobby.Shell
@@ -10,7 +10,7 @@ QtObject {
     readonly property color background: isLight ? "#EBEBEE" : "#2B2B2F"
     readonly property color panel: isLight ? "#FFFFFF" : "#232327"
     readonly property color lightPanel: isLight ? "#DCDCE0" : "#3A3A40"
-    // Menu lateral das telas divididas (Configurações, Página do usuário).
+    // Side menu of the split screens (Settings, User page).
     readonly property color sideMenu: isLight ? "#E0E0E4" : "#28282C"
     readonly property color text: isLight ? "#2B2B2F" : "#EDEDF0"
     readonly property color softText: isLight ? "#4A4A52" : "#C9C9D0"
@@ -23,11 +23,11 @@ QtObject {
     readonly property color accent: isLight ? "#11946A" : "#58D8A4"
     readonly property color admin: "#F2C14E"
     readonly property color error: isLight ? "#C0392B" : "#FF9B8A"
-    // Véu atrás de diálogos e painéis.
+    // Veil behind dialogs and panels.
     readonly property color veil: Qt.rgba(20 / 255, 20 / 255, 24 / 255, isLight ? 0.45 : 0.6)
     readonly property color card: isLight ? "#F7F7F9" : "#3A3A40"
 
-    // Resolução de referência do mockup.
+    // Reference resolution of the mockup.
     readonly property int referenceWidth: 1280
     readonly property int referenceHeight: 720
 }

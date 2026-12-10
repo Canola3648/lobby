@@ -1,5 +1,6 @@
-// MotorFoco: guarda o item selecionado e move a seleção pela posição na tela
-// (navegação espacial), como no console. Recebe as ações da Entrada.
+// FocusEngine: keeps the selected item and moves the selection by position on
+// the screen (spatial navigation), as on a console. Receives the actions from
+// Input.
 #pragma once
 
 #include <QList>
@@ -21,11 +22,11 @@ class FocusEngine : public QObject
     QML_SINGLETON
 
     Q_PROPERTY(FocusableArea *current READ current NOTIFY currentChanged)
-    // Limita a navegação a um pedaço da tela (ex.: um diálogo aberto).
+    // Limits navigation to a part of the screen (e.g. an open dialog).
     Q_PROPERTY(QQuickItem *scope READ scope WRITE setScope NOTIFY scopeChanged)
 
 public:
-    // Sem construtor padrão: assim o QML usa create() e compartilha a instância do C++.
+    // No default constructor: this way QML uses create() and shares the C++ instance.
     explicit FocusEngine(QObject *parent);
 
     static FocusEngine *instance();
@@ -36,10 +37,11 @@ public:
     void setScope(QQuickItem *scope);
 
     Q_INVOKABLE void select(FocusableArea *area);
-    // Move na direção (Cima/Baixo/Esquerda/Direita). Falso se não há vizinho.
+    // Moves in the direction (Up/Down/Left/Right). False if there is no
+    // neighbor.
     Q_INVOKABLE bool moveFocus(Input::Action direction);
     Q_INVOKABLE void confirm();
-    // Seleciona a área marcada como inicial (ou a primeira, de cima para baixo).
+    // Selects the area marked as initial (or the first one, from top to bottom).
     Q_INVOKABLE void selectInitial();
 
     void registerItem(FocusableArea *area);
@@ -49,7 +51,8 @@ public:
 signals:
     void currentChanged();
     void scopeChanged();
-    // A seleção tentou sair da borda (útil para tocar um som ou rolar).
+    // The selection tried to go past the edge (useful to play a sound or
+    // scroll).
     void hitEdge(Input::Action direction);
 
 private:

@@ -1,4 +1,4 @@
-// Subtela do apelido (Página do usuário).
+// Nickname subscreen (User page).
 import QtQuick
 import Lobby.Shell
 

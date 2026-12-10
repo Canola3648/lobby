@@ -1,12 +1,12 @@
-// TesteConexao: o "Testar conexão" de Configurações > Internet, em etapas:
-//   1. conexão com a internet (DNS + TCP, o teste do Internet);
-//   2. endereço IP global e tipo de NAT, por STUN (UDP) em dois servidores
-//      públicos: o mesmo endereço/porta nos dois = mapeamento independente
-//      do destino (bom para jogar online e para conexões diretas);
-//   3. velocidade de download e de envio, com os arquivos de teste públicos
-//      do speed.cloudflare.com (no máximo ~6 s cada).
-// Cada valor vazio quer dizer "ainda medindo"; "-" quer dizer que falhou.
-// LBLAUNCH_FAKE_CONNECTION_TEST=1 (testes) preenche valores fixos sem rede.
+// ConnectionTest: the "Test connection" in Settings > Internet, in steps:
+//   1. connection to the internet (DNS + TCP, the Internet test);
+//   2. global IP address and NAT type, through STUN (UDP) on two public
+//      servers: the same address/port on both = destination-independent
+//      mapping (good for online play and direct connections);
+//   3. download and upload speed, with the public test files from
+//      speed.cloudflare.com (at most ~6 s each).
+// Each empty value means "still measuring"; "-" means it failed.
+// LBLAUNCH_FAKE_CONNECTION_TEST=1 (tests) fills in fixed values without network.
 #pragma once
 
 #include <QElapsedTimer>
@@ -52,9 +52,9 @@ public:
     Q_INVOKABLE void launch();
     Q_INVOKABLE void cancel();
 
-    // "20,5 Mbps" a partir de bytes e milissegundos (públicas para os testes).
+    // "20.5 Mbps" from bytes and milliseconds (public for the tests).
     static QString speed(qint64 bytes, qint64 ms);
-    // Tipo de NAT pelas duas respostas do STUN.
+    // NAT type from the two STUN answers.
     static QString classifyNat(bool responded, bool localAddress, bool samePort);
 
 signals:
@@ -71,7 +71,7 @@ private:
     bool m_isRunning = false;
     bool m_done = false;
     QString m_connection, m_ip, m_nat, m_download, m_upload;
-    int m_generation = 0; // descarta respostas de um teste cancelado
+    int m_generation = 0; // discards answers from a cancelled test
 
     QNetworkAccessManager *m_network = nullptr;
     QPointer<QNetworkReply> m_response;

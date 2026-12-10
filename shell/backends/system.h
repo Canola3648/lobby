@@ -1,6 +1,6 @@
-// Sistema: data e hora, fuso horário (timedated), apelido do aparelho
-// (hostnamed) e layout do teclado físico (localed). As mudanças passam pelo
-// polkit, que pede a senha do administrador no cartão do Lobby.
+// System: date and time, time zone (timedated), device nickname (hostnamed) and
+// physical keyboard layout (localed). Changes go through polkit, which asks for
+// the administrator password on the Lobby card.
 #pragma once
 
 #include <QObject>
@@ -41,7 +41,7 @@ public:
     Q_INVOKABLE QStringList timezones() const;
     Q_INVOKABLE void setTimezone(const QString &timezone);
     Q_INVOKABLE void setAutomaticTime(bool automatic);
-    // Data e hora locais escolhidas à mão (desliga a hora automática antes).
+    // Local date and time chosen by hand (turns off automatic time first).
     Q_INVOKABLE void setDateTime(int year, int month, int day, int time, int minute);
     Q_INVOKABLE void setNickname(const QString &nickname);
     Q_INVOKABLE void setKeyboard(const QString &layout);

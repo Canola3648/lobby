@@ -41,7 +41,7 @@ Audio *Audio::create(QQmlEngine *, QJSEngine *)
 
 bool Audio::readVolume(const QString &output, int *volume, bool *mute)
 {
-    // "Volume: 0.40" ou "Volume: 0.40 [MUTED]"
+    // "Volume: 0.40" or "Volume: 0.40 [MUTED]"
     static const QRegularExpression re(QStringLiteral("Volume:\\s*([0-9.]+)"));
     const auto m = re.match(output);
     if (!m.hasMatch())
@@ -57,7 +57,8 @@ QVariantList Audio::readOutputs(const QByteArray &json, int *current)
     *current = -1;
     QString defaultValue;
     const QJsonArray objects = QJsonDocument::fromJson(json).array();
-    // Nome da saída padrão: metadado "default.audio.sink" = {"name": "..."}.
+    // Name of the default output: metadata "default.audio.sink" = {"name":
+    // "..."}.
     for (const auto &v : objects) {
         const QJsonObject o = v.toObject();
         if (o.value(QLatin1String("type")).toString() != QLatin1String("PipeWire:Interface:Metadata"))

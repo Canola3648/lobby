@@ -1,5 +1,5 @@
-// Base visual de um item navegável: área focável + borda de seleção na cor
-// de destaque (a principal pista de navegação).
+// Visual base of a navigable item: focusable area + selection border in the
+// accent color (the main navigation cue).
 import QtQuick
 import Lobby.Shell
 

@@ -1,5 +1,5 @@
-// Lista de amigos do Serviço online (TermChat): online primeiro. A abre a
-// conversa; + pergunta se quer remover o amigo.
+// Friend list of the online service (TermChat): online first. A opens the
+// conversation; + asks whether to remove the friend.
 import QtQuick
 import Lobby.Shell
 
@@ -29,7 +29,7 @@ Column {
                     if (action !== Input.Plus) return
                     const a = row.friendInfo
                     sectionItem.view.confirm("Remover " + a.name + qsTr(" from your friend list?\nYou will no longer see each other online and the conversation will be deleted."),
-                                         qsTr("Remove"), () => Social.unregister(a.id))
+                                         qsTr("Remove"), () => Social.removeFriend(a.id))
                 }
             }
         }

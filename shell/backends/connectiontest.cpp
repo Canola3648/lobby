@@ -16,7 +16,7 @@
 #include <QtEndian>
 
 namespace {
-// Servidores STUN públicos (dois de empresas diferentes, para comparar).
+// Public STUN servers (two from different companies, to compare).
 const char *const stunServers[2] = { "stun.l.google.com", "stun.cloudflare.com" };
 const quint16 stunPorts[2] = { 19302, 3478 };
 const quint32 cookieStun = 0x2112A442;
@@ -90,7 +90,7 @@ void ConnectionTest::launch()
         return;
     }
 
-    // Etapa 1: o teste simples do Internet (DNS + TCP).
+    // Step 1: the simple Internet test (DNS + TCP).
     auto *i = Internet::instance();
     auto connection = std::make_shared<QMetaObject::Connection>();
     *connection = connect(i, &Internet::doneTest, this, [this, connection, g = m_generation](bool ok, const QString &message) {
@@ -107,7 +107,7 @@ void ConnectionTest::launch()
         stunStep();
     });
     if (i->testing())
-        return; // o resultado do teste em andamento serve
+        return; // the result of the test in progress will do
     i->testConnection();
 }
 
@@ -136,7 +136,7 @@ void ConnectionTest::stunStep()
         m_stunTimer = new QTimer(this);
         m_stunTimer->setSingleShot(true);
         connect(m_stunTimer, &QTimer::timeout, this, [this] {
-            // Reenvia uma vez (UDP pode perder pacote); depois encerra a etapa.
+            // Resends once (UDP can lose packets); then ends the step.
             if (++m_stunAttempts < 3) {
                 for (int s = 0; s < 2; ++s)
                     if (!m_servers[s].isNull() && m_mappedPort[s] == 0)
@@ -155,7 +155,7 @@ void ConnectionTest::stunStep()
         m_mapped[s].clear();
         m_mappedPort[s] = 0;
         m_serverPorts[s] = stunPorts[s];
-        // Pedido de "binding": tipo 0x0001, sem atributos, cookie e 12 bytes de transação.
+        // "Binding" request: type 0x0001, no attributes, cookie and 12 transaction bytes.
         QByteArray p(20, 0);
         qToBigEndian<quint16>(0x0001, p.data());
         qToBigEndian<quint32>(cookieStun, p.data() + 4);
@@ -190,7 +190,8 @@ void ConnectionTest::stunResponse()
                 s = i;
         if (s < 0)
             continue;
-        // Atributos: XOR-MAPPED-ADDRESS (0x0020) ou MAPPED-ADDRESS (0x0001), IPv4.
+        // Attributes: XOR-MAPPED-ADDRESS (0x0020) or MAPPED-ADDRESS (0x0001),
+        // IPv4.
         int pos = 20;
         while (pos + 4 <= d.size()) {
             const quint16 type = qFromBigEndian<quint16>(d.constData() + pos);
@@ -231,7 +232,8 @@ void ConnectionTest::stunEnd()
     } else {
         m_ip = m_mapped[s].toString();
         const bool local = QNetworkInterface::allAddresses().contains(m_mapped[s]);
-        // Com só uma resposta não dá para comparar: conta como mesma porta.
+        // With only one answer there is nothing to compare: counts as the same
+        // port.
         const bool same = !(m_mappedPort[0] && m_mappedPort[1])
                            || (m_mappedPort[0] == m_mappedPort[1] && m_mapped[0] == m_mapped[1]);
         m_nat = classifyNat(true, local, same);
@@ -253,10 +255,10 @@ void ConnectionTest::downloadStep()
     m_clock.start();
     const int g = m_generation;
     QNetworkReply *r = m_response;
-    // Rede parada (sem dados chegando): corta mesmo assim.
+    // Stalled network (no data arriving): cut anyway.
     QTimer::singleShot(measureLimitMs + 1000, r, [r] { if (r->isRunning()) r->abort(); });
     connect(r, &QNetworkReply::readyRead, this, [this, r] {
-        m_bytes += r->readAll().size(); // não guarda nada na memória
+        m_bytes += r->readAll().size(); // keeps nothing in memory
         if (m_clock.elapsed() > measureLimitMs)
             r->abort();
     });
@@ -276,7 +278,7 @@ void ConnectionTest::uploadStep()
 {
     QNetworkRequest currentRequest{ QUrl(QString::fromLatin1(uploadUrl)) };
     currentRequest.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/octet-stream"));
-    // No HTTP/2 o Qt não avisa o progresso do envio aos poucos.
+    // With HTTP/2, Qt does not report upload progress gradually.
     currentRequest.setAttribute(QNetworkRequest::Http2AllowedAttribute, false);
     m_response = m_network->post(currentRequest, QByteArray(uploadSize, 'x'));
     m_bytes = 0;
@@ -285,7 +287,7 @@ void ConnectionTest::uploadStep()
     QNetworkReply *r = m_response;
     QTimer::singleShot(measureLimitMs + 1000, r, [r] { if (r->isRunning()) r->abort(); });
     connect(r, &QNetworkReply::uploadProgress, this, [this, r](qint64 sent, qint64) {
-        // Ao cortar, o Qt ainda avisa (0, 0): fica o maior valor visto.
+        // When cutting, Qt still reports (0, 0): keep the largest value seen.
         m_bytes = qMax(m_bytes, sent);
         if (m_clock.elapsed() > measureLimitMs)
             r->abort();

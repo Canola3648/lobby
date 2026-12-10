@@ -1,5 +1,5 @@
-// O que as seções de amigos mostram sem o Serviço online aberto: o motivo e,
-// com o cofre trancado, uma linha para conectar.
+// What the friend sections show without the online service open: the reason
+// and, with the vault locked, a row to connect.
 import QtQuick
 import Lobby.Shell
 

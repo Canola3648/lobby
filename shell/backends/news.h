@@ -1,7 +1,7 @@
-// Novidades: canais de notícias. O canal do Lobby vem junto com o sistema
-// (assets/novidades/canais.json); os outros são feeds RSS/Atom, baixados
-// em segundo plano no máximo uma vez por hora e guardados na pasta de
-// cache (XDG). Sem internet, aparece o que já estava guardado.
+// News: news channels. The Lobby channel ships with the system
+// (assets/news/channels.json); the others are RSS/Atom feeds, downloaded in the
+// background at most once an hour and kept in the cache folder (XDG). Without
+// internet, what was already kept is shown.
 #pragma once
 
 #include <QDateTime>
@@ -23,11 +23,11 @@ class News : public QObject
 
     // [{ id, nome, publicador, cor, tinta, inicial, seguindo, novo, temFeed }]
     Q_PROPERTY(QVariantList channels READ channels NOTIFY changed)
-    // Notícias dos canais seguidos, da mais nova para a mais antiga:
-    // [{ canal, nomeCanal, corCanal, tintaCanal, inicial, titulo, texto, link, arte, cor, data, dataTexto }]
+    // News from the followed channels, newest first: [{ channel, channelName, channelColor,
+    // channelTint, initial, title, text, link, art, color, date, dateText }]
     Q_PROPERTY(QVariantList items READ items NOTIFY changed)
     Q_PROPERTY(bool loading READ loading NOTIFY loadingChanged)
-    // Algum canal seguido tem notícia que ainda não foi vista.
+    // Some followed channel has news that has not been seen yet.
     Q_PROPERTY(bool hasNews READ hasNews NOTIFY changed)
 
 public:
@@ -51,15 +51,16 @@ public:
     bool loading() const { return m_pending > 0; }
     bool hasNews() const;
 
-    // Baixa os feeds dos canais seguidos (força = ignora o limite de 1 hora).
+    // Downloads the feeds of the followed channels (force = ignores the 1-hour
+    // limit).
     Q_INVOKABLE void refresh(bool force = false);
     Q_INVOKABLE void follow(const QString &id, bool follow);
-    // Abriu as Novidades: o que existe agora deixa de ser "Novo".
+    // The News screen was opened: what exists now is no longer "New".
     Q_INVOKABLE void markSeen();
 
-    // Lê um feed RSS 1.0, RSS 2.0 ou Atom.
+    // Reads an RSS 1.0, RSS 2.0 or Atom feed.
     static QList<Item> readFeed(const QByteArray &xml);
-    // Tira HTML e espaços sobrando do texto de um feed.
+    // Strips HTML and extra spaces from a feed text.
     static QString cleanText(const QString &html);
 
 signals:

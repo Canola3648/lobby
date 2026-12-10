@@ -1,4 +1,5 @@
-// Rodapé: glifos e silhueta trocam com o dispositivo; controle tem prioridade.
+// Footer: glyphs and silhouette change with the device; the controller has
+// priority.
 import QtQuick
 import QtTest
 import Lobby.Shell
@@ -43,10 +44,10 @@ Item {
             compare(glyph("A"), "A")
             compare(glyph("B"), "B")
             verify(silhouette().endsWith("nintendo.svg"))
-            // Comando no PlayStation: o rodapé volta para ele.
+            // Command on the PlayStation: the footer goes back to it.
             Input.controllerButton(101, Input.FaceUp, true)
             verify(silhouette().endsWith("playstation.svg"))
-            // Teclado com controle conectado não troca o rodapé.
+            // Keyboard with a controller connected does not change the footer.
             keyClick(Qt.Key_Escape)
             compare(Input.deviceName, "playstation")
         }

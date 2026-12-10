@@ -1,4 +1,4 @@
-// Primeiro boot: passos, validação do perfil e conclusão.
+// First boot: steps, profile validation and completion.
 import QtQuick
 import QtTest
 import Lobby.Shell
@@ -10,7 +10,7 @@ Item {
     Component { id: comp; FirstBootScreen {} }
 
     TestCase {
-        name: "PrimeiroBoot"
+        name: "FirstBoot"
         when: windowShown
 
         function create(needsAdmin) {
@@ -29,7 +29,7 @@ Item {
             Input.trigger(Input.Back)
             compare(t.current, "welcome")
             Input.trigger(Input.Confirm)
-            // Escolhe a 3ª cor e salva com +.
+            // Chooses the 3rd color and saves with +.
             tryVerify(() => FocusEngine.current !== null)
             FocusEngine.select(findChild(t, "color2"))
             Input.trigger(Input.Confirm)
@@ -70,10 +70,11 @@ Item {
             const t = create(true)
             Input.trigger(Input.Confirm)
             compare(t.current, "admin")
-            // Sem escolher, A não avança (só seleciona/edita o campo).
+            // Without choosing, A does not move on (it only selects/edits the
+            // field).
             Input.trigger(Input.Plus)
             compare(t.current, "admin")
-            Input.trigger(Input.Confirm) // tornar sem senha: pede a senha
+            Input.trigger(Input.Confirm) // make administrator without a password: asks for the password
             FocusEngine.select(findChild(t, "makeAdminButton"))
             Input.trigger(Input.Confirm)
             compare(t.adminError, "Type the root password.")

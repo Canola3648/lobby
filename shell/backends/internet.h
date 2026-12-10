@@ -1,5 +1,5 @@
-// Internet: detalhes da conexão atual (Configurações > Internet) e o teste
-// de conexão. O tipo de rede e o nome do Wi-Fi vêm do EstadoSistema.
+// Internet: details of the current connection (Settings > Internet) and the
+// connection test. The network type and the Wi-Fi name come from SystemState.
 #pragma once
 
 #include <QObject>
@@ -38,12 +38,12 @@ public:
     bool testing() const { return m_testing; }
 
     Q_INVOKABLE void refresh();
-    // Resolve um nome e abre uma conexão TCP; responde com testeConcluido.
+    // Resolves a name and opens a TCP connection; answers with testFinished.
     Q_INVOKABLE void testConnection();
 
-    // Para os testes: lê a rota padrão de um /proc/net/route qualquer.
+    // For the tests: reads the default route from any /proc/net/route.
     static void defaultRoute(const QString &content, QString *interface, QString *gateway);
-    // Servidores DNS de um resolv.conf (IPv4 primeiro; sem o 127.0.0.53 do resolved).
+    // DNS servers from a resolv.conf (IPv4 first; without resolved's 127.0.0.53).
     static QStringList dnsServers(const QString &content);
 
 signals:

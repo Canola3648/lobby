@@ -1,11 +1,11 @@
-// Contas: responde às perguntas de senha num pseudoterminal.
+// Accounts: answers the password prompts in a pseudo-terminal.
 #include <QSignalSpy>
 #include <QTest>
 
 #include "accounts.h"
 
 namespace {
-// Programa falso no lugar de su/passwd: pergunta a senha e confere.
+// Fake program instead of su/passwd: asks for the password and checks it.
 const QString script = QStringLiteral(
     "printf 'Password: '; read a; printf '\\nNew password: '; read b;"
     "[ \"$a\" = certo ] || { echo 'passwd: Authentication token manipulation error'; exit 1; };"

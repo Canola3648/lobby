@@ -1,7 +1,7 @@
-// AgentePolkit: o próprio Lobby é o agente de autenticação do polkit. Quando
-// algo protegido é pedido (fuso horário, apelido do aparelho, criar usuário,
-// atualizar o sistema...), o polkit chama este agente e o Main mostra o
-// cartão de senha (CartaoSenha). Senha errada: o cartão balança e pede de novo.
+// PolkitAgent: Lobby itself is the polkit authentication agent. When something
+// protected is requested (time zone, device nickname, creating a user, updating
+// the system...), polkit calls this agent and Main shows the password card
+// (PasswordCard). Wrong password: the card shakes and asks again.
 #pragma once
 
 #include <QObject>
@@ -44,7 +44,8 @@ public:
     Q_INVOKABLE void reply(const QString &password);
     Q_INVOKABLE void cancel();
 
-    // Para os testes: escolhe quem autentica (o próprio usuário, se puder).
+    // For the tests: chooses who authenticates (the user themselves, if
+    // possible).
     static int chooseIdentity(const QStringList &users, const QString &self);
 
 signals:

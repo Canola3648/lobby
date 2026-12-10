@@ -32,8 +32,9 @@ const QString agentPath = QStringLiteral("/lblaunch/agent");
 
 QDBusConnection systemBus() { return QDBusConnection::systemBus(); }
 
-// Só fala com o BlueZ se ele já estiver rodando: sem adaptador, pedir o
-// serviço faria o D-Bus tentar ativá-lo e travar a interface até o timeout.
+// Only talks to BlueZ if it is already running: without an adapter, asking for
+// the service would make D-Bus try to activate it and freeze the interface
+// until the timeout.
 bool bluezRunning()
 {
     auto *i = systemBus().interface();
@@ -66,8 +67,8 @@ QString errorText(const QString &name)
     return trUi("Could not finish. Try again.");
 }
 
-// Agente de pareamento: aceita tudo (fones e controles não têm tela nem
-// teclado). Códigos fixos para os poucos aparelhos antigos que pedem PIN.
+// Pairing agent: accepts everything (headphones and controllers have no screen
+// or keyboard). Fixed codes for the few old devices that ask for a PIN.
 class Agent : public QDBusAbstractAdaptor
 {
     Q_OBJECT
@@ -104,13 +105,13 @@ Bluetooth::Bluetooth(QObject *parent)
     auto bus = systemBus();
     bus.connect(bluez, QStringLiteral("/"), QStringLiteral("org.freedesktop.DBus.ObjectManager"), QStringLiteral("InterfacesAdded"), this, SLOT(somethingChanged()));
     bus.connect(bluez, QStringLiteral("/"), QStringLiteral("org.freedesktop.DBus.ObjectManager"), QStringLiteral("InterfacesRemoved"), this, SLOT(somethingChanged()));
-    // Mudanças de qualquer dispositivo ou adaptador (conectado, ligado...).
+    // Changes to any device or adapter (connected, powered...).
     bus.connect(bluez, QString(), QStringLiteral("org.freedesktop.DBus.Properties"), QStringLiteral("PropertiesChanged"), this, SLOT(somethingChanged()));
 
     auto *agent = new QObject(this);
     new Agent(agent);
     bus.registerObject(agentPath, agent);
-    // O BlueZ pode subir depois (ou reiniciar): registra o agente de novo.
+    // BlueZ may start later (or restart): registers the agent again.
     auto *watcher = new QDBusServiceWatcher(bluez, bus, QDBusServiceWatcher::WatchForRegistration | QDBusServiceWatcher::WatchForUnregistration, this);
     connect(watcher, &QDBusServiceWatcher::serviceRegistered, this, [this]() { registerAgent(); somethingChanged(); });
     connect(watcher, &QDBusServiceWatcher::serviceUnregistered, this, &Bluetooth::somethingChanged);
@@ -137,7 +138,7 @@ QString Bluetooth::deviceType(const QString &icon, uint kind)
         return QStringLiteral("controller");
     if (icon.startsWith(QLatin1String("audio-")))
         return QStringLiteral("audio");
-    // Classe do dispositivo (Bluetooth CoD): classe maior em bits 8-12.
+    // Device class (Bluetooth CoD): major class in bits 8-12.
     const uint larger = (kind >> 8) & 0x1f;
     if (larger == 0x04)
         return QStringLiteral("audio");
@@ -194,7 +195,7 @@ void Bluetooth::refresh()
                 continue;
             const QString name = d.value(QStringLiteral("Alias")).toString();
             const bool paired = d.value(QStringLiteral("Paired")).toBool();
-            // Na busca, sem nome não ajuda ninguém.
+            // While searching, a device without a name helps nobody.
             if (!paired && (name.isEmpty() || !d.contains(QStringLiteral("Name"))))
                 continue;
             list.append({ { QStringLiteral("path"), it.key().path() },

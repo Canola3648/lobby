@@ -6,15 +6,15 @@ target_compile_definitions(tst_lblaunch PRIVATE
     QUICK_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/qml")
 
 add_test(NAME tst_lblaunch COMMAND tst_lblaunch)
-# Sem tela: roda com a plataforma offscreen e o renderizador por software.
+# No screen: runs with the offscreen platform and the software renderer.
 set_tests_properties(tst_lblaunch PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;LBLAUNCH_LANG=en;QT_QUICK_BACKEND=software;LBLAUNCH_NO_POLKIT=1;LBLAUNCH_NO_POWER=1;LBLAUNCH_FAKE_CONNECTION_TEST=1;LBLAUNCH_NO_SOCIAL=1;LBLAUNCH_NEWS_OFFLINE=1;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/config-test;XDG_DATA_HOME=${CMAKE_CURRENT_BINARY_DIR}/data-test;XDG_DATA_DIRS=${CMAKE_CURRENT_SOURCE_DIR}/data;XDG_STATE_HOME=${CMAKE_CURRENT_BINARY_DIR}/state-test;LBLAUNCH_SCREENSHOTS_DIR=${CMAKE_CURRENT_BINARY_DIR}/config-test/screenshots")
-# Configuração limpa a cada execução (primeiro boot, perfil).
+# Clean settings on every run (first boot, profile).
 add_test(NAME clear_config COMMAND ${CMAKE_COMMAND} -E rm -rf ${CMAKE_CURRENT_BINARY_DIR}/config-test)
 set_tests_properties(clear_config PROPERTIES FIXTURES_SETUP config)
 set_tests_properties(tst_lblaunch PROPERTIES FIXTURES_REQUIRED config)
 
-# Regras de entrada em C++ (sem QML).
+# Input rules in C++ (without QML).
 find_package(Qt6 6.8 REQUIRED COMPONENTS Test Network)
 qt_add_executable(tst_input tst_input.cpp)
 target_link_libraries(tst_input PRIVATE Qt6::Test lblaunch_ui)
@@ -37,7 +37,8 @@ qt_add_executable(tst_services tst_services.cpp)
 target_link_libraries(tst_services PRIVATE Qt6::Test lblaunch_ui)
 add_test(NAME tst_services COMMAND tst_services)
 
-# Perfis de desempenho contra um power-profiles-daemon falso no D-Bus da sessão.
+# Performance profiles against a fake power-profiles-daemon on the session
+# D-Bus.
 qt_add_executable(tst_performance tst_performance.cpp)
 target_link_libraries(tst_performance PRIVATE Qt6::Test lblaunch_ui)
 add_test(NAME tst_performance COMMAND dbus-run-session -- $<TARGET_FILE:tst_performance>)
@@ -51,7 +52,7 @@ qt_add_executable(tst_news tst_news.cpp)
 target_link_libraries(tst_news PRIVATE Qt6::Test lblaunch_ui)
 add_test(NAME tst_news COMMAND tst_news)
 
-# Serviço online contra o termchatd de verdade (modo direto, sem Tor).
+# Online service against the real termchatd (direct mode, without Tor).
 if(LBLAUNCH_TERMCHATD)
     qt_add_executable(tst_social tst_social.cpp)
     target_link_libraries(tst_social PRIVATE Qt6::Test Qt6::Network lblaunch_ui)

@@ -1,6 +1,6 @@
-// Teclado virtual (mockup Teclado.dc.html): faixa de texto em cima e as
-// teclas embaixo. B apaga, Y espaço, + OK, X cancela, L/R movem o cursor,
-// LS alterna maiúscula. O teclado físico também digita aqui.
+// Virtual keyboard (mockup Keyboard.dc.html): text strip at the top and the
+// keys below. B deletes, Y space, + OK, X cancels, L/R move the cursor, LS
+// toggles uppercase. The physical keyboard also types here.
 import QtQuick
 import Lobby.Shell
 
@@ -10,7 +10,7 @@ Item {
     anchors.fill: parent
 
     property var field: Keyboard.field
-    // Cópia do texto do campo: só volta para ele no OK.
+    // Copy of the field text: only goes back to it on OK.
     property string caption: ""
     property int cursor: 0
     property bool shift: false
@@ -79,7 +79,7 @@ Item {
         }
     }
 
-    // Teclado físico digitando direto no teclado virtual.
+    // Physical keyboard typing straight into the virtual keyboard.
     Item {
         id: captureKeys
         focus: true
@@ -89,7 +89,7 @@ Item {
         }
     }
 
-    // Faixa de cima: pergunta e texto
+    // Top strip: prompt and text
     Rectangle {
         width: parent.width; height: 300
         color: Qt.rgba(24 / 255, 24 / 255, 28 / 255, 0.92)
@@ -148,7 +148,7 @@ Item {
         id: panel
         y: 300; width: parent.width; height: parent.height - 300
         color: Qt.rgba(94 / 255, 94 / 255, 100 / 255, 0.97)
-        TapHandler {} // não deixa o clique atravessar
+        TapHandler {} // does not let the click through
 
         component Key: FocusableArea {
             id: key
@@ -160,7 +160,7 @@ Item {
             property color background: "#6A6A70"
             property color labelColor: "white"
             property int labelSize: 20
-            property string shortcut: "" // glifo no canto (B, Y, +)
+            property string shortcut: "" // glyph in the corner (B, Y, +)
             property bool underlined: false
             x: 114 + (column - 1) * 84
             y: 14 + (row - 1) * 68
@@ -256,7 +256,7 @@ Item {
             onConfirmed: keyboard.confirm()
         }
 
-        // Rodapé do teclado
+        // Keyboard footer
         Item {
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 40; rightMargin: 40 }
             height: 58

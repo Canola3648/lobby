@@ -1,7 +1,7 @@
-// Galeria (mockup): capturas de tela e vídeos das pastas Imagens e Vídeos,
-// em grade de 4 por linha (16:9), do mais novo para o mais antigo. A abre o
-// visualizador em tela cheia; Y filtra; X entra na seleção múltipla para
-// apagar várias de uma vez. Apagar manda para a lixeira.
+// Gallery (mockup): screenshots and videos from the Pictures and Videos
+// folders, in a grid of 4 per row (16:9), newest first. A opens the full-screen
+// viewer; Y filters; X enters multiple selection to delete several at once.
+// Deleting sends to the trash.
 import QtQuick
 import Lobby.Shell
 
@@ -13,15 +13,15 @@ Item {
 
     signal back()
 
-    // Filtro: "" = tudo, "capturas", "videos" ou a origem (id do jogo).
+    // Filter: "" = everything, "screenshots", "videos" or the source (game id).
     property string filter: ""
     readonly property var items: Gallery.items.filter(i =>
         filter === "" || (filter === "captures" && !i.video) || (filter === "videos" && i.video) || i.origin === filter)
-    // Visualizador aberto (índice em "itens") ou -1.
+    // Viewer open (index in "items") or -1.
     property int viewing: -1
     property bool selecting: false
     property var markedItems: []          // caminhos
-    property string currentSelection: ""   // caminho do item selecionado, para voltar a ele
+    property string currentSelection: ""   // path of the selected item, to go back to it
     property var panel: null          // { titulo, opcoes, atual, aoEscolher }
     property var dialog: null         // { texto, subtitulo, textoOk, aoConfirmar }
     readonly property bool layerOpen: panel !== null || dialog !== null
@@ -40,13 +40,14 @@ Item {
         FocusEngine.scope = grid.count > 0 ? content : view
         selectItem(0)
     }
-    // A lista mudou (captura nova, filtro, apagou): mantém a seleção onde dá.
-    // No visualizador, continua no mesmo arquivo (uma captura nova entra no começo da lista).
+    // The list changed (new screenshot, filter, deletion): keeps the selection where
+    // possible. In the viewer, stays on the same file (a new screenshot comes in at the start
+    // of the list).
     property string viewingPath: ""
     onViewingChanged: viewingPath = viewing >= 0 && viewing < items.length ? items[viewing].path : ""
     onItemsChanged: {
-        // Na hora, sem esperar: senão o visualizador mostra por um instante
-        // outro item e o player do vídeo recomeça.
+        // Right away, without waiting: otherwise the viewer shows another item
+        // for an instant and the video player restarts.
         if (viewing >= 0) {
             const v = indexOfPath(viewingPath)
             viewing = v >= 0 ? v : Math.min(viewing, items.length - 1)
@@ -85,7 +86,8 @@ Item {
             }
         }
     }
-    // O visualizador cobre tudo: as setas trocam de foto, não de item da grade.
+    // The viewer covers everything: the arrows change the picture, not the grid
+    // item.
     Binding { target: FocusEngine; property: "scope"; value: view; when: view.viewing >= 0 && !view.layerOpen }
 
     function chooseFilter() {
@@ -115,7 +117,8 @@ Item {
                     } }
     }
 
-    // --- Cabeçalho -----------------------------------------------------------
+    // --- Header
+    // ---------------------------------------------------------------------
     Item {
         x: 28; width: parent.width - 56; height: 72
         Icon {
@@ -218,7 +221,7 @@ Item {
                         color: Qt.rgba(0, 0, 0, 0.6)
                         Text { anchors.centerIn: parent; text: "▶"; color: "white"; font.pixelSize: 12 }
                     }
-                    // Seleção múltipla: marcador redondo no canto.
+                    // Multiple selection: round marker in the corner.
                     Rectangle {
                         visible: view.selecting
                         anchors { right: parent.right; top: parent.top; margins: 8 }
@@ -266,7 +269,7 @@ Item {
         anchors.fill: parent
         visible: view.viewing >= 0
         color: "black"
-        // Pelo caminho, não pelo índice: a lista pode mudar com o visualizador aberto.
+        // By path, not by index: the list can change with the viewer open.
         readonly property var item: view.viewing >= 0 ? (view.items.find(i => i.path === view.viewingPath) ?? null) : null
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onClicked: (e) => { if (e.button === Qt.RightButton) { const i = view.viewing; view.viewing = -1; view.selectItem(i) } } }
         Image {
@@ -278,7 +281,7 @@ Item {
             asynchronous: true
             cache: false
         }
-        // Vídeo: player num arquivo à parte (ver PlayerVideo.qml).
+        // Video: player in a separate file (see PlayerVideo.qml).
         Loader {
             id: player
             objectName: "playerLoader"

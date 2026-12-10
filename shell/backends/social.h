@@ -1,13 +1,13 @@
-// Social: o Serviço online do Lobby, feito sobre o TermChat (P2P pelo Tor,
-// sem servidor). O núcleo roda à parte, no termchatd (serviço systemd do
-// usuário), e o shell fala com ele por um socket Unix com uma linha JSON
-// por pedido/evento (third_party/termchat/docs/DAEMON.md). Assim um problema
-// no chat não derruba o compositor, e o Tor continua ligado se o shell reiniciar.
+// Social: Lobby's online service, built on TermChat (P2P over Tor, no server).
+// The core runs separately, in termchatd (a systemd user service), and the shell
+// talks to it through a Unix socket with one JSON line per request/event
+// (third_party/termchat/docs/DAEMON.md). This way a problem in the chat does not
+// take down the compositor, and Tor stays up if the shell restarts.
 //
-// O cofre do TermChat abre sozinho ao chegar na Home, sem nunca pedir senha:
-// a senha é uma chave aleatória guardada num arquivo que só o usuário lê
-// (0600), como uma chave SSH sem senha. O ID do usuário (LB-...) é derivado
-// da chave de identidade do cofre.
+// The TermChat vault opens on its own when reaching Home, without ever asking for
+// a password: the password is a random key kept in a file only the user can read
+// (0600), like an SSH key without a passphrase. The user ID (LB-...) is derived
+// from the vault's identity key.
 #pragma once
 
 #include <QColor>
@@ -29,15 +29,15 @@ class Social : public QObject
     QML_ELEMENT
     QML_SINGLETON
 
-    // O termchatd respondeu (está instalado e rodando).
+    // termchatd answered (it is installed and running).
     Q_PROPERTY(bool isAvailable READ isAvailable NOTIFY currentStateChanged)
-    // "semServico", "trancado", "offline", "conectando", "online" ou "erro".
+    // "noService", "locked", "offline", "connecting", "online" or "error".
     Q_PROPERTY(QString currentState READ currentState NOTIFY currentStateChanged)
     Q_PROPERTY(int progressValue READ progressValue NOTIFY currentStateChanged)
-    // Texto para a tela ("Conectando (45%)", "Online"...).
+    // Text for the screen ("Connecting (45%)", "Online"...).
     Q_PROPERTY(QString stateText READ stateText NOTIFY currentStateChanged)
     Q_PROPERTY(bool vaultExists READ vaultExists NOTIFY currentStateChanged)
-    // ID completo para os amigos adicionarem (tc1:...), vazio até o Tor publicar o endereço.
+    // Full ID for friends to add (tc1:...), empty until Tor publishes the address.
     Q_PROPERTY(QString myId READ myId NOTIFY currentStateChanged)
     // Amigos aceitos e pedidos (pending_out/pending_in), como QVariantMap:
     // id, nome, tcId, estado, online, naoLidas, naFila.
@@ -45,11 +45,11 @@ class Social : public QObject
     Q_PROPERTY(QVariantList requests READ requests NOTIFY friendsChanged)
     Q_PROPERTY(int unread READ unread NOTIFY friendsChanged)
     Q_PROPERTY(bool opening READ opening NOTIFY openingChanged)
-    // Chave de identidade (hex) do cofre aberto.
+    // Identity key (hex) of the open vault.
     Q_PROPERTY(QString myKey READ myKey NOTIFY currentStateChanged)
 
 public:
-    // socket: vazio = o padrão (caminhoDoSocket); os testes passam outro.
+    // socket: empty = the default (socket path); the tests pass another one.
     explicit Social(QObject *parent, const QString &socket = QString());
     ~Social() override;
     static Social *instance();
@@ -66,43 +66,48 @@ public:
     int unread() const;
     bool opening() const { return m_opening; }
     QString myKey() const { return m_myKey; }
-    // Só testes: o termchatd --teste-direto responde a porta onde escuta.
+    // Tests only: termchatd --teste-direto answers with the port it listens on.
     int directPort() const { return m_directPort; }
 
-    // Abre o cofre com a chave guardada (cria cofre e chave na primeira vez).
-    // Cofre que a chave não abre (ex.: criado antes com a senha do Linux):
-    // fica guardado como está e o Lobby cria um cofre novo, com outro nome
-    // ("lobby-2", ...), em vez de pedir senha.
+    // Opens the vault with the stored key (creates the vault and the key the
+    // first time). A vault the key does not open (e.g. created before with the
+    // Linux password) is kept as it is and Lobby creates a new vault, with
+    // another name ("lobby-2", ...), instead of asking for a password.
     Q_INVOKABLE void connectTo();
-    // Alguma tela pede para ficar online (o Main conecta).
+    // Some screen asks to go online (Main connects).
     Q_INVOKABLE void requestInput() { emit inputRequested(); }
     Q_INVOKABLE void exit();
-    // nome: como o amigo aparece aqui até ele mandar o perfil (o TermChat exige um).
+    // name: how the friend shows up here until they send their profile (TermChat
+    // requires one).
     Q_INVOKABLE void addFriend(const QString &tcId, const QString &name, const QString &note = QString());
     Q_INVOKABLE void accept(const QString &id);
     Q_INVOKABLE void reject(const QString &id);
-    Q_INVOKABLE void unregister(const QString &id);
+    Q_INVOKABLE void removeFriend(const QString &id);
     Q_INVOKABLE void send(const QString &id, const QString &caption);
-    // Pede o histórico; chega em historicoChegou(id, mensagens).
+    // Asks for the history; it arrives in historyArrived(id, messages).
     Q_INVOKABLE void requestHistory(const QString &id, int max = 100);
     Q_INVOKABLE void markRead(const QString &id);
     Q_INVOKABLE QVariantMap friendInfo(const QString &id) const;
-    // Trocar IDs sem digitar 113 caracteres no controle: o meu vai para um
-    // .txt em Downloads; os .txt de Downloads com um ID tc1: viram opções.
+    // Exchanging IDs without typing 113 characters on the controller: mine goes
+    // to a .txt in Downloads; .txt files in Downloads with a tc1: ID become
+    // options.
     Q_INVOKABLE QString exportMyId();
-    // [{ arquivo, nome, id }] (nome = o do arquivo, sem "ID do Lobby - " e .txt)
+    // [{ file, name, id }] (name = the file's, without "Lobby ID - " and .txt)
     Q_INVOKABLE QVariantList idsInDownloads() const;
     Q_INVOKABLE static QString extractId(const QString &caption);
-    // Cor do círculo do amigo (o perfil com avatar chega na Fase 4).
+    // Color of the friend's circle (the profile with an avatar arrives in Phase
+    // 4).
     Q_INVOKABLE static QColor friendColor(const QString &id);
 
-    // "LB-0000-0000-0000" a partir da chave de identidade (hex).
+    // "LB-0000-0000-0000" from the identity key (hex).
     static QString shortId(const QString &hexKey);
-    // Arquivo da chave do cofre ($XDG_DATA_HOME/lblaunch/online/chave-do-cofre).
+    // Vault key file ($XDG_DATA_HOME/lblaunch/online/vault-key).
     static QString keyFile();
-    // Nome do cofre em uso (arquivo "perfil" ao lado da chave; padrão "lobby").
+    // Name of the vault in use ("profile" file next to the key; default
+    // "lobby").
     static QString profileInUse();
-    // Lê a chave; sem arquivo e com criar, gera 32 bytes aleatórios e grava (0600).
+    // Reads the key; without the file and with create, generates 32 random bytes
+    // and writes them (0600).
     static QString vaultKey(bool create);
     static QString socketPath();
 
@@ -110,7 +115,7 @@ signals:
     void currentStateChanged();
     void friendsChanged();
     void openingChanged();
-    // mensagens: msgId, minha (bool), quando (ms), estado, texto
+    // messages: msgId, mine (bool), when (ms), state, text
     void historyArrived(const QString &id, const QVariantList &messages);
     void receivedMessage(const QString &id, const QString &name, const QString &caption);
     void messageChanged(const QString &id, const QString &msgId, const QString &currentState);

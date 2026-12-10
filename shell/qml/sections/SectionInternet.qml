@@ -1,5 +1,5 @@
-// Configurações > Internet: "Configurações de internet" (redes registradas e
-// encontradas), "Testar conexão" e o estado da conexão em tabela.
+// Settings > Internet: "Internet settings" (registered and found networks),
+// "Test connection" and the connection status as a table.
 import QtQuick
 import Lobby.Shell
 
@@ -33,14 +33,15 @@ Column {
         } else if (!r.secured) {
             Networks.connectTo(r.ssid, "")
         } else {
-            // Senha pelo teclado na tela; OK conecta.
+            // Password through the on-screen keyboard; OK connects.
             chosenNetwork = r.ssid
             networkPasswordField.caption = ""
             Keyboard.open(networkPasswordField)
         }
     }
 
-    // Campo invisível que o teclado na tela edita (a senha nunca aparece na lista).
+    // Invisible field the on-screen keyboard edits (the password never shows in the
+    // list).
     InputField {
         id: networkPasswordField
         objectName: "networkPasswordField"
@@ -67,8 +68,8 @@ Column {
     }
 
     Item { width: 1; height: 22 }
-    // O bloco inteiro pode ser selecionado: assim o controle rola até o fim
-    // da tabela (só leitura, A não faz nada).
+    // The whole block can be selected: this way the controller scrolls to the
+    // end of the table (read only, A does nothing).
     FocusableArea {
         id: currentState
         objectName: "connectionState"
@@ -122,8 +123,8 @@ Column {
         }
     }
 
-    // Uma rede na lista: ícones de sinal e cadeado; o círculo com o visto,
-    // fora da linha, marca a rede em uso.
+    // A network in the list: signal and lock icons; the circle with the check
+    // mark, outside the row, marks the network in use.
     component NetworkRow: Item {
         id: item
         property var network: ({})
@@ -152,10 +153,10 @@ Column {
                 }
                 Icon {
                     anchors.verticalCenter: parent.verticalCenter
-                    opacity: item.network.secured === true ? 1 : 0 // guarda o lugar: os ícones de sinal ficam alinhados
+                    opacity: item.network.secured === true ? 1 : 0 // keeps the place: the signal icons stay aligned
                     width: 17; height: 21
                     sourceSize: Qt.size(34, 42)
-                    source: "qrc:/lblaunch/icons/cadeado.svg"
+                    source: "qrc:/lblaunch/icons/lock.svg"
                 }
             }
         }
@@ -174,7 +175,7 @@ Column {
         }
     }
 
-    // Configurações de internet: redes registradas (salvas) e encontradas.
+    // Internet settings: registered (saved) and found networks.
     Component {
         id: wifi
         Column {
@@ -238,7 +239,7 @@ Column {
         }
     }
 
-    // Teste de conexão: etapas em tabela, com o indicador enquanto mede.
+    // Connection test: steps as a table, with the indicator while measuring.
     Component {
         id: test
         Column {

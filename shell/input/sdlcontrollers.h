@@ -1,5 +1,5 @@
-// Backend de controles via SDL2: detecta a família do controle e repassa
-// os botões, pela posição física, para a Entrada.
+// Controllers backend through SDL2: detects the controller family and passes
+// the buttons on, by physical position, to Input.
 #pragma once
 
 #include <QHash>
@@ -26,7 +26,7 @@ private:
 
     struct Controller {
         _SDL_GameController *pointer = nullptr;
-        int axisX = 0; // -1, 0, 1 (analógico esquerdo virando direcional)
+        int axisX = 0; // -1, 0, 1 (left stick acting as a D-pad)
         int axisY = 0;
     };
 

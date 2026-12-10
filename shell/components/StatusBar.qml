@@ -1,4 +1,4 @@
-// Hora, rede e bateria (topo direito da Home e da tela de bloqueio).
+// Time, network and battery (top right of Home and of the lock screen).
 import QtQuick
 import Lobby.Shell
 
@@ -24,7 +24,7 @@ Row {
             if (SystemState.network === SystemState.Cable) return base + "cable.svg"
             if (SystemState.network === SystemState.NoNetwork) return base + "no-network.svg"
             const s = SystemState.wifiSignal
-            // Sinal 0 = desconhecido (leitura sem NetworkManager): mostra cheio.
+            // Signal 0 = unknown (reading without NetworkManager): shows full.
             return base + (s === 0 || s >= 67 ? "wifi-3.svg" : s >= 34 ? "wifi-2.svg" : "wifi-1.svg")
         }
     }

@@ -1,7 +1,8 @@
-// EstadoSistema: hora, rede e bateria para a barra de status.
+// SystemState: time, network and battery for the status bar.
 //
-// Rede vem do NetworkManager e bateria do UPower (via QtDBus). Sem esses
-// serviços, lê direto de /sys (útil em Debian mínima e nos testes).
+// Network comes from NetworkManager and battery from UPower (via QtDBus).
+// Without these services, it reads directly from /sys (useful on minimal Debian
+// and in the tests).
 #pragma once
 
 #include <QObject>
@@ -23,7 +24,7 @@ class SystemState : public QObject
     Q_PROPERTY(bool batteryPresent READ batteryPresent NOTIFY batteryChanged)
     Q_PROPERTY(int battery READ battery NOTIFY batteryChanged)
     Q_PROPERTY(bool loading READ loading NOTIFY batteryChanged)
-    // Textos para o primeiro boot ("o que foi detectado no sistema").
+    // Texts for the first boot ("what was detected in the system").
     Q_PROPERTY(QString networkName READ networkName NOTIFY networkChanged)
     Q_PROPERTY(QString language READ language CONSTANT)
     Q_PROPERTY(QString clockTimezone READ clockTimezone CONSTANT)
@@ -49,13 +50,13 @@ public:
     QString clockTimezone() const;
 
     Q_INVOKABLE void refresh();
-    // Desliga ou reinicia o computador pelo logind (PowerOff/Reboot, com o
-    // polkit perguntando se precisar). LBLAUNCH_NO_POWER=1 (testes) só
-    // anota o pedido em ultimaEnergia, sem desligar nada.
+    // Turns the computer off or restarts it through logind (PowerOff/Reboot,
+    // with polkit asking if needed). LBLAUNCH_NO_POWER=1 (tests) only records
+    // the request in lastPower, without turning anything off.
     Q_INVOKABLE void powerOffComputer() { power(QStringLiteral("PowerOff")); }
     Q_INVOKABLE void restartComputer() { power(QStringLiteral("Reboot")); }
     Q_INVOKABLE QString lastPower() const { return m_lastPower; }
-    // Relê a hora (também depois de mudar o fuso).
+    // Reads the time again (also after changing the time zone).
     void updateTime();
 
 signals:
@@ -69,11 +70,13 @@ private:
     void setNetwork(Network network, int sig, const QString &name = {});
     void setBattery(bool present, int percentage, bool loading);
 
-    // Rede: cabo tem prioridade. O cabo vem do /sys (funciona mesmo com a
-    // interface fora do NetworkManager); o Wi-Fi e o sinal, do NetworkManager.
+    // Network: cable has priority. The cable comes from /sys (works even with
+    // the interface outside NetworkManager); Wi-Fi and signal, from
+    // NetworkManager.
     bool cableConnectedFromSys(QString *interface = nullptr) const;
     bool wifiConnectedFromSys() const;
-    // -1 = NetworkManager ausente; 0 = sem Wi-Fi ativo; 1 = Wi-Fi ativo (sinal em *sinal).
+    // -1 = NetworkManager missing; 0 = no active Wi-Fi; 1 = Wi-Fi active (signal in
+    // *signal).
     int wifiFromNetworkManager(int *sig, bool *cableNm, QString *name);
     bool batteryFromUPower();
     void updateNetwork();

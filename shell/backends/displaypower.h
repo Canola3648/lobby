@@ -1,9 +1,9 @@
-// Tela: liga e desliga o monitor (DPMS) para o modo repouso.
+// DisplayPower: turns the monitor on and off (DPMS) for sleep mode.
 //
-// No eglfs o Qt é o dono (DRM master) do /dev/dri/cardN; usamos o mesmo
-// descritor do processo para mudar a propriedade DPMS dos conectores.
-// Fora do eglfs (janela, testes) só registra o estado: a tela preta do
-// modo repouso fica por conta do QML.
+// On eglfs Qt owns (DRM master) /dev/dri/cardN; we use the same process
+// descriptor to change the connectors' DPMS property. Outside eglfs (window,
+// tests) it only records the state: the black screen of sleep mode is up to
+// QML.
 #pragma once
 
 #include <QObject>

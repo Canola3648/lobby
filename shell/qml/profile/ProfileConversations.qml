@@ -1,4 +1,4 @@
-// Conversas: os amigos com mensagens, as não lidas primeiro. A abre a conversa.
+// Conversations: friends with messages, unread first. A opens the conversation.
 import QtQuick
 import Lobby.Shell
 

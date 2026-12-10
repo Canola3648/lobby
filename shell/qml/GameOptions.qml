@@ -1,8 +1,8 @@
-// Opções do software (+ com um jogo selecionado na Home). Painel grande por
-// cima da Home desfocada: cabeçalho com ícone, nome, versão e origem;
-// categorias à esquerda e o conteúdo à direita. Só o que faz sentido no
-// Linux: pacote e versão, atualização pelo sistema, gamescope por jogo,
-// apagar o software (os dados salvos ficam) e onde estão os dados salvos.
+// Software options (+ with a game selected on Home). Large panel on top of the
+// blurred Home: header with icon, name, version and origin; categories on the
+// left and the content on the right. Only what makes sense on Linux: package
+// and version, update through the system, per-game gamescope, delete the
+// software (the saved data stays) and where the saved data is.
 import QtQuick
 import Lobby.Shell
 
@@ -60,7 +60,8 @@ Item {
         enabled: !Input.cardOpen && !Keyboard.isOpen && !options.confirmingDelete
         function onActionFired(action) {
             if (action !== Input.Back) return
-            // Nas linhas da direita, B volta para a categoria; no menu, fecha.
+            // On the right rows, B goes back to the category; on the menu, it
+            // closes.
             if (FocusEngine.current && options.inside(FocusEngine.current, content)) FocusEngine.select(menu.itemAt(options.categoryIndex()).area)
             else options.close()
         }
@@ -80,7 +81,8 @@ Item {
         color: Theme.panel
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onClicked: (e) => { if (e.button === Qt.RightButton) options.close() } }
 
-        // --- Cabeçalho -------------------------------------------------------
+        // --- Header
+        // ---------------------------------------------------------------
         Rectangle {
             id: gameIcon
             x: 60; y: 18; width: 100; height: 100
@@ -150,7 +152,7 @@ Item {
                             color: item.current ? Theme.selected : "transparent"
                             border { color: item.selected ? Theme.accent : "transparent"; width: 4 }
                         }
-                        // Barra lateral de quem está aberto.
+                        // Side bar of the open one.
                         Rectangle { x: 12; width: 4; height: parent.height - 20; anchors.verticalCenter: parent.verticalCenter; color: Theme.accent; visible: item.current }
                         Text {
                             x: 26; width: parent.width - 36
@@ -170,7 +172,8 @@ Item {
             }
         }
 
-        // --- Conteúdo --------------------------------------------------------
+        // --- Content
+        // --------------------------------------------------------------
         Item {
             id: content
             objectName: "optionsContent"
@@ -184,7 +187,7 @@ Item {
                 font.pixelSize: 17
             }
 
-            // Informações
+            // Information
             Column {
                 visible: options.category === "info" && !options.loading
                 width: parent.width
@@ -355,7 +358,7 @@ Item {
         }
     }
 
-    // Linha que recebe seleção, com valor opcional à direita.
+    // Row that takes the selection, with an optional value on the right.
     component OptionItem: FocusableArea {
         id: row
         property string caption: ""

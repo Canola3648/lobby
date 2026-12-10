@@ -1,5 +1,5 @@
-// Audio: volume e saída de som pelo PipeWire (wpctl e pw-dump, do pacote
-// pipewire/wireplumber). Sem PipeWire, "disponivel" fica false.
+// Audio: volume and sound output through PipeWire (wpctl and pw-dump, from the
+// pipewire/wireplumber packages). Without PipeWire, "available" stays false.
 #pragma once
 
 #include <QObject>
@@ -18,7 +18,8 @@ class Audio : public QObject
     Q_PROPERTY(bool isAvailable READ isAvailable NOTIFY changed)
     Q_PROPERTY(int volume READ volume NOTIFY changed)        // 0..100
     Q_PROPERTY(bool mute READ mute NOTIFY changed)
-    // [{ id, nome }] das saídas; "saidaAtual" é o índice da padrão.
+    // [{ id, name }] of the outputs; the current output is the index of the
+    // default one.
     Q_PROPERTY(QVariantList outputs READ outputs NOTIFY changed)
     Q_PROPERTY(int currentOutput READ currentOutput NOTIFY changed)
 
@@ -38,7 +39,7 @@ public:
     Q_INVOKABLE void setMute(bool mute);
     Q_INVOKABLE void chooseOutput(int idx);
 
-    // Para os testes.
+    // For the tests.
     static bool readVolume(const QString &wpctlOutput, int *volume, bool *mute);
     static QVariantList readOutputs(const QByteArray &json, int *current);
 

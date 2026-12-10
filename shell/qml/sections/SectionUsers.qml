@@ -12,7 +12,7 @@ Column {
             const deleteItem = i === 1
             Qt.callLater(() => view.confirm(qsTr("Remove the user ") + u.name + "?"
                                               + (deleteItem ? qsTr("\nTheir home folder and all their files will be deleted.") : ""),
-                                              qsTr("Remove"), () => Users.unregister(u.uid, deleteItem)))
+                                              qsTr("Remove"), () => Users.removeUser(u.uid, deleteItem)))
         })
     }
     Connections {

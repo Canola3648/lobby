@@ -1,4 +1,4 @@
-// Título de grupo numa lista de configurações (ex.: "Estado da conexão").
+// Group title in a settings list (e.g. "Connection status").
 import QtQuick
 import Lobby.Shell
 

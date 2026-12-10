@@ -1,6 +1,6 @@
-// Spike do compositor. Uso no tty (sem X/Wayland):
+// Compositor spike. Usage on the tty (without X/Wayland):
 //   QT_QPA_PLATFORM=eglfs ./lblaunch-spike-compositor
-// Depois, de outro terminal (ssh), abrir um cliente:
+// Then, from another terminal (ssh), open a client:
 //   WAYLAND_DISPLAY=wayland-lblaunch QT_QPA_PLATFORM=wayland ./shell/lblaunch
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
@@ -9,8 +9,8 @@ int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
     QQmlApplicationEngine engine;
-    // Modo de verificação sem olhar a tela: LBLAUNCH_SPIKE_SCREENSHOT=<pasta> salva
-    // capturas do cliente e da Home por cima dele.
+    // Check mode without looking at the screen: LBLAUNCH_SPIKE_SCREENSHOT=<dir>
+    // saves screenshots of the client and of Home on top of it.
     engine.setInitialProperties({{QStringLiteral("captureFolder"),
                                   qEnvironmentVariable("LBLAUNCH_SPIKE_SCREENSHOT")}});
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,

@@ -48,7 +48,7 @@ bool Captures::capture(QQuickWindow *win, const QString &origin)
 {
     if (!win || m_saving)
         return false;
-    // grabWindow desenha a cena de novo, com as superfícies dos clientes.
+    // grabWindow draws the scene again, with the client surfaces.
     const QImage image = win->grabWindow();
     if (image.isNull()) {
         emit failed(trUi("Could not capture the screen."));

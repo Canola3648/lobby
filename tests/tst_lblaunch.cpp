@@ -1,5 +1,5 @@
-// Executável dos testes em Qt Quick Test (arquivos em tests/qml/tst_*.qml).
-// LBLAUNCH_SCREENSHOTS=<pasta> faz os testes que chamam capturar() salvarem imagens.
+// Qt Quick Test executable (files in tests/qml/tst_*.qml).
+// LBLAUNCH_SCREENSHOTS=<dir> makes the tests that call capture() save images.
 #include <QQmlContext>
 #include <QQmlEngine>
 #include <QtQml/QQmlExtensionPlugin>

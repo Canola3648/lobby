@@ -1,6 +1,6 @@
-// Conversa com um amigo (subtela da Página do usuário): as últimas mensagens
-// em balões (as minhas à direita) e o campo para escrever embaixo. O texto
-// vem do teclado da tela (controle) ou do teclado físico.
+// Conversation with a friend (User page subscreen): the latest messages in
+// bubbles (mine on the right) and the field to write below. The text comes from
+// the on-screen keyboard (controller) or the physical keyboard.
 import QtQuick
 import Lobby.Shell
 

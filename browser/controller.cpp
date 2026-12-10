@@ -15,7 +15,7 @@
 namespace {
 constexpr int intervalMs = 8;
 constexpr qreal deadZone = 0.18;
-constexpr qreal maxSpeed = 1400.0; // px/s com o analógico no fim
+constexpr qreal maxSpeed = 1400.0; // px/s with the stick at the edge
 constexpr qreal dpadSpeed = 600.0;
 constexpr qreal maxScroll = 2400.0;    // px/s
 
@@ -24,7 +24,7 @@ qreal axis(Sint16 v)
     const qreal x = qBound(-1.0, v / 32767.0, 1.0);
     if (qAbs(x) < deadZone)
         return 0;
-    // Curva: preciso perto do centro, rápido no fim.
+    // Curve: precise near the center, fast at the edge.
     const qreal t = (qAbs(x) - deadZone) / (1.0 - deadZone);
     return std::copysign(t * t, x);
 }
@@ -36,7 +36,7 @@ Controller::Controller(QObject *parent)
     SDL_SetHint(SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS, "0");
     SDL_SetHint(SDL_HINT_NO_SIGNAL_HANDLERS, "1");
     SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
-    // Layout forçado em Controles e sensores (mesma configuração do shell).
+    // Layout forced in Controllers and sensors (same setting as the shell).
     m_forcedLayout = QSettings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("lblaunch"), QStringLiteral("lblaunch"))
                           .value(QStringLiteral("controllers/layout"), 0).toInt();
     if (SDL_Init(SDL_INIT_GAMECONTROLLER | SDL_INIT_EVENTS) != 0) {
@@ -64,8 +64,8 @@ void Controller::setWindow(QQuickWindow *win)
 
 QVariantMap Controller::labels() const
 {
-    // Rótulo de cada posição (baixo, direita, esquerda, cima) pela família,
-    // como no rodapé do shell; confirmar/voltar seguem o layout.
+    // Label of each position (bottom, right, left, top) by family, as in the
+    // shell footer; confirm/back follow the layout.
     const Family f = m_families.value(m_last, m_families.isEmpty() ? Generic : m_families.cbegin().value());
     QString down = QStringLiteral("A"), rightArea = QStringLiteral("B"), leftArea = QStringLiteral("X"), up = QStringLiteral("Y");
     QString plus = QStringLiteral("≡"), l = QStringLiteral("L"), r = QStringLiteral("R");
@@ -139,10 +139,10 @@ void Controller::setIsPaused(bool p)
 
 bool Controller::eventFilter(QObject *obj, QEvent *event)
 {
-    // Clique do mouse de verdade: a lista se resolve pelo mouse.
+    // Real mouse click: the list is handled by the mouse.
     if (!m_synthetic && event->type() == QEvent::MouseButtonPress)
         setListMode(false);
-    // Mouse de verdade: esconde o cursor do controle e segue o mouse.
+    // Real mouse: hides the controller cursor and follows the mouse.
     if (!m_synthetic && event->type() == QEvent::MouseMove) {
         m_cursor = static_cast<QMouseEvent *>(event)->position();
         if (m_showCursor) {
@@ -178,7 +178,8 @@ void Controller::read()
                 m_families.insert(id, f);
                 if (m_last < 0)
                     m_last = id;
-                // Com controle, o cursor aparece logo (o mouse de verdade esconde).
+                // With a controller, the cursor shows right away (the real mouse
+                // hides it).
                 m_showCursor = true;
                 emit cursorChanged();
                 emit connectedChanged();
@@ -203,7 +204,8 @@ void Controller::read()
                 break;
             const bool isDown = e.type == SDL_CONTROLLERBUTTONDOWN;
             const auto b = SDL_GameControllerButton(e.cbutton.button);
-            // Cada controle segue o próprio padrão; os rótulos seguem o último usado.
+            // Each controller follows its own convention; the labels follow the last
+            // one used.
             if (isDown && e.cbutton.which != m_last) {
                 m_last = e.cbutton.which;
                 emit connectedChanged();
@@ -215,7 +217,8 @@ void Controller::read()
                 m_dy = isDown ? (b == SDL_CONTROLLER_BUTTON_DPAD_UP ? -1 : 1) : 0;
             if (!isDown)
                 break;
-            // A/B do SDL são posições (baixo/direita). Nintendo confirma à direita.
+            // SDL's A/B are positions (bottom/right). Nintendo confirms on the
+            // right.
             const bool down = b == SDL_CONTROLLER_BUTTON_A, rightArea = b == SDL_CONTROLLER_BUTTON_B;
             const bool onRight = confirmRight(e.cbutton.which);
             if ((down && !onRight) || (rightArea && onRight))
@@ -274,8 +277,8 @@ void Controller::press(const QString &name)
 
 void Controller::script(const QString &caption)
 {
-    // Desenvolvimento: "ms:acao[:a:b],..." — acao = mover:x:y, rolar:dx:dy,
-    // captura:arquivo.png, abrir:endereço, sair ou um botão (confirmar, voltar, l, r, cima, esquerda, mais).
+    // Development: "ms:action[:a:b],..." — action = move:x:y, scroll:dx:dy, screenshot:file.png,
+    // open:address, quit or a button (confirm, back, l, r, up, left, plus).
     for (const QString &step : caption.split(u',', Qt::SkipEmptyParts)) {
         const QStringList p = step.split(u':');
         QTimer::singleShot(p.value(0).toInt(), this, [this, p] {
@@ -311,7 +314,8 @@ void Controller::step()
         return;
     const bool list = m_list && !m_menu;
     if (m_menu || list) {
-        // Escolha no menu ou na lista: um passo ao apertar e repetição ao segurar.
+        // Choosing in the menu or the list: one step per press and repeat while
+        // held.
         const int d = m_dy != 0 ? m_dy : (m_ey > 0.25 ? 1 : (m_ey < -0.25 ? -1 : 0));
         const qint64 now = QDateTime::currentMSecsSinceEpoch();
         bool step = false;
@@ -330,7 +334,7 @@ void Controller::step()
         return;
     }
     const qreal dt = intervalMs / 1000.0;
-    // Velocidades pensadas para 1280×720: crescem com a tela.
+    // Speeds tuned for 1280×720: they grow with the screen.
     const qreal fitScale = qMax(1.0, qMin(m_win->width() / 1280.0, m_win->height() / 720.0));
     const qreal vx = (m_ex * maxSpeed + m_dx * dpadSpeed) * fitScale;
     const qreal vy = (m_ey * maxSpeed + m_dy * dpadSpeed) * fitScale;
@@ -374,7 +378,7 @@ void Controller::scroll(qreal dx, qreal dy)
 {
     if (!m_win)
         return;
-    // Roda do mouse: 120 = um "clique", que a página rola uns 100 px.
+    // Mouse wheel: 120 = one "notch", which scrolls the page about 100 px.
     const QPoint delta(qRound(-dx * 1.2), qRound(-dy * 1.2));
     if (delta.isNull())
         return;
@@ -401,7 +405,7 @@ bool ShellKeyboard::request(const QString &question, const QString &caption, boo
     auto msg = QDBusMessage::createMethodCall(QStringLiteral("org.lblaunch.Shell"), QStringLiteral("/Keyboard"),
                                               QStringLiteral("org.lblaunch.Keyboard"), QStringLiteral("PedirTexto"));
     msg << question << caption << password;
-    // Sem prazo curto: a pessoa pode demorar digitando.
+    // No short deadline: the person may take a while typing.
     auto *watcher = new QDBusPendingCallWatcher(session.asyncCall(msg, 30 * 60 * 1000), this);
     m_isOpen = true;
     emit isOpenChanged();

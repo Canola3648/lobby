@@ -1,11 +1,12 @@
-// Rodapé padrão: silhueta do dispositivo em uso à esquerda e dicas de botão
-// à direita. Os glifos trocam sozinhos com o dispositivo (controle tem prioridade).
+// Standard footer: silhouette of the device in use on the left and button hints on
+// the right. The glyphs change on their own with the device (controller has
+// priority).
 import QtQuick
 import Lobby.Shell
 
 Item {
     id: footerBar
-    // Lista de dicas: [{ botao: "A", texto: "Confirmar" }, ...]. Chaves: A, B, X, Y, +, L, R.
+    // List of hints: [{ button: "A", text: "Confirm" }, ...]. Keys: A, B, X, Y, +, L, R.
     property var hints: []
 
     height: 64
@@ -24,7 +25,7 @@ Item {
         anchors { left: parent.left; verticalCenter: parent.verticalCenter }
         width: 56; height: 32
         sourceSize: Qt.size(112, 64)
-        // Genérico usa o desenho do Xbox.
+        // Generic uses the Xbox drawing.
         readonly property string file: Input.deviceName === "generic" ? "xbox" : Input.deviceName
         source: "qrc:/lblaunch/devices/" + file + ".svg"
     }
@@ -55,7 +56,7 @@ Item {
                         font.pixelSize: 16
                     }
                 }
-                // Clicar na dica faz a mesma ação do botão.
+                // Clicking the hint does the same as the button.
                 MouseArea {
                     anchors.fill: parent
                     onClicked: Input.trigger(footerBar.keyAction[hint.modelData.btn])

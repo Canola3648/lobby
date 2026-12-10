@@ -20,7 +20,7 @@ Input::Layout effectiveLayout(Input::Device family, Input::Layout forced)
     return family == Input::Nintendo ? Input::ConfirmRight : Input::ConfirmBottom;
 }
 
-// Rótulo de cada posição física, por família de controle.
+// Label of each physical position, by controller family.
 QString label(Input::Device d, Input::Button b)
 {
     using E = Input;
@@ -51,7 +51,7 @@ QString label(Input::Device d, Input::Button b)
         default: break;
         }
         break;
-    default: // Xbox, genérico e portátil seguem o padrão Xbox.
+    default: // Xbox, generic and handheld follow the Xbox convention.
         switch (b) {
         case E::FaceDown: return QStringLiteral("A");
         case E::FaceRight: return QStringLiteral("B");
@@ -109,7 +109,7 @@ void Input::applyCursor()
     if (blank == m_cursorBlank)
         return;
     m_cursorBlank = blank;
-    // O cursor em branco vale para todas as janelas do shell (no eglfs, esconde o do KMS).
+    // The blank cursor applies to all shell windows (on eglfs, it hides the KMS one).
     if (blank)
         QGuiApplication::setOverrideCursor(QCursor(Qt::BlankCursor));
     else
@@ -172,7 +172,8 @@ QString Input::glyph(Device device, Action action, Layout layout)
         default: return {};
         }
     }
-    // O glifo é o rótulo do botão físico que dispara a ação nesse controle.
+    // The glyph is the label of the physical button that triggers the action on
+    // that controller.
     for (int b = FaceDown; b <= LsButton; ++b) {
         if (buttonAction(device, Button(b), layout) == action)
             return label(device, Button(b));
@@ -230,8 +231,9 @@ void Input::connectController(int id, Device family, const QString &name)
     if (!m_order.contains(id))
         m_order.append(id);
     emit orderChanged();
-    // Com vários controles, o rodapé mostra o que deu o último comando.
-    // Conectar também conta como comando: quem acabou de pegar o controle quer usá-lo.
+    // With several controllers, the footer shows the one that gave the last command.
+    // Connecting also counts as a command: whoever just picked up the controller wants
+    // to use it.
     m_lastController = id;
     emit controllersChanged();
     updateDevice();
@@ -304,8 +306,8 @@ void Input::setGameMode(bool mode)
     m_gameMode = mode;
     m_repeat.stop();
     m_heldDirection = None;
-    // No jogo, o cursor é o que o jogo pede (desenhado pelo compositor dos
-    // jogos) e também some depois de 5 s parado.
+    // In the game, the cursor is the one the game asks for (drawn by the games
+    // compositor) and it also hides after 5 s without moving.
     m_hideCursor.start();
     applyCursor();
     emit gameModeChanged();
@@ -323,7 +325,7 @@ void Input::controllerButton(int id, Button btn, bool down)
         down ? homePressed() : homeReleased();
         return;
     }
-    // Captura: vale em qualquer tela, também por cima do jogo.
+    // Capture: works on any screen, also on top of the game.
     if (btn == CaptureButton) {
         down ? capturePressed() : captureReleased();
         return;
@@ -334,7 +336,7 @@ void Input::controllerButton(int id, Button btn, bool down)
         else
             m_minusHeld.remove(id);
     }
-    // Mudar ordem: L + R juntos dão o próximo número de jogador.
+    // Change order: L + R together take the next player number.
     if (btn == LButton || btn == RButton) {
         const int bit = btn == LButton ? 1 : 2;
         int &lr = m_lr[id];
@@ -355,7 +357,7 @@ void Input::controllerButton(int id, Button btn, bool down)
         captureReleased();
         return;
     }
-    // No jogo, os botões são só do jogo.
+    // In the game, the buttons belong to the game only.
     if (m_gameMode)
         return;
     const Action action = buttonAction(m_controllers.value(id), btn, m_layout);
@@ -384,7 +386,7 @@ void Input::controllerButton(int id, Button btn, bool down)
 QVariantList Input::controllers() const
 {
     QVariantList list;
-    // Na ordem dos jogadores; no "Mudar ordem", quem já apertou L + R primeiro.
+    // In player order; in "Change order", whoever pressed L + R first.
     QList<int> ids = m_settingOrder ? m_newOrder : m_order;
     for (int id : m_order)
         if (!ids.contains(id))
@@ -417,7 +419,7 @@ void Input::finishOrder()
 {
     if (!m_settingOrder)
         return;
-    // Quem não apertou L + R vai para o fim, na ordem de antes.
+    // Whoever did not press L + R goes to the end, in the previous order.
     for (int id : std::as_const(m_order))
         if (!m_newOrder.contains(id))
             m_newOrder.append(id);
@@ -458,7 +460,8 @@ void Input::repeatDirection()
 
 void Input::updateDevice()
 {
-    // O controle tem prioridade: teclado e mouse só aparecem sem nenhum controle.
+    // The controller has priority: keyboard and mouse only show without any
+    // controller.
     const Device newOne = m_controllers.isEmpty() ? Keyboard : m_controllers.value(m_lastController, Generic);
     if (newOne == m_device)
         return;
@@ -492,11 +495,11 @@ Input::Action Input::keyAction(int key)
 
 bool Input::eventFilter(QObject *obj, QEvent *event)
 {
-    // Só no nível da janela, para cada evento ser tratado uma vez.
+    // Only at the window level, so each event is handled once.
     if (!obj->isWindowType())
         return false;
 
-    // Super é o Home do teclado (apertar ou segurar), também durante o jogo.
+    // Super is the keyboard Home (press or hold), also during the game.
     if (event->type() == QEvent::KeyPress || event->type() == QEvent::KeyRelease) {
         const auto *key = static_cast<QKeyEvent *>(event);
         if (keyAction(key->key()) == Home) {
@@ -504,7 +507,7 @@ bool Input::eventFilter(QObject *obj, QEvent *event)
                 event->type() == QEvent::KeyPress ? homePressed() : homeReleased();
             return true;
         }
-        // Print Screen captura em qualquer tela, também no jogo.
+        // Print Screen captures on any screen, also in the game.
         if (key->key() == Qt::Key_Print) {
             if (!key->isAutoRepeat())
                 event->type() == QEvent::KeyPress ? capturePressed() : captureReleased();
@@ -527,7 +530,7 @@ bool Input::eventFilter(QObject *obj, QEvent *event)
     }
 
     if (event->type() == QEvent::KeyPress) {
-        // Campo de texto com foco recebe as teclas normalmente.
+        // A focused text field gets the keys normally.
         if (QObject *focused = QGuiApplication::focusObject()) {
             QInputMethodQueryEvent query(Qt::ImEnabled);
             QCoreApplication::sendEvent(focused, &query);
@@ -544,7 +547,8 @@ bool Input::eventFilter(QObject *obj, QEvent *event)
         return true;
     }
 
-    // Toque na tela: vira clique (o Qt sintetiza o mouse), mas sem cursor.
+    // Touch on the screen: becomes a click (Qt synthesizes the mouse), but
+    // without a cursor.
     if (event->type() == QEvent::TouchBegin || event->type() == QEvent::TouchUpdate) {
         setShowCursor(false);
         emit activity();
@@ -571,7 +575,7 @@ bool Input::eventFilter(QObject *obj, QEvent *event)
     }
 
     if (event->type() == QEvent::MouseButtonPress) {
-        // Botão direito do mouse = voltar, em qualquer lugar.
+        // Right mouse button = back, anywhere.
         if (static_cast<QMouseEvent *>(event)->button() == Qt::RightButton) {
             trigger(Back);
             return true;

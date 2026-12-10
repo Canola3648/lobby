@@ -1,7 +1,7 @@
-// Galeria: capturas de tela e vídeos das pastas XDG Imagens e Vídeos, do
-// mais novo para o mais antigo. O nome do jogo sai do nome do arquivo
-// ("<id do jogo>_<data>.png", como a Captura grava); outras imagens da
-// pasta aparecem como "Lobby".
+// Gallery: screenshots and videos from the XDG Pictures and Videos folders,
+// from newest to oldest. The game name comes from the file name ("<game
+// id>_<date>.png", as the screenshot is saved); other images in the folder show
+// as "Lobby".
 #pragma once
 
 #include <QDateTime>
@@ -30,14 +30,15 @@ public:
 
     QVariantList items() const { return m_items; }
     Q_INVOKABLE void refresh();
-    // Manda para a lixeira (dá para recuperar pelo gerenciador de arquivos).
+    // Moves to the trash (it can be restored from the file manager).
     Q_INVOKABLE bool deleteItem(const QStringList &paths);
-    // Largura × altura e tamanho, para "Detalhes".
+    // Width × height and size, for "Details".
     Q_INVOKABLE QVariantMap details(const QString &path) const;
 
     static bool isImage(const QString &file);
     Q_INVOKABLE static bool isVideo(const QString &file);
-    // "supertux2_2026-12-08_15-46-28-707.png" → "supertux2"; "" se não for do Lobby.
+    // "supertux2_2026-12-08_15-46-28-707.png" → "supertux2"; "" if it is not from
+    // Lobby.
     static QString fileOrigin(const QString &file);
 
 signals:

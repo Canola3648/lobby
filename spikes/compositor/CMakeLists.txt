@@ -1,6 +1,6 @@
-# Teste de viabilidade: o próprio shell como compositor Wayland (QtWaylandCompositor),
-# rodando direto no KMS/DRM com eglfs, mostrando um "jogo" (cliente Wayland)
-# e uma camada "Home" por cima dele.
+# Feasibility test: the shell itself as a Wayland compositor (QtWaylandCompositor),
+# running straight on KMS/DRM with eglfs, showing a "game" (Wayland client) and a
+# "Home" layer on top of it.
 find_package(Qt6 6.8 REQUIRED COMPONENTS WaylandCompositor)
 
 qt_add_executable(lblaunch-spike-compositor main.cpp)

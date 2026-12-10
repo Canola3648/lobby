@@ -31,7 +31,7 @@ Gallery *Gallery::instance()
         if (!videos.isEmpty() && !folders.contains(videos))
             folders << videos;
         auto *g = new Gallery(folders, nullptr);
-        // A Captura acabou de gravar: aparece na hora.
+        // The screenshot was just saved: it shows up right away.
         QObject::connect(Captures::instance(), &Captures::saved, g, &Gallery::refresh);
         QObject::connect(Recording::instance(), &Recording::saved, g, &Gallery::refresh);
         g->refresh();
@@ -76,7 +76,8 @@ void Gallery::refresh()
         if (!QDir(folder).exists())
             continue;
         watched << folder;
-        // Só o primeiro nível: subpastas de Imagens são do usuário, não da Galeria.
+        // Only the first level: subfolders of Pictures belong to the user, not to
+        // the Gallery.
         QDirIterator it(folder, QDir::Files);
         while (it.hasNext()) {
             const QFileInfo f(it.next());
@@ -85,7 +86,7 @@ void Gallery::refresh()
                 continue;
             const QString origin = fileOrigin(f.fileName());
             QString name = QStringLiteral("Lobby");
-            // "Aspis_..." são capturas do nome antigo do projeto.
+            // "Aspis_..." are screenshots from the project's old name.
             if (!origin.isEmpty() && origin != QLatin1String("Lobby") && origin != QLatin1String("Aspis")) {
                 const QString n = Library::instance()->name(origin);
                 name = n.isEmpty() ? origin : n;
@@ -120,7 +121,7 @@ bool Gallery::deleteItem(const QStringList &paths)
 {
     bool all = true;
     for (const QString &c : paths) {
-        // Só o que está na Galeria.
+        // Only what is in the Gallery.
         bool known = false;
         for (const QVariant &v : std::as_const(m_items))
             known = known || v.toMap().value(QStringLiteral("path")).toString() == c;

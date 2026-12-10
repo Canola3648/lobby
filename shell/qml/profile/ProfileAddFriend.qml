@@ -1,6 +1,6 @@
-// Adicionar amigo (Serviço online, TermChat). Sem servidor não há busca: os
-// amigos trocam o ID completo (tc1:...). Pelo controle, o jeito fácil é por
-// arquivo: "Salvar o meu ID em Downloads" e "Adicionar de um arquivo".
+// Add friend (online service, TermChat). Without a server there is no search:
+// friends exchange the full ID (tc1:...). With the controller, the easy way is
+// by file: "Save my ID to Downloads" and "Add from a file".
 import QtQuick
 import Lobby.Shell
 
@@ -65,7 +65,7 @@ Column {
         }
     }
 
-    // Recebidas: A escolhe aceitar ou recusar.
+    // Received: A chooses to accept or decline.
     Component {
         id: receivedPage
         Column {
@@ -94,14 +94,14 @@ Column {
                     friendInfo: modelData
                     detail: qsTr("Waiting for a reply")
                     onConfirmed: sectionItem.view.confirm(qsTr("Cancel the request to ") + modelData.name + "?", qsTr("Cancel request"), () => {
-                        Social.unregister(modelData.id)
+                        Social.removeFriend(modelData.id)
                         if (sectionItem.sent.length <= 1) sectionItem.view.closeSubscreen()
                     })
                 }
             }
         }
     }
-    // Digitar o ID (teclado físico ou da tela) e o nome do amigo.
+    // Type the ID (physical or on-screen keyboard) and the friend's name.
     Component {
         id: byIdPage
         Column {

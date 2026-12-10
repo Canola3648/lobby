@@ -7,9 +7,9 @@ Copyright: 2026 Maou
 License: GPL-3+
 
 Files: third_party/termchat/third_party/sqlite/*
-Copyright: none (domínio público)
+Copyright: none (public domain)
 License: public-domain
- O SQLite foi dedicado ao domínio público pelos seus autores.
+ SQLite was dedicated to the public domain by its authors.
 
 License: GPL-3+
  This program is free software: you can redistribute it and/or modify

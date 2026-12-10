@@ -1,5 +1,5 @@
-// Primeiro boot (mockup PrimeiroBoot.dc.html): boas-vindas, administrador
-// (só se ainda não for), perfil e "Tudo pronto". Começar vai direto à Home.
+// First boot (mockup PrimeiroBoot.dc.html): welcome, administrator (only if not
+// one yet), profile and "All set". Start goes straight to Home.
 import QtQuick
 import Lobby.Shell
 
@@ -11,7 +11,7 @@ Item {
 
     signal done()
 
-    // Decidido na abertura: se já é administrador, o passo some.
+    // Decided on opening: if already an administrator, the step disappears.
     readonly property bool needsAdmin: !adminStart
     property bool adminStart: true
     readonly property var steps: needsAdmin ? ["welcome", "admin", "profile", "ready"] : ["welcome", "profile", "ready"]
@@ -95,17 +95,17 @@ Item {
         enabled: !Keyboard.isOpen
         function onActionFired(action) {
             if (action === Input.Back) view.back()
-            // Passos sem itens para escolher: A avança.
+            // Steps without items to choose: A moves on.
             else if (action === Input.Confirm && !FocusEngine.current) view.goNext()
             else if (action === Input.Plus && view.current === "profile") view.goNext()
         }
     }
 
-    // Ao trocar de passo, seleciona o primeiro item dele (ou nenhum).
+    // When changing steps, selects its first item (or none).
     onStepChanged: Qt.callLater(() => FocusEngine.selectInitial())
     onAdminStateChanged: Qt.callLater(() => FocusEngine.selectInitial())
 
-    // Cabeçalho
+    // Header
     Item {
         x: 28; width: parent.width - 56; height: 72
         Text {
@@ -136,7 +136,7 @@ Item {
         Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.line }
     }
 
-    // Conteúdo
+    // Content
     Item {
         id: content
         y: 73; width: parent.width; height: parent.height - 73 - 65
@@ -327,7 +327,7 @@ Item {
                                     font { pixelSize: 32; weight: Font.Bold }
                                 }
                             }
-                            // Anel de seleção do cursor (fora do círculo).
+                            // Cursor selection ring (outside the circle).
                             Rectangle {
                                 anchors { fill: parent; margins: -6 }
                                 radius: width / 2

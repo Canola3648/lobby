@@ -1,5 +1,5 @@
-// Ícone monocromático do Lobby (SVG claro). No tema claro é tingido com a cor
-// do texto, para continuar visível sobre o fundo claro.
+// Monochrome Lobby icon (light SVG). In the light theme it is tinted with the
+// text color, to stay visible on the light background.
 import QtQuick
 import QtQuick.Effects
 import Lobby.Shell

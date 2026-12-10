@@ -1,6 +1,7 @@
 [Desktop Entry]
 Name=Lobby
-Comment=Ambiente no estilo console, controlado pelo controle
+Comment=Console-style environment driven by the controller
+Comment[pt_BR]=Ambiente no estilo console, controlado pelo controle
 Exec=/usr/bin/lblaunch-session
 TryExec=/usr/bin/lblaunch-session
 Type=Application

@@ -16,7 +16,7 @@ const QString oldService = QStringLiteral("net.hadess.PowerProfiles");
 const QString propertiesIface = QStringLiteral("org.freedesktop.DBus.Properties");
 constexpr int deadlineMs = 3000;
 
-// Ordem de exibição, do mais econômico ao mais rápido.
+// Display order, from the most economical to the fastest.
 int order(const QString &p)
 {
     if (p == QLatin1String("power-saver"))
@@ -96,7 +96,7 @@ void Performance::search()
 void Performance::readAll()
 {
     auto m = QDBusMessage::createMethodCall(m_service, path, propertiesIface, QStringLiteral("GetAll"));
-    m << m_service; // a interface tem o mesmo nome do serviço
+    m << m_service; // the interface has the same name as the service
     auto *watcher = new QDBusPendingCallWatcher(m_bus.asyncCall(m, deadlineMs), this);
     connect(watcher, &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher *v) {
         v->deleteLater();
@@ -111,7 +111,7 @@ void Performance::apply(const QVariantMap &props)
     if (props.contains(QStringLiteral("ActiveProfile")))
         m_profile = props.value(QStringLiteral("ActiveProfile")).toString();
     if (props.contains(QStringLiteral("Profiles"))) {
-        // aa{sv}: cada perfil é um dicionário com a chave "Profile".
+        // aa{sv}: each profile is a dictionary with the key "Profile".
         QStringList list;
         const auto arg = props.value(QStringLiteral("Profiles")).value<QDBusArgument>();
         arg.beginArray();
@@ -149,7 +149,7 @@ void Performance::set(const QString &profile)
     auto m = QDBusMessage::createMethodCall(m_service, path, propertiesIface, QStringLiteral("Set"));
     m << m_service << QStringLiteral("ActiveProfile") << QVariant::fromValue(QDBusVariant(profile));
     m.setInteractiveAuthorizationAllowed(true);
-    // Mostra já; se falhar, volta ao que o serviço disser.
+    // Shows it right away; if it fails, goes back to what the service says.
     const QString before = m_profile;
     m_profile = profile;
     emit changed();

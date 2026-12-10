@@ -1,8 +1,8 @@
-// Compositor dos jogos e apps. O shell roda dentro do cage e é, ele mesmo,
-// um compositor Wayland aninhado: os jogos são clientes dele e aparecem na
-// "camada" (um Item da janela principal, por baixo do palco). Assim a Home
-// e o menu rápido são desenhados por cima do jogo, sem fechar o jogo.
-// Criado só fora dos testes (Execucao.compositorDisponivel).
+// Compositor for games and apps. The shell runs inside cage and is itself a
+// nested Wayland compositor: games are its clients and show in the "layer" (an
+// Item of the main window, below the stage). This way Home and the quick menu
+// are drawn on top of the game, without closing the game. Only created outside
+// the tests (Execution.compositorAvailable).
 import QtQuick
 import QtQml
 import QtWayland.Compositor
@@ -15,10 +15,10 @@ WaylandCompositor {
 
     required property Window win
     required property Item layerItem
-    // Superfície que está na frente: a mais recente com janela própria do
-    // jogo. A tela do Xwayland (preta, em tela cheia) só aparece quando não
-    // há outra: jogos que só falam X11. Alguns jogos Wayland ainda abrem o
-    // X11 por um instante (ex.: GLEW) e não podem ficar escondidos atrás dele.
+    // Surface in front: the most recent one with the game's own window. The
+    // Xwayland screen (black, full screen) only shows when there is no other:
+    // games that only speak X11. Some Wayland games still open X11 for an
+    // instant (e.g. GLEW) and cannot stay hidden behind it.
     readonly property int currentSurfaceIndex: {
         for (let i = surfaces.length - 1; i >= 0; --i)
             if (!Execution.isXwayland(surfaces[i].surface.client.processId)) return i
@@ -36,16 +36,16 @@ WaylandCompositor {
         window: compositor.win
     }
 
-    // Com o jogo na frente, o teclado vai para ele.
+    // With the game in front, the keyboard goes to it.
     function focusGame() {
         const item = gameItems.objectAt(currentSurfaceIndex)
         if (item) { item.forceActiveFocus(); item.takeFocus() }
     }
 
-    // Os jogos ficam dentro do rastreador do mouse, para o cursor que o jogo
-    // pede (seta, mãozinha, texto ou nenhum) ser desenhado onde está o mouse.
-    // O cursor do sistema fica em branco no jogo (Entrada) e este some depois
-    // de 5 s parado, como no resto do shell.
+    // Games stay inside the mouse tracker, so the cursor the game asks for
+    // (arrow, hand, text or none) is drawn where the mouse is. The system
+    // cursor is blank in the game (Input) and this one hides after 5 s without
+    // moving, as in the rest of the shell.
     WaylandMouseTracker {
         id: tracker
         parent: compositor.layerItem
@@ -60,8 +60,8 @@ WaylandCompositor {
         }
     }
 
-    // Instantiator (e não Repeater): o compositor não é um Item. Cada
-    // ShellSurfaceItem vai para a camada da janela.
+    // Instantiator (not Repeater): the compositor is not an Item. Each
+    // ShellSurfaceItem goes into the window layer.
     Instantiator {
         id: gameItems
         model: compositor.surfaces
@@ -70,10 +70,11 @@ WaylandCompositor {
             required property int index
             parent: tracker
             shellSurface: modelData
-            // O jogo pode desenhar menor que a tela (ex.: 1280×720 num monitor
-            // Full HD): a superfície é ampliada, centrada e sem distorcer, em
-            // vez de ficar num canto com bordas. A entrada é convertida pelo
-            // próprio item (as coordenadas locais não mudam com a escala).
+            // The game may draw smaller than the screen (e.g. 1280×720 on a
+            // Full HD monitor): the surface is scaled up, centered and
+            // undistorted, instead of sitting in a corner with borders. Input
+            // is converted by the item itself (local coordinates do not change
+            // with the scale).
             readonly property real fitScale: width > 0 && height > 0
                 ? Math.min(tracker.width / width, tracker.height / height) : 1
             transformOrigin: Item.TopLeft
@@ -82,7 +83,7 @@ WaylandCompositor {
             y: Math.round((tracker.height - height * fitScale) / 2)
             smooth: true
             autoCreatePopupItems: true
-            // Só a de cima aparece; as outras (diálogos antigos) ficam escondidas.
+            // Only the top one shows; the others (old dialogs) stay hidden.
             visible: compositor !== null && index === compositor.currentSurfaceIndex
             Component.onCompleted: {
                 if (modelData.toplevel)
@@ -91,7 +92,7 @@ WaylandCompositor {
         }
     }
 
-    // Se a janela mudar de tamanho (troca de monitor), o jogo acompanha.
+    // If the window changes size (monitor change), the game follows.
     Connections {
         target: compositor.win
         function onWidthChanged() { compositor.resendSize() }
@@ -102,17 +103,18 @@ WaylandCompositor {
             if (s.toplevel) s.toplevel.sendFullscreen(Qt.size(win.width, win.height))
     }
 
-    // Viewporter (backends/viewporter.h): jogos SDL que trocam de resolução em tela cheia pedem
-    // para a superfície ser mostrada no tamanho da tela (escala no compositor).
+    // Viewporter (backends/viewporter.h): SDL games that change resolution in full screen ask
+    // for the surface to be shown at the screen size (scaling in the compositor).
     Viewporter {}
 
-    // Pede aos clientes que não desenhem moldura própria (o jogo ocupa a tela).
+    // Asks clients not to draw their own frame (the game takes the screen).
     XdgDecorationManagerV1 { preferredMode: XdgToplevel.ServerSideDecoration }
 
     XdgShell {
         onToplevelCreated: (toplevel, xdgSurface) => {
             compositor.surfaces = compositor.surfaces.concat([xdgSurface])
-            // Tirada da lista aqui (e não no item, que já pode ter sido destruído).
+            // Removed from the list here (and not in the item, which may already be
+            // destroyed).
             xdgSurface.surface.surfaceDestroyed.connect(() => {
                 compositor.surfaces = compositor.surfaces.filter(s => s !== xdgSurface)
             })

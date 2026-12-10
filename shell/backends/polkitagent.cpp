@@ -13,7 +13,7 @@ Q_LOGGING_CATEGORY(logPolkit, "lblaunch.polkit")
 PolkitAgent::PolkitAgent(QObject *parent)
     : PolkitQt1::Agent::Listener(parent)
 {
-    // Só faz sentido numa sessão de login de verdade (tty ou tela de login).
+    // Only makes sense in a real login session (tty or login screen).
     if (qEnvironmentVariableIsSet("LBLAUNCH_NO_POLKIT"))
         return;
     PolkitQt1::UnixSessionSubject session(getpid());
@@ -42,7 +42,8 @@ int PolkitAgent::chooseIdentity(const QStringList &users, const QString &self)
     const int own = users.indexOf(self);
     if (own >= 0)
         return own;
-    // Sem o próprio usuário na lista, o root (senha do root) é o mais comum.
+    // Without the user themselves in the list, root (root password) is the most
+    // common.
     const int root = users.indexOf(QStringLiteral("root"));
     return root >= 0 ? root : 0;
 }
@@ -57,7 +58,7 @@ void PolkitAgent::initiateAuthentication(const QString &actionId, const QString 
                                           const PolkitQt1::Identity::List &identities, PolkitQt1::Agent::AsyncResult *result)
 {
     qCInfo(logPolkit) << "currentRequest" << actionId;
-    if (m_result) { // um pedido por vez
+    if (m_result) { // one request at a time
         result->setError(trUi("Another password request is already open."));
         result->setCompleted();
         return;
@@ -111,7 +112,7 @@ void PolkitAgent::startSession()
             end();
         } else {
             emit wrongPassword();
-            startSession(); // pede de novo
+            startSession(); // asks again
         }
     });
     m_session->initiate();
@@ -127,7 +128,7 @@ void PolkitAgent::reply(const QString &password)
         m_waiting = false;
         m_session->setResponse(password);
     } else {
-        m_pendingPassword = password; // o PAM ainda não pediu
+        m_pendingPassword = password; // PAM has not asked yet
     }
 }
 

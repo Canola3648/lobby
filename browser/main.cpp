@@ -1,6 +1,6 @@
-// lblaunch-browser: navegador do Lobby em processo próprio (QtWebEngine). O
-// shell abre como um software, na camada do jogo; o botão Home volta ao shell.
-// Uso: lblaunch-browser [endereço]
+// lblaunch-browser: Lobby's browser in its own process (QtWebEngine). The shell
+// opens it like a software, in the game layer; the Home button goes back to the
+// shell. Usage: lblaunch-browser [address]
 #include <QFont>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
@@ -19,9 +19,9 @@ int main(int argc, char *argv[])
 {
     QCoreApplication::setOrganizationName(QStringLiteral("lblaunch"));
     QCoreApplication::setApplicationName(QStringLiteral("lblaunch-browser"));
-    // "Limpar dados de navegação" reabre o navegador: apaga antes do QtWebEngine abrir os arquivos.
+    // "Clear browsing data" reopens the browser: deletes before QtWebEngine opens the files.
     NavigationData::clearIfRequested();
-    // Tela cheia no compositor do shell: sem a moldura (barra de título) do Qt.
+    // Full screen in the shell compositor: no Qt frame (title bar).
     qputenv("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1");
     QtWebEngineQuick::initialize();
     QGuiApplication app(argc, argv);
@@ -31,6 +31,15 @@ int main(int argc, char *argv[])
 
     Controller controller;
     ShellKeyboard keyboard;
+    {
+        // Until December 2026 the setting had a Portuguese name.
+        QSettings old(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("lblaunch"), QStringLiteral("lblaunch-browser"));
+        if (old.contains(QStringLiteral("navegador/bloquearAnuncios"))) {
+            if (!old.contains(QStringLiteral("browser/blockAds")))
+                old.setValue(QStringLiteral("browser/blockAds"), old.value(QStringLiteral("navegador/bloquearAnuncios")));
+            old.remove(QStringLiteral("navegador"));
+        }
+    }
     Blocker blocker;
     Favorites favorites;
     NavigationData savedData;
@@ -41,7 +50,7 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(QStringLiteral("favorites"), &favorites);
     engine.rootContext()->setContextProperty(QStringLiteral("navigationData"), &savedData);
     const QStringList args = app.arguments();
-    // Aviso deixado antes de reabrir (ex.: dados apagados).
+    // Notice left before reopening (e.g. data deleted).
     QSettings config(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("lblaunch"), QStringLiteral("lblaunch-browser"));
     const QString notice = config.value(QStringLiteral("browser/noticeOnOpen")).toString();
     config.remove(QStringLiteral("browser/noticeOnOpen"));
@@ -59,6 +68,6 @@ int main(int argc, char *argv[])
         qWarning("lblaunch-browser: profile not found, ad blocking disabled");
     controller.setWindow(win);
     controller.script(qEnvironmentVariable("LBLAUNCH_NAV_SCRIPT"));
-    qunsetenv("LBLAUNCH_NAV_SCRIPT"); // não repete ao reabrir (limpar dados)
+    qunsetenv("LBLAUNCH_NAV_SCRIPT"); // not repeated when reopening (clear data)
     return app.exec();
 }

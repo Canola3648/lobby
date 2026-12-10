@@ -1,5 +1,5 @@
-// Tela de bloqueio: "Em destaque" à esquerda, botão Home no centro e
-// "Continuar". Para entrar: apertar o mesmo botão três vezes.
+// Lock screen: "Featured" on the left, Home button in the center and
+// "Continue". To enter: press the same button three times.
 import QtQuick
 import Lobby.Shell
 
@@ -12,19 +12,19 @@ Item {
     signal unlocked()
     signal openFeatured()
 
-    // 0 = parada; 1 = pedindo os três toques.
+    // 0 = idle; 1 = asking for the three presses.
     property int step: 0
     property int touches: 0
     property int lastAction: -1
 
-    // Conteúdo provisório até as Novidades existirem (fase 6).
+    // Placeholder content until News existed (phase 6).
     readonly property var featured: [
         { label: qsTr("Headlines"), title: qsTr("[News title]"), colorValue: "#8A3B5C" },
         { label: qsTr("Available now"), title: qsTr("[Game name]"), colorValue: "#2F5FA8" },
         { label: qsTr("Updates"), title: qsTr("[System news]"), colorValue: "#3E6B3A" }
     ]
 
-    // Valor usado para cliques do mouse no botão Home.
+    // Value used for mouse clicks on the Home button.
     readonly property int homeClick: 1000
 
     function proceed() { step = 1; touches = 0; lastAction = -1 }
@@ -134,7 +134,7 @@ Item {
         }
     }
 
-    // Etapa 1: três toques
+    // Step 1: three presses
     Item {
         anchors.fill: parent
         visible: view.step === 1

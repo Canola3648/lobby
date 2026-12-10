@@ -1,7 +1,7 @@
-# Interface QML do shell como biblioteca estática + plugin, para o
-# executável e os testes usarem o mesmo módulo Lobby.Shell.
+# Shell QML interface as a static library + plugin, so the executable and the
+# tests use the same Lobby.Shell module.
 qt_add_library(lblaunch_ui STATIC)
-# Precisa vir antes do qt_add_qml_module.
+# Must come before qt_add_qml_module.
 set_source_files_properties(components/Theme.qml components/Keyboard.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 qt_add_qml_module(lblaunch_ui
     URI Lobby.Shell
@@ -117,7 +117,7 @@ find_package(Qt6 6.8 REQUIRED COMPONENTS WaylandCompositor)
 pkg_check_modules(LIBDRM REQUIRED IMPORTED_TARGET libdrm)
 target_link_libraries(lblaunch_ui PUBLIC Qt6::Quick Qt6::DBus Qt6::WaylandCompositor Qt6::Network PkgConfig::LIBDRM PolkitQt6-1::Agent util crypt)
 
-# Ícones e desenhos próprios do Lobby (assets/), em qrc:/lblaunch/...
+# Lobby's own icons and drawings (assets/), in qrc:/lblaunch/...
 file(GLOB lblaunch_svgs CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/assets/*/*.svg" "${PROJECT_SOURCE_DIR}/assets/*/*.json")
 qt_add_resources(lblaunch_ui "lblaunch_assets"
     PREFIX "/lblaunch"

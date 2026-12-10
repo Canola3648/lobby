@@ -11,7 +11,7 @@ Brightness::Brightness(const QString &sysRoot, QObject *parent)
     : QObject(parent)
     , m_root(sysRoot + QStringLiteral("/class/backlight"))
 {
-    // Preferência do kernel: firmware > platform > raw.
+    // Kernel preference: firmware > platform > raw.
     int best = 99;
     const QStringList names = QDir(m_root).entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name);
     for (const QString &n : names) {
@@ -28,7 +28,7 @@ Brightness::Brightness(const QString &sysRoot, QObject *parent)
         if (m_max <= 0)
             m_name.clear();
     }
-    // Brilho por software: acompanha "Restaurar configurações".
+    // Software brightness: follows "Reset settings".
     connect(Settings::instance(), &Settings::changed, this, [this](const QString &key) {
         if (!isAvailable() && (key.isEmpty() || key == QLatin1String("brightness/software")))
             emit valueChanged();
@@ -66,7 +66,7 @@ qreal Brightness::veil() const
 {
     if (isAvailable())
         return 0;
-    // 100% = sem véu; mínimo = 70% de preto.
+    // 100% = no veil; minimum = 70% black.
     return (100 - qBound(softwareMinimum, value(), 100)) / 100.0 * (0.7 / (1.0 - softwareMinimum / 100.0));
 }
 
@@ -77,7 +77,7 @@ void Brightness::set(int percent)
         emit valueChanged();
         return;
     }
-    // Nunca apaga de vez: mínimo de 5%.
+    // Never turns off completely: minimum of 5%.
     percent = qBound(5, percent, 100);
     const int raw = qMax(1, qRound(percent * m_max / 100.0));
     auto msg = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.login1"), QStringLiteral("/org/freedesktop/login1/session/auto"),
@@ -85,7 +85,7 @@ void Brightness::set(int percent)
     msg << QStringLiteral("backlight") << m_name << static_cast<uint>(raw);
     const QDBusMessage r = QDBusConnection::systemBus().call(msg, QDBus::Block, 2000);
     if (r.type() == QDBusMessage::ErrorMessage) {
-        // Sem logind (testes): grava direto, se der.
+        // Without logind (tests): writes directly, if possible.
         QFile f(m_root + QLatin1Char('/') + m_name + QStringLiteral("/brightness"));
         if (!f.open(QIODevice::WriteOnly) || f.write(QByteArray::number(raw)) < 0)
             return;

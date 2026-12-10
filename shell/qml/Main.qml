@@ -1,5 +1,5 @@
-// Janela principal do shell. O conteúdo é desenhado em 1280×720 (resolução
-// do mockup) e escalado para a tela, mantendo a proporção.
+// Main window of the shell. The content is drawn at 1280×720 (the mockup
+// resolution) and scaled to the screen, keeping the aspect ratio.
 import QtQuick
 import QtQuick.Window
 import QtQuick.Effects
@@ -13,10 +13,10 @@ Window {
     title: "Lobby"
     color: Theme.background
 
-    // Tela atual: primeiroBoot, bloqueio, repouso, home, configuracoes, usuario, galeria, jogo, provisoria ou teste. "--tela=home" pula o bloqueio.
-    // Decidida uma vez só, na abertura: não pode ser binding, senão marcar o
-    // primeiro boot como concluído trocaria a tela para o bloqueio no meio do
-    // "Começar", em vez de ir para a Home.
+    // Current screen: firstBoot, lock, sleep, home, settings, user, gallery, game, placeholder or
+    // test. "--screen=home" skips the lock. Decided only once, on opening: it cannot be a binding,
+    // otherwise marking the first boot as done would switch the screen to the lock in the middle of
+    // "Start", instead of going to Home.
     property string view: ""
     function initialScreen() {
         for (const arg of Qt.application.arguments)
@@ -25,10 +25,10 @@ Window {
     }
     Component.onCompleted: {
         if (view === "") view = initialScreen()
-        // O BlueZ religa o adaptador no boot; o modo avião manda.
+        // BlueZ turns the adapter back on at boot; airplane mode wins.
         if (Settings.value("airplane")) Bluetooth.turnOn(false)
-        // Compositor dos jogos (fora dos testes). Arquivo à parte, para o
-        // QML dos testes não depender do módulo QtWayland.Compositor.
+        // Games compositor (outside the tests). A separate file, so the test
+        // QML does not depend on the QtWayland.Compositor module.
         if (Execution.compositorAvailable) {
             const c = Qt.createComponent("GamesCompositor.qml")
             if (c.status === Component.Ready)
@@ -38,8 +38,8 @@ Window {
         }
     }
     property QtObject compositor: null
-    // Desenvolvimento: "--abrir=<id>" abre um jogo da biblioteca ao iniciar
-    // ("--abrir=lblaunch-browser" abre o Navegador).
+    // Development: "--open=<id>" opens a library game on start
+    // ("--open=lblaunch-browser" opens the Browser).
     Timer {
         running: true; interval: 1000
         onTriggered: {
@@ -52,22 +52,23 @@ Window {
         }
     }
     property bool quickMenuOpen: false
-    // "Quem vai usar o software?" (índice do jogo a abrir) e Opções do software (o jogo).
+    // "Who will use the software?" (index of the game to open) and Software options (the
+    // game).
     property int gameChoice: -1
     property var gameOptions: null
-    // Seção para abrir nas Configurações (ex.: o "+" do "Quem vai usar").
+    // Section to open in Settings (e.g. the "+" of "Who will use").
     property string settingsSection: ""
-    // Diálogo do próprio Main (fechar jogo): { texto, textoOk, aoConfirmar }.
+    // Main's own dialog (close game): { text, okText, onConfirm }.
     property var dialog: null
     property string placeholderTitle: ""
     property bool openPower: false
-    // Onde a seleção estava na Home, para voltar ao mesmo lugar.
+    // Where the selection was on Home, to come back to the same place.
     property string homeSelection: ""
     property string tileHome: ""
 
-    // A troca acontece depois que a ação atual termina de ser distribuída;
-    // senão a tela nova recebe o mesmo botão (ex.: o A que desbloqueou
-    // confirmaria o atalho restaurado na Home).
+    // The switch happens after the current action finishes being dispatched;
+    // otherwise the new screen gets the same button (e.g. the A that unlocked
+    // would confirm the shortcut restored on Home).
     function goTo(name) {
         openPower = false
         quickMenuOpen = false
@@ -76,12 +77,12 @@ Window {
         Qt.callLater(() => { win.view = name })
     }
 
-    // Modo repouso automático: depois do tempo escolhido em Configurações >
-    // Modo repouso (padrão 10 min), a tela apaga. Ao acordar com o Home, vai
-    // para o bloqueio (ou direto para a Home, se "Bloquear no modo repouso"
-    // estiver desligado). Assim, depois de desbloquear, o bloqueio só volta
-    // por Energia > Modo repouso ou por inatividade.
-    // "--repouso-apos=<segundos>" muda o tempo (0 desliga), para testes.
+    // Automatic sleep mode: after the time chosen in Settings > Sleep mode
+    // (default 10 min), the screen turns off. When woken with Home, it goes to
+    // the lock (or straight to Home, if "Lock in sleep mode" is off). This way,
+    // after unlocking, the lock only comes back through Power > Sleep mode or
+    // through inactivity. "--sleep-after=<seconds>" changes the time (0 turns
+    // it off), for testing.
     property int secondsUntilSleep: {
         for (const arg of Qt.application.arguments)
             if (arg.startsWith("--sleep-after=")) return parseInt(arg.slice(14))
@@ -90,15 +91,15 @@ Window {
     Timer {
         id: inactivity
         interval: Math.max(1, win.secondsUntilSleep) * 1000
-        // Com um jogo aberto não entra em repouso sozinho (o jogo pode estar
-        // sendo jogado só com um controle que o shell não vê, ou num vídeo).
+        // With a game open it does not sleep on its own (the game may be played
+        // only with a controller the shell does not see, or be a video).
         running: win.secondsUntilSleep > 0 && win.view !== "sleep" && win.view !== "firstBoot"
                  && win.view !== "" && !Execution.isRunning
         onTriggered: win.goTo("sleep")
     }
 
-    // Botão Home de qualquer tela desbloqueada volta para a Home; na Home,
-    // com um jogo aberto, volta para o jogo. Segurar abre o menu rápido.
+    // The Home button on any unlocked screen goes back to Home; on Home, with a
+    // game open, goes back to the game. Holding opens the quick menu.
     Connections {
         target: Input
         function onActionFired(action) {
@@ -121,18 +122,18 @@ Window {
         function onActivity() { if (inactivity.running) inactivity.restart() }
     }
 
-    // Saída de emergência durante o desenvolvimento.
+    // Emergency exit during development.
     Shortcut { sequence: "Ctrl+Alt+Backspace"; context: Qt.ApplicationShortcut; onActivated: Qt.quit() }
 
-    // Jogos e apps: as janelas deles entram aqui, no tamanho real da tela
-    // (fora do palco, que é escalado). Fica por baixo do palco.
+    // Games and apps: their windows go here, at the real screen size (outside
+    // the stage, which is scaled). Sits below the stage.
     Rectangle {
         id: gameLayer
         objectName: "gameLayer"
         anchors.fill: parent
         color: "black"
         visible: win.view === "game"
-        // Até a janela do jogo aparecer.
+        // Until the game window shows up.
         Text {
             anchors.centerIn: parent
             visible: !win.compositor || win.compositor.currentSurface === null
@@ -152,10 +153,11 @@ Window {
     }
     onQuickMenuOpenChanged: if (!quickMenuOpen && view === "game" && compositor) Qt.callLater(compositor.focusGame)
 
-    // Só o software na frente recebe o controle: com o Lobby na frente (Home,
-    // menus, teclado, senha), o software aberto fica suspenso, como no console.
-    // Retoma na hora; suspende só se o Lobby continuar na frente por 250 ms
-    // (ao abrir, a tela "jogo" chega um pouco depois do processo).
+    // Only the software in front gets the controller: with Lobby in front
+    // (Home, menus, keyboard, password), the open software is suspended, as on
+    // a console. Resumes right away; suspends only if Lobby stays in front for
+    // 250 ms (on opening, the "game" screen arrives a little after the
+    // process).
     readonly property bool shouldSuspend: Execution.isRunning && !Input.gameMode
     onShouldSuspendChanged: {
         if (shouldSuspend) suspensionDelay.restart()
@@ -163,14 +165,15 @@ Window {
     }
     Timer { id: suspensionDelay; interval: 250; onTriggered: Execution.suspended = win.shouldSuspend }
 
-    // Com o jogo na frente, teclado e mouse vão para ele.
+    // With the game in front, keyboard and mouse go to it.
     Binding {
         target: Input
         property: "gameMode"
         value: win.view === "game" && !win.quickMenuOpen && !Input.cardOpen && !Keyboard.isOpen
     }
 
-    // O navegador pede texto: o teclado virtual do shell abre por cima dele.
+    // The browser asks for text: the shell's virtual keyboard opens on top of
+    // it.
     Connections {
         target: RemoteKeyboard
         function onCurrentRequest(question, caption, password) {
@@ -190,7 +193,7 @@ Window {
     }
     Connections {
         target: Keyboard
-        // Fechou sem OK: o navegador recebe "cancelado".
+        // Closed without OK: the browser gets "cancelled".
         function onIsOpenChanged() {
             if (Keyboard.isOpen) return
             if (RemoteKeyboard.asking) RemoteKeyboard.cancel()
@@ -211,9 +214,10 @@ Window {
         }
     }
 
-    // Só um software aberto por vez. A no tile: o jogo aberto volta direto;
-    // com outro aberto, primeiro a tela de fechar o software em uso; depois
-    // (ou sem nada aberto) a pergunta de quem vai usar.
+    // Only one software open at a time. A on the tile: the open game comes
+    // straight back; with another one open, first the screen to close the
+    // software in use; then (or with nothing open) the question of who will use
+    // it.
     function startGame(idx) {
         const game = Library.games[idx]
         if (!game) return
@@ -225,33 +229,36 @@ Window {
         if (!game) return
         switchTo(() => {
             if (!Execution.launch(game.id)) return
-            // O jogo vira o primeiro tile (último usado); a seleção vai junto.
+            // The game becomes the first tile (last used); the selection goes
+            // with it.
             homeSelection = "tile0"
             tileHome = "tile0"
             goTo("game")
         })
     }
-    // Navegador (processo à parte): ocupa o lugar do jogo, como um software.
+    // Browser (separate process): takes the game's place, like a software.
     function openBrowser(address) {
         if (Execution.activeId === "lblaunch-browser" && !address) { goTo("game"); return }
         switchTo(() => { if (Execution.startBrowser(address ?? "")) goTo("game") })
     }
-    // Ícone e cor do software aberto, para os diálogos.
+    // Icon and color of the open software, for the dialogs.
     function activeSoftware() {
         if (Execution.activeId === "lblaunch-browser")
             return { icon: "qrc:/lblaunch/icons/browser.svg", colorValue: Theme.background }
         const game = Library.games.find(j => j.id === Execution.activeId)
         return { icon: game?.icon ?? "", colorValue: game?.colorValue ?? Theme.background }
     }
-    // Abre na hora ou, com outro software aberto, mostra antes a tela de
-    // fechar o software em uso: confirmou, fecha e abre; cancelou, nada muda.
+    // Opens right away or, with another software open, first shows the screen
+    // to close the software in use: confirmed, closes and opens; cancelled,
+    // nothing changes.
     function switchTo(open) {
         if (Execution.isRunning || waitClose.running) {
             if (waitClose.running) { waitClose.onCloseAction = open; return }
             askToClose(() => {
                 waitClose.onCloseAction = open
                 Execution.close()
-                // Espera o anterior sair de vez antes de abrir o novo.
+                // Waits for the previous one to exit for good before opening
+                // the new one.
                 waitClose.start()
             })
         } else open()
@@ -277,7 +284,7 @@ Window {
         height: Theme.referenceHeight
         anchors.centerIn: parent
         scale: Math.min(win.width / width, win.height / height)
-        // No jogo, o palco só aparece para o que fica por cima dele.
+        // In the game, the stage only shows for what sits on top of it.
         visible: win.view !== "game" || win.quickMenuOpen || win.dialog !== null
                  || Input.cardOpen || Keyboard.isOpen
 
@@ -286,7 +293,7 @@ Window {
             objectName: "loader"
             anchors.fill: parent
             active: win.view !== "game"
-            // Home desfocada por baixo do "Quem vai usar" e das Opções.
+            // Blurred Home below "Who will use" and the Options.
             layer.enabled: win.gameChoice >= 0 || win.gameOptions !== null
             layer.effect: MultiEffect { blurEnabled: true; blur: 0.7; blurMax: 40; brightness: -0.15 }
             sourceComponent: ({
@@ -296,7 +303,7 @@ Window {
             })[win.view] ?? homeScreen
         }
 
-        // Pedido de senha do polkit, por cima de tudo (menos do teclado).
+        // Polkit password request, on top of everything (except the keyboard).
         Loader {
             anchors.fill: parent
             active: PolkitAgent.asking
@@ -458,8 +465,8 @@ Window {
         }
     }
 
-    // Brilho por software (monitor sem luz de fundo controlável): véu por
-    // cima de tudo, inclusive do jogo. Não recebe cliques.
+    // Software brightness (monitor without a controllable backlight): veil on
+    // top of everything, game included. Does not take clicks.
     Rectangle {
         objectName: "brightnessVeil"
         anchors.fill: parent
@@ -469,9 +476,10 @@ Window {
         visible: opacity > 0 && !win.capturing
     }
 
-    // --- Serviço online ------------------------------------------------------
-    // O Serviço online conecta sozinho, sem senha, a partir da primeira
-    // chegada na Home (e de novo sempre que o termchatd voltar trancado).
+    // --- Online service
+    // ------------------------------------------------------- The online
+    // service connects on its own, without a password, from the first arrival
+    // on Home (and again whenever termchatd comes back locked).
     property bool onlineUnlocked: false
     Binding { target: Input; property: "cardOpen"; value: PolkitAgent.asking }
     function maybeConnectOnline() {
@@ -484,9 +492,11 @@ Window {
         function onInputRequested() { if (Social.currentState === "locked") Social.connectTo() }
     }
 
-    // --- Captura de tela -----------------------------------------------------
-    // Botão de captura do controle, View + LB ou Print Screen, em qualquer
-    // tela (também no jogo). A foto é da tela composta, sem o véu do brilho.
+    // --- Screenshot
+    // ----------------------------------------------------------- Controller
+    // capture button, View + LB or Print Screen, on any screen (also in the
+    // game). The picture is of the composited screen, without the brightness
+    // veil.
     property bool capturing: false
     function capture() {
         if (view === "sleep" || Captures.saving) return
@@ -494,8 +504,8 @@ Window {
         Captures.capture(win, view === "game" ? Execution.activeId : "")
         capturing = false
     }
-    // Segurar a captura: últimos 30 s em vídeo (Vídeos). Sem gravação
-    // rodando (nada aberto, opção desligada ou sem wf-recorder), tira foto.
+    // Holding capture: last 30 s as video (Videos). Without recording running
+    // (nothing open, option off or no wf-recorder), takes a picture.
     function recordVideo() {
         if (view === "sleep") return
         if (Recording.saving) return
@@ -527,7 +537,7 @@ Window {
         target: SystemState
         function onPowerFailed(message) { captureToast.show("", message) }
     }
-    // Aviso rápido no canto, por cima de tudo (no tamanho do palco).
+    // Quick notice in the corner, on top of everything (at the stage size).
     Item {
         width: Theme.referenceWidth
         height: Theme.referenceHeight
@@ -573,7 +583,7 @@ Window {
         }
     }
 
-    // Posição do botão de confirmar forçada em Configurações > Controles.
+    // Confirm button position forced in Settings > Controllers.
     Binding {
         target: Input
         property: "forcedLayout"

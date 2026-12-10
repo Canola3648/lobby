@@ -25,7 +25,7 @@ QSettings &config()
     return s;
 }
 
-// Desfaz os escapes de valor do .desktop (\s \n \t \\).
+// Undoes the .desktop value escapes (\s \n \t \\).
 QString unescape(const QString &v)
 {
     QString r;
@@ -46,7 +46,8 @@ Library::Library(const QStringList &dataFolders, QObject *parent)
     : QObject(parent)
     , m_folders(dataFolders)
 {
-    // Instalou ou removeu um jogo: relê (com um respiro para o instalador terminar).
+    // A game was installed or removed: reload (with a short pause for the installer
+    // to finish).
     auto *delay = new QTimer(this);
     delay->setSingleShot(true);
     delay->setInterval(1500);
@@ -85,7 +86,7 @@ QStringList Library::clearCommand(const QString &exec)
     QStringList parts = QProcess::splitCommand(exec);
     QStringList r;
     for (QString p : parts) {
-        // Códigos de campo sozinhos somem; dentro de um argumento, também.
+        // Field codes on their own are dropped; inside an argument, too.
         static const QStringList codes = { QStringLiteral("%f"), QStringLiteral("%F"), QStringLiteral("%u"), QStringLiteral("%U"),
                                              QStringLiteral("%i"), QStringLiteral("%c"), QStringLiteral("%k"), QStringLiteral("%d"),
                                              QStringLiteral("%D"), QStringLiteral("%n"), QStringLiteral("%N"), QStringLiteral("%v"),
@@ -119,7 +120,7 @@ DesktopInput Library::readDesktop(const QByteArray &content, const QString &id)
             continue;
         keys.insert(row.left(equal).trimmed(), row.mid(equal + 1).trimmed());
     }
-    // Nome no idioma da interface (pt_BR, depois pt).
+    // Name in the interface language (pt_BR, then pt).
     e.name = unescape(keys.value(QStringLiteral("Name[pt_BR]"), keys.value(QStringLiteral("Name[pt]"), keys.value(QStringLiteral("Name")))));
     e.command = clearCommand(keys.value(QStringLiteral("Exec")));
     e.icon = unescape(keys.value(QStringLiteral("Icon")));
@@ -170,7 +171,7 @@ QString Library::iconColor(const QString &file)
         return QStringLiteral("#3A3A40");
     if (m_colors.contains(file))
         return m_colors.value(file);
-    // Média das cores visíveis do ícone, escurecida para o fundo do tile.
+    // Average of the icon's visible colors, darkened for the tile background.
     QImageReader reader(file);
     reader.setScaledSize(QSize(32, 32));
     const QImage img = reader.read().convertToFormat(QImage::Format_ARGB32);
@@ -178,7 +179,7 @@ QString Library::iconColor(const QString &file)
     for (int y = 0; y < img.height(); ++y)
         for (int x = 0; x < img.width(); ++x) {
             const QColor c = QColor::fromRgba(img.pixel(x, y));
-            const double a = c.alphaF() * (0.2 + c.hsvSaturationF()); // cores vivas pesam mais
+            const double a = c.alphaF() * (0.2 + c.hsvSaturationF()); // vivid colors weigh more
             r += c.redF() * a;
             g += c.greenF() * a;
             b += c.blueF() * a;
@@ -195,7 +196,7 @@ QString Library::iconColor(const QString &file)
 
 void Library::refresh()
 {
-    // O primeiro com o mesmo id vence (pasta pessoal antes do sistema).
+    // The first one with the same id wins (home folder before the system).
     m_inputs.clear();
     QStringList watched;
     for (const QString &folder : std::as_const(m_folders)) {
@@ -206,7 +207,7 @@ void Library::refresh()
         QDirIterator it(apps, { QStringLiteral("*.desktop") }, QDir::Files, QDirIterator::Subdirectories);
         while (it.hasNext()) {
             const QString path = it.next();
-            // Id do padrão: caminho relativo com / trocado por -.
+            // Default id: relative path with / replaced by -.
             QString id = QDir(apps).relativeFilePath(path);
             id.chop(8);
             id.replace(QLatin1Char('/'), QLatin1Char('-'));
@@ -269,7 +270,8 @@ void Library::markUsed(const QString &id)
     refresh();
 }
 
-// --- Opções do software ------------------------------------------------------
+// --- Software options
+// ---------------------------------------------------------
 
 namespace {
 QString run(const QString &program, const QStringList &args, int ms = 3000)
@@ -330,7 +332,7 @@ void Library::loadDetails(const QString &id)
         } else if (e.command.value(0) == QLatin1String("steam") || e.command.join(QLatin1Char(' ')).contains(QLatin1String("steam://"))) {
             origin = QStringLiteral("Steam");
         } else {
-            // Pacote Debian dono do programa (ou do .desktop).
+            // Debian package
             QString targetItem = QStandardPaths::findExecutable(e.command.value(0));
             if (!targetItem.isEmpty())
                 targetItem = QFileInfo(targetItem).canonicalFilePath();
@@ -368,12 +370,12 @@ void Library::uninstall(const QString &id, const QString &package)
         return;
     }
     auto *p = new QProcess(this);
-    // pkexec usa o agente do polkit do próprio shell (o cartão de senha).
+    // pkexec uses the polkit agent of the shell itself (the password card).
     p->start(QStringLiteral("pkexec"), { QStringLiteral("/usr/bin/apt-get"), QStringLiteral("remove"), QStringLiteral("-y"), package });
     connect(p, &QProcess::finished, this, [this, p, id](int code, QProcess::ExitStatus status) {
         p->deleteLater();
         const bool ok = status == QProcess::NormalExit && code == 0;
-        // 126/127: senha cancelada ou negada.
+        // 126/127: password cancelled or denied.
         emit uninstallDone(id, ok, ok ? trUi("The software was deleted. Saved data was kept.")
                                                : code == 126 || code == 127 ? QString()
                                                                                 : trUi("Could not delete the software."));
@@ -403,7 +405,8 @@ void Library::setGamescope(const QString &id, bool use)
     config().setValue(QStringLiteral("library/gamescope/") + id, use);
 }
 
-// --- Histórico de jogo --------------------------------------------------------
+// --- Play history
+// ---------------------------------------------------------------
 
 void Library::registerTime(const QString &id, qint64 seconds)
 {
@@ -419,7 +422,7 @@ QVariantList Library::history(int) const
 {
     QSettings &cfg = config();
     QVariantList list;
-    // m_jogos já vem do último usado para o primeiro.
+    // m_games already comes from the last used to the first.
     for (const QVariant &v : m_games) {
         QVariantMap j = v.toMap();
         const qint64 s = cfg.value(QStringLiteral("library/playtime/") + j.value(QStringLiteral("id")).toString(), 0).toLongLong();

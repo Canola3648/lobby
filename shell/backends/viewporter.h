@@ -1,8 +1,8 @@
-// wp_viewporter para o compositor dos jogos. O QtWaylandCompositor tem a
-// extensão em C++, mas não a exporta para o QML nesta versão: este tipo a
-// declara como as outras extensões (filho do WaylandCompositor no QML).
-// Jogos SDL que trocam de resolução em tela cheia usam o viewporter para
-// pedir que a imagem menor seja mostrada no tamanho da tela.
+// wp_viewporter for the games compositor. QtWaylandCompositor has the extension
+// in C++, but does not export it to QML in this version: this type declares it
+// like the other extensions (child of WaylandCompositor in QML). SDL games that
+// change resolution in full screen use the viewporter to ask for the smaller
+// image to be shown at the screen size.
 #pragma once
 
 #include <QQmlParserStatus>

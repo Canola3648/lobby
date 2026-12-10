@@ -44,7 +44,7 @@ bool inSudoGroup(const passwd *pw)
     return false;
 }
 
-// Senha no formato do /etc/shadow (yescrypt, o padrão do Debian).
+// Password in the /etc/shadow format (yescrypt, the Debian default).
 QByteArray encrypt(const QString &password)
 {
     char salt[CRYPT_GENSALT_OUTPUT_SIZE];
@@ -70,7 +70,7 @@ Users::Users(QObject *parent)
     : QObject(parent)
 {
     auto *i = QDBusConnection::systemBus().interface();
-    // O AccountsService é ativado pelo D-Bus: basta estar instalado.
+    // AccountsService is activated by D-Bus: being installed is enough.
     m_isAvailable = i && (i->isServiceRegistered(service).value() || i->activatableServiceNames().value().contains(service));
     refresh();
 }
@@ -100,7 +100,7 @@ void Users::refresh()
     const uid_t self = getuid();
     setpwent();
     while (const passwd *pw = getpwent()) {
-        // Pessoas: UID de 1000 a 59999 e shell de login.
+        // People: UID from 1000 to 59999 and a login shell.
         const QString shell = QString::fromLocal8Bit(pw->pw_shell);
         if (pw->pw_uid < 1000 || pw->pw_uid >= 60000 || shell.endsWith(QLatin1String("nologin")) || shell.endsWith(QLatin1String("false")))
             continue;
@@ -167,7 +167,7 @@ void Users::create(const QString &login, const QString &name, const QString &pas
            });
 }
 
-void Users::unregister(int uid, bool deleteFiles)
+void Users::removeUser(int uid, bool deleteFiles)
 {
     if (static_cast<uid_t>(uid) == getuid()) {
         emit done(false, trUi("The user in use cannot be removed."));

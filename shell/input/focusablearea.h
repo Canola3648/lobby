@@ -1,6 +1,6 @@
-// AreaFocavel: qualquer coisa que o cursor de seleção pode alcançar.
-// Telas e componentes colocam uma AreaFocavel por item navegável; o
-// MotorFoco escolhe o vizinho pela posição na tela.
+// FocusableArea: anything the selection cursor can reach. Screens and
+// components put one FocusableArea per navigable item; the FocusEngine picks
+// the neighbor by its position on the screen.
 #pragma once
 
 #include <QPointer>
@@ -13,13 +13,13 @@ class FocusableArea : public QQuickItem
 
     Q_PROPERTY(bool selected READ selected NOTIFY selectedChanged)
     Q_PROPERTY(bool isEnabled READ isEnabled WRITE setIsEnabled NOTIFY isEnabledChanged)
-    // Recebe a seleção quando a tela abre (ou quando nada está selecionado).
+    // Gets the selection when the screen opens (or when nothing is selected).
     Q_PROPERTY(bool initial MEMBER m_initial NOTIFY initialChanged)
-    // Quando true, Esquerda/Direita não movem a seleção: viram o sinal
-    // "lado" (ex.: barra de volume ou brilho).
+    // When true, Left/Right do not move the selection: they become the "side"
+    // signal (e.g. volume or brightness bar).
     Q_PROPERTY(bool sideCapture MEMBER m_sideCapture NOTIFY sideCaptureChanged)
-    // Vizinhos fixos, quando a posição na tela não basta (ex.: voltar ao
-    // último jogo selecionado ao subir dos atalhos).
+    // Fixed neighbors, when the position on the screen is not enough (e.g.
+    // going back to the last selected game when moving up from the shortcuts).
     Q_PROPERTY(FocusableArea *up READ up WRITE setUp NOTIFY neighborsChanged)
     Q_PROPERTY(FocusableArea *down READ down WRITE setDown NOTIFY neighborsChanged)
     Q_PROPERTY(FocusableArea *leftArea READ leftArea WRITE setLeftArea NOTIFY neighborsChanged)
@@ -35,7 +35,7 @@ public:
     bool initial() const { return m_initial; }
     bool sideCapture() const { return m_sideCapture; }
 
-    // Uso interno do MotorFoco.
+    // Internal use of the FocusEngine.
     void setSelected(bool selected);
     bool reachable() const;
     FocusableArea *up() const { return m_up; }
@@ -53,7 +53,7 @@ signals:
     void isEnabledChanged();
     void initialChanged();
     void sideCaptureChanged();
-    // -1 = esquerda, +1 = direita (só com capturaLados).
+    // -1 = left, +1 = right (only with side capture).
     void side(int direction);
     void neighborsChanged();
     void confirmed();

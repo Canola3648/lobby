@@ -1,10 +1,10 @@
-// Fase 0: a janela principal abre em 1280×720 com o fundo do tema.
+// Phase 0: the main window opens at 1280×720 with the theme background.
 import QtQuick
 import QtTest
 import Lobby.Shell
 
 TestCase {
-    name: "JanelaPrincipal"
+    name: "MainWindow"
 
     function initTestCase() { User.firstBootDone = true; Settings.restoreDefaults() }
 
@@ -28,7 +28,7 @@ TestCase {
         Input.trigger(Input.Confirm)
         for (let i = 0; i < 3; ++i) Input.trigger(Input.Confirm)
         tryCompare(win, "view", "home")
-        // Energia > Modo repouso volta para o bloqueio.
+        // Power > Sleep mode goes back to the lock.
         const home = findChild(win.contentItem, "homeScreen")
         verify(home)
         home.openShortcut("power", "Power")
@@ -37,7 +37,7 @@ TestCase {
         Input.trigger(Input.Confirm)
         tryCompare(win, "view", "sleep")
         verify(!win.openPower)
-        // Só o botão Home acorda; qualquer outro botão ou o mouse não.
+        // Only the Home button wakes it; no other button or the mouse.
         Input.trigger(Input.Confirm)
         Input.trigger(Input.Back)
         mouseMove(win.contentItem, 100, 100)
@@ -48,7 +48,8 @@ TestCase {
         tryCompare(win, "view", "lock")
     }
 
-    // Energia > Desligar e Reiniciar pedem ao logind (nos testes só anota).
+    // Power > Turn off and Restart ask logind (in the tests they are only
+    // recorded).
     function test_powerOffAndRestart() {
         const win = createTemporaryObject(mainComponent, null)
         tryCompare(win, "view", "lock")
@@ -59,7 +60,7 @@ TestCase {
         tryVerify(() => FocusEngine.current && FocusEngine.current.objectName === "option_sleep")
         Input.trigger(Input.Down)
         tryVerify(() => FocusEngine.current && FocusEngine.current.objectName.startsWith("option_") && FocusEngine.current.objectName !== "option_sleep")
-        // Desligar fica embaixo de Modo repouso (direita); Reiniciar à esquerda.
+        // Turn off is below Sleep mode (right); Restart on the left.
         if (FocusEngine.current.objectName !== "option_powerOff") Input.trigger(Input.Right)
         compare(FocusEngine.current.objectName, "option_powerOff")
         Input.trigger(Input.Confirm)
@@ -74,7 +75,7 @@ TestCase {
         compare(SystemState.lastPower(), "Reboot")
     }
 
-    // "Começar" no fim do primeiro boot vai direto para a Home, não para o bloqueio.
+    // "Start" at the end of the first boot goes straight to Home, not to the lock.
     function test_firstBootGoesToHome() {
         User.firstBootDone = false
         const win = createTemporaryObject(mainComponent, null)
@@ -113,10 +114,10 @@ TestCase {
         Input.trigger(Input.Back)
         tryCompare(win, "view", "home")
         compare(FocusEngine.current.objectName, shortcut)
-        // Subir ainda cai no jogo de onde desceu.
+        // Moving up still lands on the game it came down from.
         Input.trigger(Input.Up)
         compare(FocusEngine.current.objectName, "tile2")
-        // Perfil: volta selecionado no ícone do usuário.
+        // Profile: comes back selected on the user icon.
         Input.trigger(Input.Up)
         compare(FocusEngine.current.objectName, "user")
         Input.trigger(Input.Confirm)
@@ -172,7 +173,8 @@ TestCase {
         compare(FocusEngine.current.objectName, "shortcut_power")
     }
 
-    // A no tile de um jogo fechado pergunta quem vai usar; A no cartão abre.
+    // A on the tile of a closed game asks who will use it; A on the card opens
+    // it.
     function openByTile(win) {
         Input.trigger(Input.Confirm)
         verify(win.gameChoice >= 0)
@@ -180,7 +182,7 @@ TestCase {
         Input.trigger(Input.Confirm)
     }
 
-    // Segurar o Home abre o menu rápido; Home ou B fecham.
+    // Holding Home opens the quick menu; Home or B close it.
     function test_quickMenu() {
         const win = createTemporaryObject(mainComponent, null)
         win.view = "home"
@@ -204,7 +206,7 @@ TestCase {
         verify(!win.quickMenuOpen)
     }
 
-    // Critério da fase 5: abrir pela Home, voltar com Home e retomar.
+    // Phase 5 criterion: open from Home, go back with Home and resume.
     function test_gameByHome() {
         const win = createTemporaryObject(mainComponent, null)
         win.view = "home"
@@ -218,13 +220,13 @@ TestCase {
         verify(Input.gameMode)
         verify(findChild(win.contentItem, "gameLayer").visible)
         verify(!findChild(win.contentItem, "stage").visible)
-        // Home: volta para a Home com o jogo aberto no primeiro tile.
+        // Home: goes back to Home with the open game on the first tile.
         Input.trigger(Input.Home)
         tryCompare(win, "view", "home")
         verify(!Input.gameMode)
         tryVerify(() => FocusEngine.current && FocusEngine.current.objectName === "tile0")
         verify(FocusEngine.current.isRunning)
-        // Home de novo (ou A no tile) retoma.
+        // Home again (or A on the tile) resumes.
         Input.trigger(Input.Home)
         tryCompare(win, "view", "game")
         Input.trigger(Input.Home)
@@ -232,14 +234,15 @@ TestCase {
         tryVerify(() => FocusEngine.current && FocusEngine.current.objectName === "tile0")
         Input.trigger(Input.Confirm)
         tryCompare(win, "view", "game")
-        // Menu rápido por cima do jogo: o shell volta a ouvir os botões.
+        // Quick menu on top of the game: the shell listens to the buttons
+        // again.
         Input.trigger(Input.HomeHeld)
         verify(win.quickMenuOpen)
         verify(!Input.gameMode)
         verify(findChild(win.contentItem, "stage").visible)
         Input.trigger(Input.Back)
         verify(Input.gameMode)
-        // X fecha, com confirmação.
+        // X closes, with confirmation.
         Input.trigger(Input.Home)
         tryCompare(win, "view", "home")
         tryVerify(() => FocusEngine.current && FocusEngine.current.objectName === "tile0")
@@ -254,7 +257,7 @@ TestCase {
         compare(win.view, "home")
     }
 
-    // Fechar pela Home usando só o controle: X, ir até "Fechar" e A.
+    // Closing from Home using only the controller: X, go to "Close" and A.
     function test_closeGameByController() {
         const win = createTemporaryObject(mainComponent, null)
         win.view = "home"
@@ -265,7 +268,7 @@ TestCase {
         tryCompare(win, "view", "home")
         tryVerify(() => FocusEngine.current && FocusEngine.current.objectName === "tile0")
         Input.trigger(Input.ActionX)
-        // O foco começa em "Cancelar" (pedido do usuário): vai para "Fechar" e confirma.
+        // Focus starts on "Cancel" (user request): goes to "Close" and confirms.
         tryVerify(() => FocusEngine.current && FocusEngine.current.objectName === "cancelButton")
         Input.trigger(Input.Right)
         tryVerify(() => FocusEngine.current && FocusEngine.current.objectName === "okButton")
@@ -278,7 +281,7 @@ TestCase {
         verify(!FocusEngine.current.isRunning)
     }
 
-    // O jogo saiu sozinho: volta para a Home.
+    // The game exited on its own: goes back to Home.
     function test_gameEndsReturnsHome() {
         const win = createTemporaryObject(mainComponent, null)
         win.view = "home"
@@ -290,7 +293,8 @@ TestCase {
         verify(!Input.gameMode)
     }
 
-    // B no "Quem vai usar" volta para a Home sem abrir nada; "+" leva a Usuários.
+    // B on "Who will use" goes back to Home without opening anything; "+" leads
+    // to Users.
     function test_chooseUser() {
         const win = createTemporaryObject(mainComponent, null)
         win.view = "home"
@@ -311,7 +315,8 @@ TestCase {
         verify(!Execution.isRunning)
     }
 
-    // + num jogo abre as Opções do software; B fecha e volta ao tile.
+    // + on a game opens the Software options; B closes and goes back to the
+    // tile.
     function test_gameOptions() {
         const win = createTemporaryObject(mainComponent, null)
         win.view = "home"
@@ -328,20 +333,20 @@ TestCase {
         Input.trigger(Input.Down)
         compare(options.category, "manage")
         Input.trigger(Input.Right)
-        // Sem gamescope instalado a linha dele fica desativada e é pulada.
+        // Without gamescope installed its row is disabled and skipped.
         compare(FocusEngine.current.objectName, Library.gamescopeInstalled() ? "option_gamescope" : "option_delete")
-        Input.trigger(Input.Back)  // volta para a categoria
+        Input.trigger(Input.Back)  // goes back to the category
         compare(FocusEngine.current.objectName, "category_manage")
         Input.trigger(Input.Back)  // fecha
         verify(win.gameOptions === null)
         tryVerify(() => FocusEngine.current && FocusEngine.current.objectName === "tile0")
-        // Em espaço vazio, + não abre nada.
+        // On an empty slot, + opens nothing.
         Input.trigger(Input.Right)
         Input.trigger(Input.Plus)
         verify(win.gameOptions === null)
     }
 
-    // Sem luz de fundo (testes, monitor): brilho por software com véu.
+    // No backlight (tests, monitor): software brightness with a veil.
     function test_brightnessBySoftware() {
         const win = createTemporaryObject(mainComponent, null)
         win.view = "home"
@@ -353,19 +358,19 @@ TestCase {
         compare(Brightness.value, 50)
         verify(veil.visible && veil.opacity > 0.2)
         Brightness.set(0)
-        compare(Brightness.value, 20)   // nunca apaga de vez
+        compare(Brightness.value, 20)   // never turns off completely
         Brightness.set(100)
         verify(!veil.visible)
     }
 
-    // Captura: salva o PNG e mostra o aviso no canto.
+    // Screenshot: saves the PNG and shows the notice in the corner.
     function test_capture() {
         const win = createTemporaryObject(mainComponent, null)
         win.view = "home"
         waitForRendering(win.contentItem)
         const spy = createTemporaryQmlObject('import QtTest; SignalSpy { signalName: "saved" }', win.contentItem)
         spy.target = Captures
-        Brightness.set(50)   // o véu do brilho não entra na foto
+        Brightness.set(50)   // the brightness veil does not go into the picture
         Input.trigger(Input.Capture)
         spy.wait(3000)
         const file = spy.signalArguments[0][0]
@@ -378,7 +383,8 @@ TestCase {
         Brightness.set(100)
     }
 
-    // Segurar a captura sem gravação rodando (nada aberto): tira foto.
+    // Holding capture without recording running (nothing open): takes a
+    // picture.
     function test_heldCaptureWithoutRecording() {
         const win = createTemporaryObject(mainComponent, null)
         win.view = "home"
@@ -405,7 +411,7 @@ TestCase {
         verify(/^LB-\d{4}-\d{4}-\d{4}$/.test(User.userId))
         tryVerify(() => findChild(page, "userId") !== null)
         verify(findChild(page, "userId").text.indexOf(User.userId) >= 0)
-        // Configurações de amigos > Emitir novo ID do usuário.
+        // Friend settings > Issue new user ID.
         const old = User.userId
         FocusEngine.select(findChild(page, "section_settings"))
         compare(page.sectionId, "settings")
@@ -418,7 +424,7 @@ TestCase {
         verify(User.userId !== old)
         verify(/^LB-\d{4}-\d{4}-\d{4}$/.test(User.userId))
         page.closeSubscreen()
-        // Apelido pela subtela.
+        // Nickname through the subscreen.
         const nickname = User.nickname
         findChild(page, "row_nickname").confirmed()
         tryVerify(() => findChild(page, "nicknameField") !== null)
@@ -428,7 +434,7 @@ TestCase {
         compare(page.subscreenCount, 0)
         compare(findChild(page, "screenTitle").text, "Page of Test")
         User.nickname = nickname
-        // B no menu volta para a Home, no ícone do usuário.
+        // B on the menu goes back to Home, on the user icon.
         page.goToMenu()
         Input.trigger(Input.Back)
         tryCompare(win, "view", "home")
@@ -476,7 +482,7 @@ TestCase {
         findChild(win.contentItem, "homeScreen").openShortcut("news", "News")
         tryCompare(win, "view", "news")
         const view = findChild(win.contentItem, "newsScreen")
-        verify(view.items.length >= 4)   // o canal do Lobby vem junto
+        verify(view.items.length >= 4)   // the Lobby channel ships with it
         tryVerify(() => FocusEngine.current && FocusEngine.current.objectName === "article0")
         Input.trigger(Input.Confirm)
         compare(view.mode, "article")
@@ -484,14 +490,14 @@ TestCase {
         Input.trigger(Input.Back)
         compare(view.mode, "list")
         tryVerify(() => FocusEngine.current && FocusEngine.current.objectName === "article0")
-        // Lista de canais: A deixa de seguir o canal do Lobby.
+        // Channel list: A unfollows the Lobby channel.
         Input.trigger(Input.ActionY)
         compare(view.mode, "channels")
         tryVerify(() => FocusEngine.current && FocusEngine.current.objectName === "channel_lblaunch")
         const before = view.items.length
         Input.trigger(Input.Confirm)
         verify(view.items.length < before)
-        // A lista se refaz; a seleção volta para o mesmo canal.
+        // The list is rebuilt; the selection goes back to the same channel.
         tryVerify(() => FocusEngine.current && FocusEngine.current.objectName === "channel_lblaunch" && FocusEngine.current.modelData.following === false)
         Input.trigger(Input.Confirm)
         compare(view.items.length, before)
@@ -515,7 +521,8 @@ TestCase {
         Input.trigger(Input.ActionY)
         verify(view.byName)
         verify(findChild(view, "summary").text.startsWith("Name"))
-        // + abre as Opções do software; B fecha e volta ao cartucho.
+        // + opens the Software options; B closes and goes back to the
+        // cartridge.
         Input.trigger(Input.Plus)
         verify(win.gameOptions !== null)
         compare(win.gameOptions.id, view.current.id)
@@ -542,13 +549,13 @@ TestCase {
         tryCompare(win, "view", "gallery")
         const gallery = findChild(win.contentItem, "galleryScreen")
         tryVerify(() => gallery.items.some(i => i.path === file))
-        compare(gallery.items[0].path, file)   // a mais nova primeiro
+        compare(gallery.items[0].path, file)   // the newest first
         tryVerify(() => FocusEngine.current && FocusEngine.current.objectName === "photo0")
         Input.trigger(Input.Confirm)
         compare(gallery.viewing, 0)
         verify(findChild(gallery, "viewer").visible)
         compare(findChild(gallery, "viewerPosition").text, "1 / " + gallery.items.length)
-        // Captura nova com o visualizador aberto: continua na mesma foto.
+        // New screenshot with the viewer open: stays on the same picture.
         spy.clear()
         Input.trigger(Input.Capture)
         spy.wait(3000)
@@ -562,7 +569,7 @@ TestCase {
         verify(Gallery.deleteItem([newOne]))
         tryVerify(() => !gallery.items.some(i => i.path === newOne))
         compare(win.view, "gallery")
-        // Seleção múltipla: X entra, A marca, X pede para apagar.
+        // Multiple selection: X enters, A marks, X asks to delete.
         const total = gallery.items.length
         Input.trigger(Input.ActionX)
         verify(gallery.selecting)

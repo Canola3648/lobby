@@ -85,7 +85,7 @@ void Accounts::run(const QString &operation, const QStringList &command, const Q
         return;
     }
     if (pid == 0) {
-        // Mensagens em inglês: as perguntas ficam previsíveis.
+        // Messages in English: the prompts are predictable.
         setenv("LC_ALL", "C", 1);
         setenv("LANG", "C", 1);
         execvp(argv[0], argv.data());
@@ -109,11 +109,11 @@ void Accounts::read()
         return;
     }
     m_output.append(buf, n);
-    // Pergunta de senha: a última linha termina em ':'.
+    // Password prompt: the last line ends in ':'.
     const QByteArray last = m_output.mid(m_output.lastIndexOf('\n') + 1).trimmed();
     if (last.endsWith(':') && last.toLower().contains("password")) {
         if (m_passwords.isEmpty()) {
-            // Perguntou de novo (ex.: senha nova recusada): não há mais o que responder.
+            // Asked again (e.g. new password refused): nothing more to answer.
             m_noReply = true;
             finish(true);
             return;
@@ -134,7 +134,7 @@ void Accounts::finish(bool forced)
         m_notifier->deleteLater();
         m_notifier = nullptr;
     }
-    // Lê o que sobrou antes de fechar.
+    // Reads what is left before closing.
     char buf[512];
     ssize_t n;
     while (!forced && (n = ::read(m_master, buf, sizeof buf)) > 0)

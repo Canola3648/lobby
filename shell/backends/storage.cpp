@@ -84,7 +84,7 @@ void Storage::refresh()
     m_disks = disks;
     emit disksChanged();
 
-    // Pastas padrão (XDG): somadas fora da thread da interface.
+    // Standard folders (XDG): summed outside the interface thread.
     struct Folder { QString name; QStandardPaths::StandardLocation local; };
     const QList<Folder> list = { { trUi("Screenshots"), QStandardPaths::PicturesLocation },
                                  { trUi("Videos"), QStandardPaths::MoviesLocation },

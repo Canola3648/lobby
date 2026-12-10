@@ -1,5 +1,5 @@
-// Linha de um amigo (Lista de amigos, Conversas e pedidos): círculo, nome,
-// estado e contador de mensagens não lidas.
+// Friend row (Friend list, Conversations and requests): circle, name, state and
+// unread message counter.
 import QtQuick
 import Lobby.Shell
 

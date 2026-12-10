@@ -1,57 +1,58 @@
 #!/bin/sh
-# lblaunch-autologin: entra direto no Lobby pelo tty1, sem tela de login.
+# lblaunch-autologin: goes straight into Lobby from tty1, without a login screen.
 #
-#   lblaunch-autologin ativar USUARIO   liga o login automático no tty1
-#   lblaunch-autologin desativar        volta ao login normal
-#   lblaunch-autologin estado           mostra se está ligado e para quem
+#   lblaunch-autologin enable USER   turns on automatic login on tty1
+#   lblaunch-autologin disable       goes back to the normal login
+#   lblaunch-autologin status        shows whether it is on and for whom
 #
-# Precisa de root. Para sair do Lobby para um terminal: Ctrl+Alt+F2.
+# Needs root. To leave Lobby for a terminal: Ctrl+Alt+F2.
+# The old Portuguese subcommands (ativar, desativar, estado) still work.
 set -eu
 
 DROPIN_DIR=/etc/systemd/system/getty@tty1.service.d
 DROPIN="$DROPIN_DIR/lblaunch-autologin.conf"
-MARCA=/etc/lblaunch/autologin
+MARKER=/etc/lblaunch/autologin
 
-uso() {
-    echo "uso: lblaunch-autologin ativar USUARIO | desativar | estado" >&2
+usage() {
+    echo "usage: lblaunch-autologin enable USER | disable | status" >&2
     exit 2
 }
 
-precisa_root() {
-    [ "$(id -u)" -eq 0 ] || { echo "lblaunch-autologin: rode como root (sudo)." >&2; exit 1; }
+need_root() {
+    [ "$(id -u)" -eq 0 ] || { echo "lblaunch-autologin: run as root (sudo)." >&2; exit 1; }
 }
 
 case "${1:-}" in
-    ativar)
-        [ -n "${2:-}" ] || uso
-        precisa_root
-        usuario=$2
-        id "$usuario" >/dev/null 2>&1 || { echo "lblaunch-autologin: usuário '$usuario' não existe." >&2; exit 1; }
+    enable|ativar)
+        [ -n "${2:-}" ] || usage
+        need_root
+        user=$2
+        id "$user" >/dev/null 2>&1 || { echo "lblaunch-autologin: user '$user' does not exist." >&2; exit 1; }
         mkdir -p "$DROPIN_DIR" /etc/lblaunch
-        cat > "$DROPIN" <<FIM
-# Criado por lblaunch-autologin. Remova com: lblaunch-autologin desativar
+        cat > "$DROPIN" <<END
+# Created by lblaunch-autologin. Remove with: lblaunch-autologin disable
 [Service]
 ExecStart=
-ExecStart=-/sbin/agetty --autologin $usuario --noclear %I \$TERM
-FIM
-        echo "$usuario" > "$MARCA"
+ExecStart=-/sbin/agetty --autologin $user --noclear %I \$TERM
+END
+        echo "$user" > "$MARKER"
         systemctl daemon-reload
-        echo "Login automático no Lobby ligado para '$usuario'. Vale a partir do próximo boot"
-        echo "(ou agora, com: systemctl restart getty@tty1)."
+        echo "Automatic login into Lobby turned on for '$user'. It takes effect on the next boot"
+        echo "(or now, with: systemctl restart getty@tty1)."
         ;;
-    desativar)
-        precisa_root
-        rm -f "$DROPIN" "$MARCA"
+    disable|desativar)
+        need_root
+        rm -f "$DROPIN" "$MARKER"
         rmdir "$DROPIN_DIR" 2>/dev/null || true
         systemctl daemon-reload
-        echo "Login automático no Lobby desligado."
+        echo "Automatic login into Lobby turned off."
         ;;
-    estado)
-        if [ -f "$MARCA" ]; then
-            echo "ligado para $(cat "$MARCA")"
+    status|estado)
+        if [ -f "$MARKER" ]; then
+            echo "on for $(cat "$MARKER")"
         else
-            echo "desligado"
+            echo "off"
         fi
         ;;
-    *) uso ;;
+    *) usage ;;
 esac

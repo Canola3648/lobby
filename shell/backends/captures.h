@@ -1,6 +1,6 @@
-// Capturas de tela: foto da janela inteira do shell, já composta (Home,
-// menus e o jogo aberto, que é cliente do compositor do shell). Salva em
-// PNG na pasta Imagens do usuário (XDG), sem pasta própria.
+// Screenshots: a picture of the whole shell window, already composited (Home,
+// menus and the open game, which is a client of the shell compositor). Saved as
+// PNG in the user's Pictures folder (XDG), with no folder of its own.
 #pragma once
 
 #include <QObject>
@@ -24,14 +24,15 @@ public:
     static Captures *create(QQmlEngine *, QJSEngine *);
 
     bool saving() const { return m_saving; }
-    // Tira a foto agora; o arquivo é gravado em outra thread e chega em salva().
-    // "origem" entra no nome (ex.: id do jogo); vazio = "Lobby".
+    // Takes the picture now; the file is written in another thread and arrives
+    // in saved(). "source" goes into the name (e.g. the game id); empty =
+    // "Lobby".
     Q_INVOKABLE bool capture(QQuickWindow *win, const QString &origin = QString());
 
-    // Pasta e nome do arquivo (para os testes).
+    // Folder and file name (for the tests).
     static QString folder();
     static QString buildFileName(const QString &origin, const QDateTime &when);
-    // Para os testes: outra pasta no lugar de Imagens.
+    // For the tests: another folder instead of Pictures.
     void setFolder(const QString &folder) { m_folder = folder; }
 
 signals:

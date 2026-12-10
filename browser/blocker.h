@@ -1,14 +1,14 @@
-// Bloqueador de anúncios do navegador, ligado por padrão. Usa as listas
-// públicas EasyList (anúncios), EasyList Portuguese e EasyPrivacy
-// (rastreadores), baixadas para ~/.cache e atualizadas a cada 4 dias.
-// Entende o essencial do formato Adblock Plus:
-//   ||dominio^            bloqueia o domínio (e subdomínios)
-//   ||dominio^$third-party só quando vem de outro site
-//   @@||dominio^          exceção (nunca bloqueia)
-//   ##seletor             esconde o elemento em todos os sites
-//   site.com##seletor     esconde só naquele site
-// O resto (regras por caminho, opções por tipo, sintaxe estendida) fica de
-// fora: pega a maior parte dos anúncios sem arriscar quebrar páginas.
+// The browser's ad blocker, on by default. Uses the public EasyList (ads),
+// EasyList Portuguese and EasyPrivacy (trackers) lists, downloaded to
+// ~/.cache and refreshed every 4 days.
+// Understands the essentials of the Adblock Plus format:
+//   ||domain^            blocks the domain (and subdomains)
+//   ||domain^$third-party only when it comes from another site
+//   @@||domain^          exception (never blocks)
+//   ##selector           hides the element on every site
+//   site.com##selector   hides it only on that site
+// The rest (path rules, per-type options, extended syntax) is left out: it
+// catches most ads without risking breaking pages.
 #pragma once
 
 #include <QHash>
@@ -25,9 +25,9 @@ class Blocker : public QWebEngineUrlRequestInterceptor
     Q_OBJECT
     Q_PROPERTY(bool isActive READ isActive WRITE setActive NOTIFY isActiveChanged)
     Q_PROPERTY(int rules READ rules NOTIFY rulesChanged)
-    // CSS que esconde os anúncios em todos os sites (regras ##).
+    // CSS that hides ads on every site (## rules).
     Q_PROPERTY(QString generalCss READ generalCss NOTIFY rulesChanged)
-    // Bloqueados desde que a página atual começou a carregar.
+    // Blocked since the current page started loading.
     Q_PROPERTY(int blockedInPage READ blockedInPage NOTIFY blockedInPageChanged)
 
 public:
@@ -42,11 +42,12 @@ public:
     QString generalCss() const;
     int blockedInPage() const { return m_onPage; }
 
-    // CSS só daquele site (regras site.com##seletor), para somar ao geral.
+    // CSS for that site only (site.com##selector rules), added to the general
+    // one.
     Q_INVOKABLE QString siteCss(const QString &host) const;
     Q_INVOKABLE void newPage();
 
-    // As regras já compiladas (o parser é público para os testes).
+    // The compiled rules (the parser is public for the tests).
     struct Rules {
         QSet<QString> lock, third_party, exceptions;
         QStringList generalSelectors;

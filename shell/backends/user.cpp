@@ -19,7 +19,7 @@ User::User(QObject *parent)
 {
     if (const passwd *pw = getpwuid(getuid())) {
         m_login = QString::fromLocal8Bit(pw->pw_name);
-        // Nome = primeiro campo do GECOS (nome completo); sem ele, o login.
+        // Name = first GECOS field (full name); without it, the login.
         const QString gecos = QString::fromLocal8Bit(pw->pw_gecos).section(QLatin1Char(','), 0, 0).trimmed();
         m_systemName = gecos.isEmpty() ? m_login : gecos;
     }
@@ -56,7 +56,7 @@ void User::updateAdmin()
             groups.resize(total);
             getgrouplist(pw->pw_name, pw->pw_gid, groups.data(), &total);
         }
-        // Administrador = membro do grupo sudo.
+        // Administrator = member of the sudo group.
         if (const group *sudo = getgrnam("sudo")) {
             for (int i = 0; i < total; ++i)
                 if (groups[i] == sudo->gr_gid)
@@ -95,7 +95,7 @@ QString User::generateId()
 QString User::userId() const
 {
     QString id = m_config->value(QStringLiteral("profile/userId")).toString();
-    // Configuração vinda do nome antigo do projeto: o ID continua o mesmo.
+    // Settings from the project's old name: the ID stays the same.
     if (id.isEmpty())
         id = m_config->value(QStringLiteral("profile/aspisId")).toString();
     if (id.isEmpty() || !m_config->contains(QStringLiteral("profile/userId"))) {

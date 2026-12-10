@@ -1,5 +1,5 @@
-// Home: usuário e status no topo, fileira fixa de 12 tiles com rolagem
-// estilo Netflix, 9 atalhos redondos e o rodapé.
+// Home: user and status at the top, fixed row of 12 tiles with Netflix-style
+// scrolling, 9 round shortcuts and the footer.
 import QtQuick
 import Lobby.Shell
 
@@ -15,8 +15,8 @@ Item {
     signal openOptions(int idx)
     signal closeGame()
 
-    // Jogos e apps instalados ({id, nome, icone, cor}), o último usado primeiro.
-    // O jogo aberto, por ter sido o último usado, fica no primeiro tile.
+    // Installed games and apps ({id, name, icon, color}), the last used first.
+    // The open game, being the last used, sits on the first tile.
     property var games: Library.games
     readonly property string runningId: Execution.activeId
 
@@ -32,8 +32,8 @@ Item {
         { id: "power", name: qsTr("Power") }
     ]
 
-    // Medidas da fileira (iguais ao mockup).
-    // 12 espaços no mínimo; com mais jogos, a fileira cresce um por jogo.
+    // Row sizes (same as the mockup). At least 12 slots; with more games, the
+    // row grows by one per game.
     readonly property int minimumSpaces: 12
     readonly property int totalTiles: Math.max(minimumSpaces, games.length)
     readonly property int tileSide: 270
@@ -43,10 +43,10 @@ Item {
     readonly property int wholeTiles: 4
 
     property FocusableArea lastTile: null
-    // Item para selecionar ao abrir (objectName), para voltar de outra tela
-    // exatamente de onde saiu. Vazio = primeiro jogo.
+    // Item to select on opening (objectName), to come back from another screen
+    // exactly where it left. Empty = first game.
     property string initialSelection: ""
-    // Último item da Home selecionado (o Main guarda para a próxima vez).
+    // Last Home item selected (Main keeps it for next time).
     signal selectionMoved(string name)
     property bool animateScroll: false
     property bool isActive: true
@@ -58,14 +58,15 @@ Item {
     Component.onCompleted: {
         FocusEngine.scope = view
         const targetItem = find(initialSelection)
-        // O último jogo também volta, para "subir" dos atalhos cair nele.
+        // The last game also comes back, so moving "up" from the shortcuts
+        // lands on it.
         const game = find(tileSelection)
         if (game) FocusEngine.select(game)
         animateScroll = true
         FocusEngine.select(targetItem ?? game ?? row.itemAt(0) ?? null)
     }
 
-    // Último tile selecionado, para restaurar junto com a seleção.
+    // Last tile selected, to restore together with the selection.
     property string tileSelection: ""
 
     function find(name) {
@@ -80,11 +81,12 @@ Item {
 
     onCurrentChanged: {
         const n = current ? current.objectName : ""
-        if (!animateScroll) return // ainda abrindo: não sobrescreve o que o Main guardou
+        if (!animateScroll) return // still opening: does not overwrite what Main kept
         if (n === "user" || n.startsWith("tile") || n.startsWith("shortcut_")) selectionMoved(n)
     }
 
-    // Rola o mínimo para o tile caber entre a margem esquerda e o 4º espaço.
+    // Scrolls the minimum for the tile to fit between the left margin and the
+    // 4th slot.
     function ensureItemVisible(tile) {
         const rightLimit = rowMargin + wholeTiles * tileSide + (wholeTiles - 1) * tileSpace
         let x = flick.contentX
@@ -127,7 +129,7 @@ Item {
         y: (88 - height) / 2
     }
 
-    // Nome do jogo selecionado
+    // Name of the selected game
     Text {
         objectName: "gameName"
         x: 64; y: 96
@@ -138,7 +140,7 @@ Item {
         font { pixelSize: 20; weight: Font.Medium }
     }
 
-    // Fileira de tiles
+    // Row of tiles
     Flickable {
         id: flick
         objectName: "row"
@@ -147,8 +149,8 @@ Item {
         height: view.tileSide
         contentWidth: view.rowMargin * 2 + view.totalTiles * view.tileSide + (view.totalTiles - 1) * view.tileSpace
         contentHeight: height
-        // Arrastar com o dedo (ou com o mouse) rola a fileira; o toque num
-        // tile continua sendo um clique.
+        // Dragging with the finger (or the mouse) scrolls the row; a tap on a
+        // tile is still a click.
         interactive: true
         flickableDirection: Flickable.HorizontalFlick
         boundsBehavior: Flickable.StopAtBounds
@@ -176,7 +178,7 @@ Item {
                 onSelectedChanged: if (selected) { view.lastTile = tile; view.ensureItemVisible(tile) }
                 onConfirmed: if (hasGame) view.startGame(index)
 
-                // Espaço vazio: selecionável, mas sem jogo.
+                // Empty slot: selectable, but without a game.
                 Rectangle {
                     anchors.fill: parent
                     visible: !tile.hasGame
@@ -187,7 +189,7 @@ Item {
                     anchors.fill: parent
                     visible: tile.hasGame
                     color: tile.game?.colorValue ?? "transparent"
-                    // Ícone do jogo no centro; sem ícone, o nome.
+                    // Game icon in the center; without an icon, the name.
                     Image {
                         id: gameIcon
                         anchors.centerIn: parent
@@ -210,7 +212,8 @@ Item {
                         font { pixelSize: 26; weight: Font.Bold }
                     }
                 }
-                // Jogo em uso: avatar de quem está usando e o selo "Em uso".
+                // Game in use: avatar of who is using it and the "In use"
+                // badge.
                 Row {
                     objectName: "markRunning"
                     visible: tile.isRunning
@@ -233,7 +236,7 @@ Item {
                         }
                     }
                 }
-                // Seleção: borda de destaque com um contorno escuro por dentro.
+                // Selection: accent border with a dark outline inside.
                 Rectangle {
                     anchors.fill: parent
                     visible: tile.selected
@@ -267,7 +270,7 @@ Item {
                 up: view.lastTile
                 onConfirmed: view.openShortcut(modelData.id, modelData.name)
 
-                // Anel externo de seleção (com uma folga da cor do fundo).
+                // Outer selection ring (with a gap in the background color).
                 Rectangle {
                     anchors { fill: parent; margins: -6 }
                     radius: width / 2
@@ -301,7 +304,7 @@ Item {
     }
 
     Footer {
-        // Com um diálogo por cima (ex.: fechar o jogo), as dicas seguem o tile de baixo.
+        // With a dialog on top (e.g. close the game), the hints follow the tile below.
         readonly property FocusableArea hintsTile: view.selectedTile ? view.current : (!view.isActive ? view.lastTile : null)
         hints: hintsTile && hintsTile.isRunning
                ? [{ btn: "+", caption: qsTr("Options") }, { btn: "X", caption: qsTr("Close software") }, { btn: "A", caption: qsTr("Continue") }]

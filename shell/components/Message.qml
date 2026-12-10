@@ -1,4 +1,4 @@
-// Mensagem centralizada para seções sem linhas (mockup: "Lista de amigos").
+// Centered message for sections without rows (mockup: "Friend list").
 import QtQuick
 import Lobby.Shell
 

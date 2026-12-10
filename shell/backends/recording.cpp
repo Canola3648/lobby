@@ -21,7 +21,7 @@ Recording::Recording(QObject *parent)
 {
     m_wfRecorder = QStandardPaths::findExecutable(QStringLiteral("wf-recorder"));
     m_ffmpeg = QStandardPaths::findExecutable(QStringLiteral("ffmpeg"));
-    // Só faz sentido dentro de um compositor Wayland com wlr-screencopy (o cage).
+    // Only makes sense inside a Wayland compositor with wlr-screencopy (cage).
     m_isAvailable = !m_wfRecorder.isEmpty() && !m_ffmpeg.isEmpty()
         && !qEnvironmentVariableIsEmpty("WAYLAND_DISPLAY")
         && qEnvironmentVariableIntValue("LBLAUNCH_NO_RECORDING") == 0;
@@ -33,11 +33,11 @@ Recording::Recording(QObject *parent)
         m_modes << Mode { true, true } << Mode { true, false };
     m_modes << Mode { false, true } << Mode { false, false };
 
-    // Ao sair do shell, nada de wf-recorder/ffmpeg órfãos.
+    // When the shell exits, no orphaned wf-recorder/ffmpeg.
     connect(qApp, &QCoreApplication::aboutToQuit, this, [this] { m_isOn = false; stopRecording(); });
     m_restart.setSingleShot(true);
     connect(&m_restart, &QTimer::timeout, this, &Recording::launch);
-    // Já houve tempo de sair o primeiro pedaço: dá para salvar.
+    // There was already time for the first chunk to come out: it can be saved.
     m_firstChunk.setSingleShot(true);
     m_firstChunk.setInterval((secondsPerChunk + 1) * 1000);
     connect(&m_firstChunk, &QTimer::timeout, this, [this] {
@@ -108,13 +108,14 @@ QStringList Recording::captureArguments(const Mode &mode) const
         QStringLiteral("-y"),
         QStringLiteral("-f"), m_chunksFolder + QStringLiteral("/stream"),
         QStringLiteral("-m"), QStringLiteral("mpegts"),
-        // Quadros constantes, mesmo com a tela parada (-D: sem esperar
-        // mudança na tela): um quadro-chave a cada 2 s, para os cortes.
+        // Constant frames, even with a still screen (-D: does not wait for
+        // screen changes): a keyframe every 2 s, for the cuts.
         QStringLiteral("-D"),
         QStringLiteral("-r"), QStringLiteral("30"),
         QStringLiteral("-p"), QStringLiteral("g=60"),
     };
-    // Com uma tela só o wf-recorder escolhe sozinho; com várias, a do shell.
+    // With a single screen wf-recorder chooses on its own; with several, the
+    // shell's.
     if (QGuiApplication::screens().size() > 1 && QGuiApplication::primaryScreen())
         args << QStringLiteral("-o") << QGuiApplication::primaryScreen()->name();
     if (mode.vaapi) {
@@ -122,7 +123,7 @@ QStringList Recording::captureArguments(const Mode &mode) const
              << QStringLiteral("-d") << vaapiDevice
              << QStringLiteral("-p") << QStringLiteral("b=6M");
     } else {
-        // Sem GPU para codificar: 720p e o preset mais leve do x264.
+        // No GPU to encode: 720p and the lightest x264 preset.
         args << QStringLiteral("-c") << QStringLiteral("libx264")
              << QStringLiteral("-x") << QStringLiteral("yuv420p")
              << QStringLiteral("-F") << QStringLiteral("scale=-2:720")
@@ -130,8 +131,8 @@ QStringList Recording::captureArguments(const Mode &mode) const
              << QStringLiteral("-p") << QStringLiteral("tune=zerolatency")
              << QStringLiteral("-p") << QStringLiteral("crf=26");
     }
-    // Som do que está tocando: no PipeWire o wf-recorder grava a saída
-    // (stream.capture.sink), não o microfone.
+    // Sound of what is playing: on PipeWire wf-recorder records the output
+    // (stream.capture.sink), not the microphone.
     if (mode.audio)
         args << QStringLiteral("--audio-backend=pipewire") << QStringLiteral("-a") << QStringLiteral("-C") << QStringLiteral("aac");
     return args;
@@ -146,8 +147,8 @@ void Recording::launch()
         qWarning("Recording: could not create %s", qPrintable(m_chunksFolder));
         return;
     }
-    // FIFO entre os dois: assim nada que o wf-recorder escreva na saída padrão
-    // se mistura ao vídeo.
+    // FIFO between the two: this way nothing wf-recorder writes to standard
+    // output gets mixed into the video.
     const QString stream = m_chunksFolder + QStringLiteral("/stream");
     if (::mkfifo(QFile::encodeName(stream).constData(), 0600) != 0) {
         qWarning("Recording: mkfifo failed");
@@ -174,7 +175,8 @@ void Recording::launch()
     m_capture = new QProcess(this);
     m_capture->setProgram(m_wfRecorder);
     m_capture->setArguments(captureArguments(mode));
-    // Sem terminal: se ele perguntar algo (ex.: qual tela), lê fim de arquivo e sai.
+    // No terminal: if it asks something (e.g. which screen), it reads end of file
+    // and exits.
     m_capture->setStandardInputFile(QProcess::nullDevice());
     m_capture->setStandardOutputFile(QProcess::nullDevice());
     m_capture->setStandardErrorFile(m_chunksFolder + QStringLiteral("/capture.log"));
@@ -212,8 +214,8 @@ void Recording::stopRecording()
     m_capture = nullptr;
     m_cutter = nullptr;
     setRecording(false);
-    // Os pedaços ficam na memória (XDG_RUNTIME_DIR): não deixa nada para trás,
-    // mas não apaga no meio de um salvamento.
+    // The chunks stay in memory (XDG_RUNTIME_DIR): leaves nothing behind, but
+    // does not delete in the middle of a save.
     if (!m_saving)
         QDir(m_chunksFolder).removeRecursively();
 }
@@ -222,7 +224,8 @@ void Recording::processExited()
 {
     if (!m_capture && !m_cutter)
         return;
-    // Saiu logo ao abrir: este modo não funciona aqui (sem VAAPI, sem som...).
+    // Exited right after opening: this mode does not work here (no VAAPI, no
+    // sound...).
     const bool logo = m_startPage.secsTo(QDateTime::currentDateTime()) < 5;
     QFile log(m_chunksFolder + QStringLiteral("/capture.log"));
     if (log.open(QIODevice::ReadOnly))
@@ -241,8 +244,8 @@ void Recording::processExited()
 
 QStringList Recording::recentChunks() const
 {
-    // Cada pedaço é modificado pela última vez quando termina: os que mudaram
-    // nos últimos 30 s têm imagens dentro da janela (o atual entra, incompleto).
+    // Each chunk is last modified when it ends: the ones changed in the last 30
+    // s have frames inside the window (the current one is included, incomplete).
     const QDateTime limit = QDateTime::currentDateTime().addSecs(-savedSeconds);
     QStringList list;
     const auto chunks = QDir(m_chunksFolder).entryInfoList({ QStringLiteral("p*.ts") }, QDir::Files, QDir::Time);
@@ -269,7 +272,8 @@ bool Recording::saveClip(const QString &origin)
     QString name = Captures::buildFileName(origin, QDateTime::currentDateTime());
     name.replace(QRegularExpression(QStringLiteral("\\.png$")), QStringLiteral(".mp4"));
     const QString destination = dir + QLatin1Char('/') + name;
-    // Grava num nome oculto e renomeia no fim: a Galeria não vê o arquivo pela metade.
+    // Writes to a hidden name and renames at the end: the Gallery never sees a
+    // half-written file.
     const QString partial = dir + QStringLiteral("/.") + name + QStringLiteral(".partial");
 
     m_saving = true;
@@ -294,7 +298,7 @@ bool Recording::saveClip(const QString &origin)
             emit failed(trUi("Could not save the video."));
             return;
         }
-        // Miniatura (último quadro) para o aviso e a Galeria.
+        // Thumbnail (last frame) for the notice and the Gallery.
         const QString mini = thumbnail(destination);
         QDir().mkpath(QFileInfo(mini).absolutePath());
         auto *frame = new QProcess(this);

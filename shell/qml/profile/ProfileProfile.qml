@@ -1,4 +1,4 @@
-// Perfil: ícone (com lápis), apelido, estado, ID do usuário e histórico de jogo.
+// Profile: icon (with a pencil), nickname, state, user ID and play history.
 import QtQuick
 import Lobby.Shell
 
@@ -61,7 +61,7 @@ Column {
                 id: onlineRow
                 objectName: "onlineRow"
                 width: parent.width; height: 56
-                // Desconectado: A conecta de novo.
+                // Disconnected: A connects again.
                 onConfirmed: if (Social.currentState === "locked") Social.requestInput()
                 Rectangle {
                     anchors.fill: parent
@@ -69,7 +69,7 @@ Column {
                     color: Theme.selected
                     border { color: Theme.accent; width: 3 }
                 }
-                // Estado no Serviço online (TermChat): ponto verde quando online.
+                // State in the online service (TermChat): green dot when online.
                 Rectangle {
                     id: onlineDot
                     x: 18; anchors.verticalCenter: parent.verticalCenter

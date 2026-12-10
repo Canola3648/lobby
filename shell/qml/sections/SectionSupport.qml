@@ -37,7 +37,7 @@ Column {
                     wrapMode: Text.WordWrap
                 }
             }
-            // Precisa de um item selecionável para a página ter foco.
+            // Needs a selectable item for the page to have focus.
             SettingRow { rowStyle: "subscreen"; label: qsTr("Got it"); onConfirmed: sectionItem.view.closeSubscreen() }
         }
     }

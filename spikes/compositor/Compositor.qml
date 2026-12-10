@@ -1,5 +1,5 @@
-// Compositor mínimo: clientes (jogos) em tela cheia e, por cima, uma
-// camada "Home" que aparece com Super ou F12 sem fechar o cliente.
+// Minimal compositor: clients (games) in full screen and, on top, a "Home"
+// layer that shows with Super or F12 without closing the client.
 import QtQuick
 import QtWayland.Compositor
 import QtWayland.Compositor.XdgShell
@@ -19,7 +19,7 @@ WaylandCompositor {
             width: 1280
             height: 720
             visible: true
-            color: "black"  // sem cliente: preto, para diferenciar do app
+            color: "black"  // no client: black, to tell it apart from the app
 
             // Camada dos jogos/apps.
             Item {
@@ -38,11 +38,11 @@ WaylandCompositor {
                 }
             }
 
-            // Camada Home, desenhada pelo próprio shell por cima do jogo.
+            // Home layer, drawn by the shell itself on top of the game.
             Rectangle {
                 id: home
                 anchors.fill: parent
-                color: Qt.rgba(0.14, 0.14, 0.15, 0.80)  // translúcida: o jogo aparece por trás
+                color: Qt.rgba(0.14, 0.14, 0.15, 0.80)  // translucent: the game shows behind it
                 visible: compositor.homeVisible
                 Text {
                     anchors.centerIn: parent
@@ -57,7 +57,7 @@ WaylandCompositor {
                 }
             }
 
-            // O compositor recebe o teclado antes dos clientes.
+            // The compositor gets the keyboard before the clients.
             Shortcut { sequences: ["Meta+H", "F12"]; context: Qt.ApplicationShortcut; onActivated: compositor.homeVisible = !compositor.homeVisible }
             Shortcut { sequence: "Ctrl+Alt+Backspace"; context: Qt.ApplicationShortcut; onActivated: Qt.quit() }
             Item {
@@ -69,7 +69,7 @@ WaylandCompositor {
         }
     }
 
-    // Roteiro de captura: cliente sozinho, depois com a Home por cima.
+    // Screenshot script: client alone, then with Home on top.
     Timer {
         id: script
         property int step: 0
@@ -86,7 +86,7 @@ WaylandCompositor {
         }
     }
 
-    // Superfícies xdg dos clientes abertos.
+    // xdg surfaces of the open clients.
     property var surfaces: []
 
     XdgShell {

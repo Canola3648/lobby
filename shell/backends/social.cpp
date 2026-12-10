@@ -28,18 +28,19 @@ Social::Social(QObject *parent, const QString &socket)
         if (m_socket.state() == QLocalSocket::UnconnectedState)
             disconnected();
     });
-    // Sem o termchatd (não instalado, ainda subindo ou reiniciando): tenta de novo.
+    // Without termchatd (not installed, still starting or restarting): try again.
     m_reconnect.setSingleShot(true);
     m_reconnect.setInterval(3000);
     connect(&m_reconnect, &QTimer::timeout, this, [this] {
         if (m_socket.state() == QLocalSocket::UnconnectedState)
             m_socket.connectToServer(m_path);
     });
-    // O apelido do Lobby é o nome que os amigos veem.
+    // The Lobby nickname is the name friends see ("apelido" is TermChat's own
+    // setting key, part of its daemon protocol).
     connect(User::instance(), &User::profileChanged, this, [this] {
         if (m_currentState != QLatin1String("noService") && m_currentState != QLatin1String("locked"))
             request({ { QStringLiteral("op"), QStringLiteral("set_setting") },
-                    { QStringLiteral("key"), QStringLiteral("nickname") },
+                    { QStringLiteral("key"), QStringLiteral("apelido") },
                     { QStringLiteral("value"), User::instance()->nickname() } });
     });
     if (qEnvironmentVariableIntValue("LBLAUNCH_NO_SOCIAL") == 0)
@@ -48,7 +49,8 @@ Social::Social(QObject *parent, const QString &socket)
 
 Social::~Social()
 {
-    // O socket fecha depois dos outros membros: nada de slots no meio da destruição.
+    // The socket closes after the other members: no slots in the middle of
+    // destruction.
     m_socket.disconnect(this);
     m_waiting.clear();
 }
@@ -155,7 +157,7 @@ void Social::connected()
 
 void Social::disconnected()
 {
-    // Respostas que não vão chegar.
+    // Answers that will not arrive.
     const auto pending = std::exchange(m_waiting, {});
     for (const Response &r : pending)
         r({ { QStringLiteral("ok"), false }, { QStringLiteral("error"), QStringLiteral("io") },
@@ -242,7 +244,7 @@ void Social::updateFriends()
             else if (currentState == QLatin1String("pending_in") || currentState == QLatin1String("pending_out"))
                 requests << a;
         }
-        // Online primeiro, depois por nome.
+        // Online first, then by name.
         std::stable_sort(friends.begin(), friends.end(), [](const QVariant &a, const QVariant &b) {
             const QVariantMap x = a.toMap(), y = b.toMap();
             if (x.value(QStringLiteral("online")).toBool() != y.value(QStringLiteral("online")).toBool())
@@ -297,7 +299,7 @@ void Social::requestError(const QJsonObject &resp)
     emit failed(msg);
 }
 
-// --- Ações -----------------------------------------------------------------------
+// --- Actions --------------------------------------------------------------------
 
 QString Social::keyFile()
 {
@@ -325,7 +327,8 @@ QString Social::vaultKey(bool create)
     }
     if (!create)
         return {};
-    // 32 bytes do gerador do sistema (getrandom), em base64 sem '=': 43 caracteres.
+    // 32 bytes from the system generator (getrandom), in base64 without '=': 43
+    // characters.
     QByteArray bytes(32, Qt::Uninitialized);
     QRandomGenerator::system()->fillRange(reinterpret_cast<quint32 *>(bytes.data()), bytes.size() / 4);
     const QString key = QString::fromLatin1(bytes.toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals));
@@ -333,7 +336,7 @@ QString Social::vaultKey(bool create)
     QDir().mkpath(info.absolutePath());
     QFile::setPermissions(info.absolutePath(), QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
     QSaveFile s(f.fileName());
-    // Permissão antes de escrever: a chave nunca fica legível por outros.
+    // Permission before writing: the key is never readable by others.
     if (!s.open(QIODevice::WriteOnly) || !s.setPermissions(QFile::ReadOwner | QFile::WriteOwner)
         || s.write(key.toLatin1() + '\n') < 0 || !s.commit()) {
         qWarning() << "Online service: could not write" << f.fileName();
@@ -350,14 +353,15 @@ void Social::connectTo()
     if (key.isEmpty() && !m_vaultExists)
         emit failed(trUi("Could not create the online service key."));
     else if (key.isEmpty())
-        newVault(); // cofre sem a chave (criado com a senha do Linux)
+        newVault(); // vault without the key (created with the Linux password)
     else
         openVault(key);
 }
 
 void Social::newVault()
 {
-    // O cofre antigo fica no disco, intocado; o novo ganha o próximo nome livre.
+    // The old vault stays on disk, untouched; the new one gets the next free
+    // name.
     setOpening(true);
     request({ { QStringLiteral("op"), QStringLiteral("profiles") } }, [this](const QJsonObject &r) {
         setOpening(false);
@@ -388,7 +392,8 @@ void Social::newVault()
 void Social::openVault(const QString &key)
 {
     setOpening(true);
-    // Abrir o cofre leva cerca de 1 s (Argon2id); o termchatd responde depois.
+    // Opening the vault takes about 1 s (Argon2id); termchatd answers
+    // afterwards.
     request({ { QStringLiteral("op"), m_vaultExists ? QStringLiteral("unlock") : QStringLiteral("create") },
             { QStringLiteral("profile"), m_profile },
             { QStringLiteral("password"), key },
@@ -397,7 +402,7 @@ void Social::openVault(const QString &key)
               setOpening(false);
               if (!r.value(QStringLiteral("ok")).toBool()) {
                   if (r.value(QStringLiteral("error")).toString() == QLatin1String("password"))
-                      newVault(); // o cofre abre com outra senha
+                      newVault(); // the vault opens with another password
                   else
                       requestError(r);
                   return;
@@ -454,7 +459,7 @@ void Social::reject(const QString &id)
           [this](const QJsonObject &r) { if (!r.value(QStringLiteral("ok")).toBool()) requestError(r); updateFriends(); });
 }
 
-void Social::unregister(const QString &id)
+void Social::removeFriend(const QString &id)
 {
     request({ { QStringLiteral("op"), QStringLiteral("remove") }, { QStringLiteral("contact"), id } },
           [this](const QJsonObject &r) { if (!r.value(QStringLiteral("ok")).toBool()) requestError(r); updateFriends(); });
@@ -500,7 +505,8 @@ void Social::markRead(const QString &id)
           [this](const QJsonObject &) { updateFriends(); });
 }
 
-// --- Trocar IDs por arquivo ---------------------------------------------------
+// --- Exchanging IDs by file
+// -----------------------------------------------------
 
 QString Social::extractId(const QString &caption)
 {

@@ -66,7 +66,7 @@ News::News(const QString &channelsFile, const QString &cacheFolder, QObject *par
                              io.value(QStringLiteral("link")).toString(), localized(io.value(QStringLiteral("art"))),
                              io.value(QStringLiteral("color")).toString(), readDate(io.value(QStringLiteral("date")).toString()) };
         }
-        // Feed guardado da última vez.
+        // Feed saved last time.
         if (!c.feed.isEmpty()) {
             QFile cache(cacheFile(c.id));
             if (cache.open(QIODevice::ReadOnly)) {
@@ -245,7 +245,7 @@ void News::markSeen()
 QString News::cleanText(const QString &html)
 {
     QString t = html;
-    // Parágrafos e quebras viram linhas antes de tirar as tags.
+    // Paragraphs and line breaks become lines before the tags are stripped.
     t.replace(QRegularExpression(QStringLiteral("<\\s*(br|/p|/li|/h\\d)\\s*/?>"), QRegularExpression::CaseInsensitiveOption), QStringLiteral("\n"));
     t = QTextDocumentFragment::fromHtml(t).toPlainText();
     t.replace(QChar::Nbsp, QLatin1Char(' '));
@@ -282,7 +282,8 @@ QList<News::Item> News::readFeed(const QByteArray &xml)
                     current.link = href.isEmpty() ? caption : href;
             } else if (name == u"description" || name == u"summary" || name == u"content" || name == u"encoded") {
                 const QString caption = cleanText(r.readElementText(QXmlStreamReader::IncludeChildElements));
-                // Fica o mais completo (content:encoded costuma ter o texto inteiro).
+                // Keep the most complete one (content:encoded usually has the full
+                // text).
                 if (caption.size() > current.caption.size())
                     current.caption = caption;
             } else if (name == u"pubDate" || name == u"date" || name == u"updated" || name == u"published") {

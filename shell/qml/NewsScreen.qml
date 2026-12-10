@@ -1,6 +1,6 @@
-// Novidades (mockup): notícias dos canais seguidos em cartões, 3 por linha,
-// "Em destaque" (as 3 mais novas) e "Mais recentes". A abre a notícia; Y ou
-// "Procurar canais" abre a lista de canais, onde A segue ou deixa de seguir.
+// News (mockup): news from the followed channels in cards, 3 per row,
+// "Featured" (the 3 newest) and "Most recent". A opens the news item; Y or
+// "Find channels" opens the channel list, where A follows or unfollows.
 import QtQuick
 import Lobby.Shell
 
@@ -13,18 +13,19 @@ Item {
     signal back()
     signal openAddress(string address)
 
-    // "lista", "canais" ou "noticia".
+    // "list", "channels" or "article".
     property string mode: "list"
     property var article: null
     readonly property var items: News.items
     readonly property var featured: items.slice(0, 3)
     readonly property var recent: items.slice(3)
-    // Canais com novidade ainda não vista (selo "Novo" no cabeçalho).
+    // Channels with news not seen yet ("New" badge in the header).
     readonly property var newChannels: News.channels.filter(c => c.newOne && c.following)
-    // Filtro da lista de canais: 0 = todos, 1 = seguidos.
+    // Channel list filter: 0 = all, 1 = followed.
     property int channelsFilter: 0
     property FocusableArea backTo: null
-    // Item selecionado, para voltar a ele quando a lista se refaz (feed chegou, seguiu um canal).
+    // Selected item, to go back to it when the list is rebuilt (feed arrived, followed a
+    // channel).
     property string currentKey: ""
     function reselect(item, key) {
         if (key === currentKey) Qt.callLater(() => { if (item && (FocusEngine.current === null || !FocusEngine.current.visible || FocusEngine.current.key !== key)) FocusEngine.select(item) })
@@ -304,7 +305,8 @@ Item {
         }
     }
 
-    // --- Notícia --------------------------------------------------------------
+    // --- News item
+    // --------------------------------------------------------------
     Item {
         id: articlePage
         objectName: "articlePage"

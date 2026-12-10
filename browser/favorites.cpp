@@ -16,7 +16,8 @@
 namespace {
 QString appFolder()
 {
-    // ~/.local/share/lblaunch/lblaunch-browser (organização/aplicativo do navegador).
+    // ~/.local/share/lblaunch/lblaunch-browser (the browser's
+    // organization/application).
     return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/lblaunch/lblaunch-browser");
 }
 
@@ -35,6 +36,19 @@ Favorites::Favorites(const QString &file, QObject *parent)
         for (const QJsonValue &v : QJsonDocument::fromJson(f.readAll()).array())
             if (v.isObject() && !v[QStringLiteral("address")].toString().isEmpty())
                 m_list.append(v.toObject().toVariantMap());
+    // Until December 2026 the file was favoritos.json, with Portuguese keys.
+    QFile old(appFolder() + QStringLiteral("/favoritos.json"));
+    if (file.isEmpty() && !f.exists() && old.open(QIODevice::ReadOnly)) {
+        for (const QJsonValue &v : QJsonDocument::fromJson(old.readAll()).array()) {
+            const QString address = v[QStringLiteral("endereco")].toString();
+            if (!address.isEmpty())
+                m_list.append(QVariantMap{ { QStringLiteral("title"), v[QStringLiteral("titulo")].toString() },
+                                           { QStringLiteral("address"), address } });
+        }
+        save();
+        old.close();
+        old.remove();
+    }
 }
 
 bool Favorites::has(const QString &address) const
@@ -45,7 +59,7 @@ bool Favorites::has(const QString &address) const
     return false;
 }
 
-void Favorites::addFriend(const QString &title, const QString &address)
+void Favorites::add(const QString &title, const QString &address)
 {
     if (address.isEmpty() || address.startsWith(QLatin1String("qrc:")))
         return;
@@ -56,22 +70,22 @@ void Favorites::addFriend(const QString &title, const QString &address)
         }
     m_list.prepend(QVariantMap{ { QStringLiteral("title"), title.isEmpty() ? address : title },
                                  { QStringLiteral("address"), address } });
-    saveClip();
+    save();
     emit listChanged();
 }
 
-void Favorites::unregister(const QString &address)
+void Favorites::remove(const QString &address)
 {
     for (qsizetype i = 0; i < m_list.size(); ++i)
         if (m_list.at(i).toMap().value(QStringLiteral("address")).toString() == address) {
             m_list.removeAt(i);
-            saveClip();
+            save();
             emit listChanged();
             return;
         }
 }
 
-void Favorites::saveClip() const
+void Favorites::save() const
 {
     QDir().mkpath(QFileInfo(m_file).absolutePath());
     QJsonArray a;
@@ -126,6 +140,6 @@ void NavigationData::clearAndReopen(const QString &currentAddress)
         char *const args[] = { const_cast<char *>(program.constData()), const_cast<char *>(address.constData()), nullptr };
         ::execv(program.constData(), args);
     }
-    // Se o exec falhar, apaga na próxima vez que abrir.
+    // If exec fails, deletes it the next time it opens.
     QCoreApplication::quit();
 }

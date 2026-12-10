@@ -1,6 +1,6 @@
-// Círculo de um amigo do Serviço online: inicial do nome numa cor tirada do
-// ID, com o ponto verde quando está online. (O avatar de verdade chega com a
-// mensagem de perfil, na Fase 4.)
+// Circle of an online service friend: the name's initial in a color taken from
+// the ID, with the green dot when online. (The real avatar arrives with the
+// profile message, in Phase 4.)
 import QtQuick
 import Lobby.Shell
 

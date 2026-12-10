@@ -1,7 +1,7 @@
-// Brilho: luz de fundo da tela interna (notebooks, portáteis) por
-// /sys/class/backlight, gravada pelo logind (sem precisar de root).
-// Monitores externos não têm luz de fundo controlável: aí o brilho é "por
-// software" (o shell escurece a imagem inteira, jogo incluído, com um véu).
+// Brightness: backlight of the internal screen (laptops, handhelds) through
+// /sys/class/backlight, written by logind (no root needed). External monitors
+// have no controllable backlight: then brightness is "by software" (the shell
+// darkens the whole image, game included, with a veil).
 #pragma once
 
 #include <QObject>
@@ -18,9 +18,9 @@ class Brightness : public QObject
 
     Q_PROPERTY(bool isAvailable READ isAvailable CONSTANT)
     Q_PROPERTY(int value READ value NOTIFY valueChanged) // 0..100
-    // Sem luz de fundo: brilho por software (véu escuro sobre a tela).
+    // No backlight: software brightness (a dark veil over the screen).
     Q_PROPERTY(bool bySoftware READ bySoftware CONSTANT)
-    // Opacidade do véu (0 com luz de fundo ou brilho máximo).
+    // Veil opacity (0 with a backlight or at full brightness).
     Q_PROPERTY(qreal veil READ veil NOTIFY valueChanged)
 
 public:
@@ -31,7 +31,7 @@ public:
     bool isAvailable() const { return !m_name.isEmpty(); }
     bool bySoftware() const { return !isAvailable(); }
     qreal veil() const;
-    // Mínimo do brilho por software (abaixo disso fica escuro demais).
+    // Minimum software brightness (below that it is too dark).
     static constexpr int softwareMinimum = 20;
     int value() const;
     Q_INVOKABLE void set(int percent);

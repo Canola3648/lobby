@@ -1,6 +1,6 @@
-// Serviço online contra dois termchatd de verdade em modo direto (sem Tor):
-// conectar com a chave guardada, ID LB- derivado da chave, pedido de amizade, aceitar,
-// presença e mensagem com acentos. O caminho do termchatd vem do CMake.
+// Online service against two real termchatd in direct mode (without Tor): connect with
+// the stored key, LB- ID derived from the key, friend request, accept, presence and a
+// message with accents. The termchatd path comes from CMake.
 #include <QFile>
 #include <QFileInfo>
 #include <QProcess>
@@ -38,7 +38,7 @@ class TstSocial : public QObject
         return QFile::exists(sock) ? sock : QString();
     }
 
-    // Pedido cru (a porta do modo direto não faz parte da interface do Social).
+    // Raw request (the direct mode port is not part of the Social interface).
     static bool directPort(const QString &sock, const QString &contact, int port)
     {
         QLocalSocket s;
@@ -61,9 +61,9 @@ class TstSocial : public QObject
 private slots:
     void initTestCase()
     {
-        // O perfil (Usuario) nunca deve ir para o ~/.config de verdade.
+        // The profile (User) must never go to the real ~/.config.
         qputenv("XDG_CONFIG_HOME", m_dir.filePath(QStringLiteral("config")).toUtf8());
-        // A chave do cofre também fica na pasta do teste.
+        // The vault key also stays in the test folder.
         qputenv("XDG_DATA_HOME", m_dir.filePath(QStringLiteral("savedData")).toUtf8());
     }
 
@@ -98,12 +98,13 @@ private slots:
         QVERIFY(!sa.isEmpty() && !sb.isEmpty());
         Social a(nullptr, sa), b(nullptr, sb);
         for (Social *s : { &a, &b })
-            connect(s, &Social::failed, this, [](const QString &m) { qWarning() << "falhou:" << m; });
+            connect(s, &Social::failed, this, [](const QString &m) { qWarning() << "failed:" << m; });
         QTRY_COMPARE(a.currentState(), QStringLiteral("locked"));
         QTRY_COMPARE(b.currentState(), QStringLiteral("locked"));
         QVERIFY(!a.vaultExists());
 
-        // Primeira vez cria o cofre e a chave (só o usuário lê), sem senha.
+        // The first time creates the vault and the key (only the user can read
+        // it), without a password.
         QVERIFY(!QFile::exists(Social::keyFile()));
         QCOMPARE(Social::profileInUse(), QStringLiteral("lobby"));
         QSignalSpy enteredA(&a, &Social::signedIn);
@@ -119,7 +120,7 @@ private slots:
         QCOMPARE(QFile::permissions(Social::keyFile()) & others, QFileDevice::Permissions());
         QCOMPARE(QFile::permissions(QFileInfo(Social::keyFile()).absolutePath()) & others, QFileDevice::Permissions());
 
-        // Trancar e conectar de novo: abre sozinho com a mesma chave.
+        // Lock and connect again: opens on its own with the same key.
         a.exit();
         QTRY_COMPARE(a.currentState(), QStringLiteral("locked"));
         a.connectTo();
@@ -127,8 +128,9 @@ private slots:
         QCOMPARE(Social::vaultKey(false), key);
         const QString oldId = a.myKey();
 
-        // Chave que não abre o cofre (ex.: cofre antigo, criado com a senha do
-        // Linux): nunca pede senha; cria "lobby-2" e fica online com ele.
+        // A key that does not open the vault (e.g. an old vault, created with
+        // the Linux password): never asks for a password; creates "lobby-2" and
+        // goes online with it.
         a.exit();
         QTRY_COMPARE(a.currentState(), QStringLiteral("locked"));
         {
@@ -142,14 +144,14 @@ private slots:
         QVERIFY(a.myKey() != oldId);
         QTRY_COMPARE(a.currentState(), QStringLiteral("online"));
 
-        // Sem o arquivo da chave: o mesmo, "lobby-3".
+        // Without the key file: the same, "lobby-3".
         a.exit();
         QTRY_COMPARE(a.currentState(), QStringLiteral("locked"));
         QVERIFY(QFile::remove(Social::keyFile()));
         a.connectTo();
         QVERIFY(enteredA.wait(15000));
         QCOMPARE(Social::profileInUse(), QStringLiteral("lobby-3"));
-        // E daí em diante abre o "lobby-3" sozinho.
+        // And from then on it opens "lobby-3" on its own.
         a.exit();
         QTRY_COMPARE(a.currentState(), QStringLiteral("locked"));
         a.connectTo();
@@ -175,7 +177,8 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(a.friends().first().toMap().value(QStringLiteral("online")).toBool(), 15000);
         QVERIFY(a.requests().isEmpty());
 
-        // Mensagem com acento e quebra de linha chega igual e entra no histórico.
+        // A message with accents and a line break arrives the same and goes into
+        // the history.
         QSignalSpy received(&b, &Social::receivedMessage);
         a.send(b.myKey(), QStringLiteral("Hello, Bia!\nShall we play? ❤"));
         QVERIFY(received.wait(15000));
@@ -191,7 +194,7 @@ private slots:
         b.markRead(a.myKey());
         QTRY_COMPARE(b.unread(), 0);
 
-        // Bia sai: Ana vê a amiga offline.
+        // Bia leaves: Ana sees her friend offline.
         b.exit();
         QTRY_VERIFY_WITH_TIMEOUT(!a.friends().first().toMap().value(QStringLiteral("online")).toBool(), 15000);
     }

@@ -1,5 +1,5 @@
-// Perfis de desempenho: um power-profiles-daemon de mentira no D-Bus da
-// sessão (o teste roda dentro de dbus-run-session).
+// Performance profiles: a fake power-profiles-daemon on the session D-Bus (the
+// test runs inside dbus-run-session).
 #include <QDBusArgument>
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -18,7 +18,7 @@ using ProfilesList = QList<QVariantMap>;
 } // namespace
 Q_DECLARE_METATYPE(ProfilesList)
 
-// Responde GetAll/Set de org.freedesktop.DBus.Properties como o ppd.
+// Answers GetAll/Set of org.freedesktop.DBus.Properties like ppd.
 class FakePpd : public QDBusVirtualObject
 {
 public:
@@ -74,7 +74,7 @@ private slots:
     {
         Performance d(QDBusConnection::sessionBus(), nullptr);
         QVERIFY(!d.isAvailable());
-        d.next(); // não faz nada nem trava
+        d.next(); // does nothing and does not hang
         QCOMPARE(d.profile(), QString());
     }
 
@@ -87,26 +87,27 @@ private slots:
 
         Performance d(bus, nullptr);
         QTRY_VERIFY(d.isAvailable());
-        // Ordem do mais econômico ao mais rápido, com nomes em português.
+        // Order from the most economical to the fastest, with English names.
         QCOMPARE(d.profiles(), (QStringList { QStringLiteral("power-saver"), QStringLiteral("balanced"), QStringLiteral("performance") }));
         QCOMPARE(d.profile(), QStringLiteral("balanced"));
         QCOMPARE(d.profileName(), QStringLiteral("Balanced"));
 
         d.next();
-        QCOMPARE(d.profile(), QStringLiteral("performance")); // mostra na hora
+        QCOMPARE(d.profile(), QStringLiteral("performance")); // shows right away
         QTRY_COMPARE(ppd.isActive, QStringLiteral("performance"));
         d.next();
         QTRY_COMPARE(ppd.isActive, QStringLiteral("power-saver"));
         QCOMPARE(d.profileName(), QStringLiteral("Power saver"));
 
-        // Mudou por fora (outro programa): acompanha pelo PropertiesChanged.
+        // Changed from outside (another program): follows through
+        // PropertiesChanged.
         ppd.isActive = QStringLiteral("balanced");
         auto sig = QDBusMessage::createSignal(path, QStringLiteral("org.freedesktop.DBus.Properties"), QStringLiteral("PropertiesChanged"));
         sig << service << QVariantMap { { QStringLiteral("ActiveProfile"), ppd.isActive } } << QStringList();
         bus.send(sig);
         QTRY_COMPARE(d.profile(), QStringLiteral("balanced"));
 
-        // O serviço saiu: a opção some.
+        // The service went away: the option disappears.
         QVERIFY(bus.unregisterService(service));
         QTRY_VERIFY(!d.isAvailable());
         bus.unregisterObject(path);

@@ -11,7 +11,7 @@
 Q_LOGGING_CATEGORY(lcDisplay, "lblaunch.display")
 
 namespace {
-// Descritores abertos por este processo que apontam para /dev/dri/card* e são master.
+// Descriptors opened by this process that point to /dev/dri/card* and are master.
 QList<int> masterDrmDescriptors()
 {
     QList<int> fds;

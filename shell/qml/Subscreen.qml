@@ -1,6 +1,5 @@
-// Página que abre por cima das Configurações (mockup: "Configurações de
-// amigos"): título e uma lista de 920 px centralizada. B volta para a linha
-// de onde veio.
+// Page that opens on top of Settings (mockup: "Friend settings"): title and a
+// centered 920 px list. B goes back to the row it came from.
 import QtQuick
 import Lobby.Shell
 
@@ -12,7 +11,7 @@ Rectangle {
 
     property string title: ""
     property Component comp: null
-    // A tela de Configurações, para escolher/confirmar/avisar.
+    // The Settings screen, to choose/confirm/notify.
     property var settings: null
     property int level: 0
     signal close()
@@ -36,7 +35,8 @@ Rectangle {
         target: Input
         enabled: !subscreen.covered
         function onActionFired(action) {
-            // O conteúdo pode tratar botões extras (ex.: Y = Atualizar): função acionar(acao).
+            // The content can handle extra buttons (e.g. Y = Refresh): function
+            // trigger(action).
             const item = loader.item
             if (item && typeof item.trigger === "function" && item.trigger(action)) return
             if (action === Input.Back) subscreen.close()
@@ -92,7 +92,7 @@ Rectangle {
             }
         }
     }
-    // O conteúdo pode trocar as dicas do rodapé (propriedade "dicas").
+    // The content can change the footer hints ("hints" property).
     Footer {
         hints: loader.item && loader.item.hints !== undefined ? loader.item.hints
                                                                      : [{ btn: "B", caption: qsTr("Back") }, { btn: "A", caption: "OK" }]

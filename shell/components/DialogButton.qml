@@ -1,4 +1,4 @@
-// Botão de diálogo (ex.: Agora não / Tornar administrador, Começar).
+// Dialog button (e.g. Not now / Make administrator, Start).
 import QtQuick
 import Lobby.Shell
 

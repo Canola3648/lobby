@@ -20,7 +20,7 @@
 namespace {
 const char *testServer = "deb.debian.org";
 
-// 0 = ok, 1 = sem DNS, 2 = sem acesso. *ms = tempo da conexão.
+// 0 = ok, 1 = no DNS, 2 = no access. *ms = connection time.
 int test(qint64 *ms)
 {
     addrinfo hint {};
@@ -91,7 +91,7 @@ void Internet::defaultRoute(const QString &content, QString *interface, QString 
         bestMetric = metric;
         *interface = c[0];
         bool ok = false;
-        const quint32 g = c[2].toUInt(&ok, 16); // ordem de rede, escrita como inteiro local
+        const quint32 g = c[2].toUInt(&ok, 16); // network order, written as a local integer
         if (ok && g) {
             in_addr a;
             a.s_addr = g;
@@ -139,8 +139,8 @@ void Internet::refresh()
         QFile f(QStringLiteral("/sys/class/net/%1/address").arg(iface));
         if (f.open(QIODevice::ReadOnly))
             mac = QString::fromLatin1(f.readAll()).trimmed().toUpper();
-        // Com o systemd-resolved o /etc/resolv.conf só tem o 127.0.0.53: o
-        // NetworkManager guarda os servidores de verdade à parte.
+        // With systemd-resolved, /etc/resolv.conf only has 127.0.0.53:
+        // NetworkManager keeps the real servers separately.
         for (const char *fileObj : { "/run/NetworkManager/no-stub-resolv.conf", "/etc/resolv.conf" }) {
             QFile r(QString::fromLatin1(fileObj));
             if (r.open(QIODevice::ReadOnly) && !(dns = dnsServers(QString::fromLatin1(r.readAll()))).isEmpty())

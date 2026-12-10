@@ -1,6 +1,6 @@
-// Controles (atalho da Home; mockup: painel no centro). À esquerda, os
-// controles conectados com o número de cada jogador; à direita, Mudar ordem,
-// Procurar controles (vibra), Sincronizar novos controles (Bluetooth) e Fechar.
+// Controllers (Home shortcut; mockup: panel in the center). On the left, the
+// connected controllers with each player's number; on the right, Change order,
+// Find controllers (vibrates), Pair new controllers (Bluetooth) and Close.
 import QtQuick
 import Lobby.Shell
 
@@ -12,9 +12,9 @@ Item {
 
     signal back()
 
-    // Camadas: "ordem" (L + R), "sincronizar" (lista do Bluetooth) ou "".
+    // Layers: "order" (L + R), "pair" (Bluetooth list) or "".
     property string layerItem: ""
-    property var notice: null   // texto do diálogo de aviso
+    property var notice: null   // text of the notice dialog
 
     Component.onCompleted: {
         FocusEngine.scope = buttons
@@ -24,7 +24,8 @@ Item {
 
     function openLayer(name) {
         layerItem = name
-        // Tira o foco dos botões de trás (senão o A os aciona de novo).
+        // Takes the focus off the buttons behind (otherwise A triggers them
+        // again).
         if (name === "order") { FocusEngine.scope = orderLayer; Input.startOrder() }
         if (name === "sync") Bluetooth.search()
     }
@@ -33,7 +34,7 @@ Item {
         if (layerItem === "sync") Bluetooth.stopSearching()
         const previous = layerItem === "order" ? orderButton : syncButton
         layerItem = ""
-        // Depois do evento atual: o mesmo A não pode acionar o botão de trás.
+        // After the current event: the same A cannot trigger the button behind.
         Qt.callLater(() => { FocusEngine.scope = buttons; FocusEngine.select(previous) })
     }
     function sync() {
@@ -257,7 +258,7 @@ Item {
         }
     }
 
-    // Os controles lado a lado, com a silhueta e o número do jogador.
+    // The controllers side by side, with the silhouette and the player number.
     component ConnectedControllers: Item {
         id: connected
         property string noNumber: ""

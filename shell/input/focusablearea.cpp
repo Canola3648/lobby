@@ -43,7 +43,7 @@ bool FocusableArea::reachable() const
 }
 
 namespace {
-// Último movimento real do mouse já usado para selecionar por cima.
+// Last real mouse movement already used to select by hovering.
 quint64 usedMovement = 0;
 
 bool mouseMoved()
@@ -56,7 +56,7 @@ bool mouseMoved()
 }
 } // namespace
 
-// Mouse: passar por cima seleciona, clique confirma.
+// Mouse: hovering selects, clicking confirms.
 void FocusableArea::hoverEnterEvent(QHoverEvent *event)
 {
     if (!m_selected && reachable() && mouseMoved())

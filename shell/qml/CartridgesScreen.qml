@@ -1,7 +1,7 @@
-// Cartuchos digitais (mockup): todos os jogos e apps instalados, não só os
-// 12 da Home, como cartuchos quadrados. A inicia (pede quem vai usar), +
-// abre as Opções do software, Y troca a ordem (uso recente ou nome).
-// "Não consegue encontrar um software?" explica de onde vêm os cartuchos.
+// Digital cartridges (mockup): all installed games and apps, not only the 12 on
+// Home, as square cartridges. A starts (asks who will use it), + opens the
+// Software options, Y changes the order (recent use or name). "Can't find a
+// software?" explains where the cartridges come from.
 import QtQuick
 import Lobby.Shell
 
@@ -12,10 +12,10 @@ Item {
     height: Theme.referenceHeight
 
     signal back()
-    signal startGame(int idx)    // índice em Biblioteca.jogos
+    signal startGame(int idx)    // index in Library.games
     signal openOptions(int idx)
 
-    // Falso com um diálogo, as Opções ou o "Quem vai usar" por cima.
+    // False with a dialog, the Options or "Who will use" on top.
     property bool isActive: true
     property bool byName: false
     property bool helpOpen: false
@@ -36,7 +36,8 @@ Item {
         FocusEngine.scope = content
         select("")
     }
-    // A lista mudou (ordem, jogo instalado ou removido): fica no mesmo cartucho.
+    // The list changed (order, game installed or removed): stays on the same
+    // cartridge.
     onCartridgesChanged: Qt.callLater(() => select(currentId))
 
     Connections {

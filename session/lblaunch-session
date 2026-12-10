@@ -1,64 +1,64 @@
 #!/bin/sh
-# lblaunch-session: inicia a sessão Lobby.
+# lblaunch-session: starts the Lobby session.
 #
-# O ambiente roda sempre no cage (leve, funciona em qualquer GPU com
-# OpenGL ES). O gamescope não existe no Debian 13; quando estiver instalado
-# e a GPU tiver Vulkan de verdade, ele é usado por jogo, pelo launcher, e
-# não pela sessão. LBLAUNCH_CAMADA=gamescope ainda força a sessão inteira no
-# gamescope, para testes. "lblaunch-session --detectar" mostra a escolha, o
-# motivo e se o gamescope por jogo está disponível.
+# The environment always runs in cage (light, works on any GPU with OpenGL ES).
+# gamescope does not exist in Debian 13; when it is installed and the GPU has
+# real Vulkan, it is used per game, by the launcher, not by the session.
+# LBLAUNCH_LAYER=gamescope still forces the whole session into gamescope, for
+# testing. "lblaunch-session --detect" shows the choice, the reason and whether
+# per-game gamescope is available.
 set -u
 
 SHELL_LOBBY="${LBLAUNCH_SHELL:-$(command -v lblaunch || echo /usr/bin/lblaunch)}"
 
-vulkan_de_verdade() {
+real_vulkan() {
     command -v vulkaninfo >/dev/null 2>&1 || return 1
-    # Procura um dispositivo que não seja CPU com conformidade diferente de 0.0.0.0.
+    # Looks for a non-CPU device with conformance other than 0.0.0.0.
     vulkaninfo --summary 2>/dev/null | awk '
-        /deviceType/        { tipo = $3 }
-        /conformanceVersion/ { if (tipo != "PHYSICAL_DEVICE_TYPE_CPU" && $3 != "0.0.0.0") ok = 1 }
+        /deviceType/        { type = $3 }
+        /conformanceVersion/ { if (type != "PHYSICAL_DEVICE_TYPE_CPU" && $3 != "0.0.0.0") ok = 1 }
         END { exit ok ? 0 : 1 }'
 }
 
-detectar() {
-    if [ -n "${LBLAUNCH_CAMADA:-}" ]; then
-        echo "$LBLAUNCH_CAMADA forçado por LBLAUNCH_CAMADA"
+detect() {
+    if [ -n "${LBLAUNCH_LAYER:-}" ]; then
+        echo "$LBLAUNCH_LAYER forced by LBLAUNCH_LAYER"
     else
-        echo "cage padrão do ambiente"
+        echo "cage default for the environment"
     fi
 }
 
-gamescope_por_jogo() {
+gamescope_per_game() {
     if ! command -v gamescope >/dev/null 2>&1; then
-        echo "não (gamescope não está instalado)"
-    elif vulkan_de_verdade; then
-        echo "sim"
+        echo "no (gamescope is not installed)"
+    elif real_vulkan; then
+        echo "yes"
     else
-        echo "não (GPU sem Vulkan completo)"
+        echo "no (GPU without full Vulkan)"
     fi
 }
 
-if [ "${1:-}" = "--detectar" ]; then
-    detectar
-    echo "gamescope por jogo: $(gamescope_por_jogo)"
+if [ "${1:-}" = "--detect" ]; then
+    detect
+    echo "per-game gamescope: $(gamescope_per_game)"
     exit 0
 fi
 
-escolha=$(detectar)
-camada=${escolha%% *}
-echo "lblaunch-session: usando $camada (${escolha#* })" >&2
+choice=$(detect)
+layer=${choice%% *}
+echo "lblaunch-session: using $layer (${choice#* })" >&2
 
 export XDG_CURRENT_DESKTOP=Lobby
 export XDG_SESSION_DESKTOP=lblaunch
 export XDG_SESSION_TYPE=wayland
-# Pastas padrão XDG no idioma do sistema (Imagens, Vídeos, Downloads...):
-# entrando direto pelo tty1, nenhum ambiente gráfico cria elas antes.
+# XDG standard folders in the system language (Pictures, Videos, Downloads...):
+# when entering straight from tty1, no desktop environment creates them first.
 command -v xdg-user-dirs-update >/dev/null 2>&1 && xdg-user-dirs-update
 
 export QT_QPA_PLATFORM=wayland
 export QT_WAYLAND_DISABLE_WINDOWDECORATION=1
-# Layout do teclado físico escolhido em Configurações > Sistema > Teclado USB
-# (o localed grava em /etc/default/keyboard); o cage lê das variáveis XKB.
+# Physical keyboard layout chosen in Settings > System > USB keyboard (localed
+# writes it to /etc/default/keyboard); cage reads it from the XKB variables.
 if [ -r /etc/default/keyboard ]; then
     XKBLAYOUT= XKBVARIANT= XKBMODEL= XKBOPTIONS=
     . /etc/default/keyboard
@@ -67,16 +67,18 @@ if [ -r /etc/default/keyboard ]; then
     [ -n "$XKBMODEL" ] && export XKB_DEFAULT_MODEL="$XKBMODEL"
     [ -n "$XKBOPTIONS" ] && export XKB_DEFAULT_OPTIONS="$XKBOPTIONS"
 fi
-# O shell confere o controle pelo SDL; deixe o SDL ver os controles em segundo plano.
+# The shell checks the controller through SDL; let SDL see controllers in the
+# background.
 export SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1
 
-case "$camada" in
+case "$layer" in
     gamescope)
-        # Tela cheia na resolução nativa; o shell escala o conteúdo de 1280x720.
+        # Full screen at the native resolution; the shell scales the 1280x720
+        # content.
         exec gamescope -f -e -- "$SHELL_LOBBY"
         ;;
     *)
-        # -s: permite trocar de terminal (Ctrl+Alt+F2...) para recuperação.
+        # -s: allows switching terminals (Ctrl+Alt+F2...) for recovery.
         exec cage -s -d -- "$SHELL_LOBBY"
         ;;
 esac

@@ -1,4 +1,4 @@
-// Linha só de leitura (ex.: Endereço IP): não recebe seleção.
+// Read-only row (e.g. IP address): does not take the selection.
 import QtQuick
 import Lobby.Shell
 
