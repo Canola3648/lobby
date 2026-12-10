@@ -92,8 +92,8 @@ Item {
         const origins = []
         for (const i of Gallery.items) if (!origins.some(o => o.id === i.origin)) origins.push({ id: i.origin, name: i.name })
         const ids = ["", "captures", "videos"].concat(origins.map(o => o.id))
-        const names = ["Todas", "Só capturas de tela", "Só vídeos"].concat(origins.map(o => o.name))
-        panel = { title: "Filtrar", options: names, current: Math.max(0, ids.indexOf(filter)),
+        const names = [qsTr("All"), qsTr("Screenshots only"), qsTr("Videos only")].concat(origins.map(o => o.name))
+        panel = { title: qsTr("Filter"), options: names, current: Math.max(0, ids.indexOf(filter)),
                    onChooseAction: (i) => { filter = ids[i]; currentSelection = "" } }
     }
     function showDetails(item) {
@@ -105,8 +105,8 @@ Item {
     function confirmDelete(paths) {
         const n = paths.length
         const video = n === 1 && Gallery.isVideo(paths[0])
-        dialog = { caption: video ? "Apagar este vídeo?" : n === 1 ? "Apagar esta captura?" : "Apagar " + n + " capturas?",
-                    subtitle: "Os arquivos vão para a lixeira.", okText: "Apagar",
+        dialog = { caption: video ? qsTr("Delete this video?") : n === 1 ? qsTr("Delete this screenshot?") : qsTr("Delete ") + n + qsTr(" captures?"),
+                    subtitle: qsTr("The files go to the trash."), okText: qsTr("Delete"),
                     onConfirmAction: () => {
                         Gallery.deleteItem(paths)
                         selecting = false
@@ -127,7 +127,7 @@ Item {
         }
         Text {
             anchors { left: icon.right; leftMargin: 14; verticalCenter: parent.verticalCenter }
-            text: "Galeria"
+            text: qsTr("Gallery")
             color: Theme.text
             font { pixelSize: 22; weight: Font.Medium }
         }
@@ -138,15 +138,15 @@ Item {
         Text {
             objectName: "galleryCount"
             anchors.verticalCenter: parent.verticalCenter
-            text: view.selecting ? "Escolha as capturas (" + view.markedItems.length + " marcada" + (view.markedItems.length === 1 ? "" : "s") + ")"
-                  : (view.filter === "" ? "Todas as capturas de tela e vídeos" : view.filter === "captures" ? "Capturas de tela"
-                     : view.filter === "videos" ? "Vídeos" : (view.items[0]?.name ?? "")) + " (" + view.items.length + ")"
+            text: view.selecting ? qsTr("Choose the captures (") + view.markedItems.length + qsTr(" marked") + (view.markedItems.length === 1 ? "" : "s") + ")"
+                  : (view.filter === "" ? qsTr("All screenshots and videos") : view.filter === "captures" ? qsTr("Screenshots")
+                     : view.filter === "videos" ? qsTr("Videos") : (view.items[0]?.name ?? "")) + " (" + view.items.length + ")"
             color: Theme.softText
             font.pixelSize: 15
         }
         Text {
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-            text: "Imagens e Vídeos deste aparelho"
+            text: qsTr("Pictures and Videos on this device")
             color: Theme.secondaryText
             font.pixelSize: 15
         }
@@ -243,8 +243,8 @@ Item {
         visible: view.items.length === 0
         horizontalAlignment: Text.AlignHCenter
         text: Gallery.items.length === 0
-              ? "Nenhuma captura ainda.\nUse o botão de captura do controle, View + LB ou Print Screen."
-              : "Nada com este filtro."
+              ? qsTr("No captures yet.\nUse the capture button on the controller, View + LB or Print Screen.")
+              : qsTr("Nothing matches this filter.")
         color: Theme.secondaryText
         font.pixelSize: 18
         lineHeight: 1.3
@@ -253,10 +253,10 @@ Item {
     Footer {
         visible: view.viewing < 0
         hints: view.selecting
-               ? [{ btn: "X", caption: "Apagar" }, { btn: "B", caption: "Cancelar" }, { btn: "A", caption: "Marcar" }]
+               ? [{ btn: "X", caption: qsTr("Delete") }, { btn: "B", caption: qsTr("Cancel") }, { btn: "A", caption: qsTr("Mark") }]
                : view.items.length > 0
-                 ? [{ btn: "Y", caption: "Filtrar" }, { btn: "X", caption: "Seleção múltipla" }, { btn: "B", caption: "Voltar" }, { btn: "A", caption: "Abrir" }]
-                 : [{ btn: "Y", caption: "Filtrar" }, { btn: "B", caption: "Voltar" }]
+                 ? [{ btn: "Y", caption: qsTr("Filter") }, { btn: "X", caption: qsTr("Multiple selection") }, { btn: "B", caption: qsTr("Back") }, { btn: "A", caption: qsTr("Open") }]
+                 : [{ btn: "Y", caption: qsTr("Filter") }, { btn: "B", caption: qsTr("Back") }]
     }
 
     // --- Visualizador --------------------------------------------------------
@@ -291,7 +291,7 @@ Item {
         Text {
             anchors.centerIn: parent
             visible: player.active && player.status === Loader.Error
-            text: "Não é possível tocar vídeos: falta o módulo de mídia do Qt."
+            text: qsTr("Videos can't be played: the Qt multimedia module is missing.")
             color: "#D7D7DD"
             font.pixelSize: 20
         }
@@ -331,8 +331,8 @@ Item {
                 anchors { right: parent.right; rightMargin: 32; verticalCenter: parent.verticalCenter }
                 spacing: 24
                 Repeater {
-                    model: (player.working ? [{ btn: "A", caption: player.item?.playing ? "Pausar" : "Tocar" }] : [])
-                           .concat([{ btn: "Y", caption: "Detalhes" }, { btn: "X", caption: "Apagar" }, { btn: "B", caption: "Voltar" }])
+                    model: (player.working ? [{ btn: "A", caption: player.item?.playing ? qsTr("Pause") : qsTr("Play") }] : [])
+                           .concat([{ btn: "Y", caption: qsTr("Details") }, { btn: "X", caption: qsTr("Delete") }, { btn: "B", caption: qsTr("Back") }])
                     Row {
                         required property var modelData
                         spacing: 8

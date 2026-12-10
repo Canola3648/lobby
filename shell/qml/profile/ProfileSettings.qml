@@ -5,38 +5,38 @@ import Lobby.Shell
 Column {
     id: sectionItem
     property var view
-    readonly property string noService: "O Serviço online ainda não existe. Esta opção vai funcionar quando ele estiver disponível."
+    readonly property string noService: qsTr("The online service doesn't exist yet. This option will work when it becomes available.")
 
     function whoCanSeeOption(key, title, options) {
         view.choose(title, options, Math.max(0, options.indexOf(Settings.value(key))),
                       (i) => Settings.set(key, options[i]))
     }
 
-    GroupTitle { caption: "Configurações de perfil" }
+    GroupTitle { caption: qsTr("Profile settings") }
     SettingRow {
         objectName: "row_nickname"
-        label: "Apelido"; value: User.nickname
+        label: qsTr("Nickname"); value: User.nickname
         onConfirmed: sectionItem.view.openSubscreen(label, editNickname)
     }
     SettingRow {
         objectName: "row_editIcon"
-        label: "Editar ícone"
+        label: qsTr("Edit icon")
         onConfirmed: sectionItem.view.openSubscreen(label, editIcon)
     }
     SettingRow {
         objectName: "row_history"
-        label: "Configurações do histórico de jogo"
+        label: qsTr("Play history settings")
         onConfirmed: sectionItem.view.openSubscreen(label, history)
     }
-    GroupTitle { caption: "Configurações de amigos" }
+    GroupTitle { caption: qsTr("Friend settings") }
     SettingRow {
         objectName: "row_friends"
-        label: "Configurações de amigos"
+        label: qsTr("Friend settings")
         onConfirmed: sectionItem.view.openSubscreen(label, friends)
     }
-    SettingRow { label: "Gerenciar lista de usuários bloqueados"; onConfirmed: sectionItem.view.notify("Nenhum usuário bloqueado.") }
-    GroupTitle { caption: "Galeria" }
-    SettingRow { label: "Publicações em redes sociais"; onConfirmed: sectionItem.view.notify(sectionItem.noService) }
+    SettingRow { label: qsTr("Manage blocked users"); onConfirmed: sectionItem.view.notify(qsTr("No blocked users.")) }
+    GroupTitle { caption: qsTr("Gallery") }
+    SettingRow { label: qsTr("Social media posts"); onConfirmed: sectionItem.view.notify(sectionItem.noService) }
 
     Component { id: editNickname; EditNickname { view: sectionItem.view } }
     Component { id: editIcon; SectionAvatar { view: sectionItem.view } }
@@ -45,28 +45,28 @@ Column {
         Column {
             SettingRow {
                 rowStyle: "subscreen"
-                label: "Quem pode ver o seu histórico de jogo?"
+                label: qsTr("Who can see your play history?")
                 value: Settings.value("profile/historyVisible", Settings.revision)
                 onConfirmed: sectionItem.whoCanSeeOption("profile/historyVisible", label,
-                                                ["Todos os usuários", "Amigos", "Melhores amigos", "Nenhum"])
+                                                [qsTr("All users"), qsTr("Friends"), qsTr("Best friends"), qsTr("Nobody")])
             }
             SettingRow {
                 objectName: "row_deleteHistory"
                 rowStyle: "subscreen"
-                label: "Apagar histórico de jogo"
-                onConfirmed: sectionItem.view.confirm("Apagar o histórico de jogo?\nO tempo de jogo de todos os softwares será apagado.",
-                                                   "Apagar", () => Library.deleteHistory())
+                label: qsTr("Delete play history")
+                onConfirmed: sectionItem.view.confirm(qsTr("Delete the play history?\nThe play time of every software will be deleted."),
+                                                   qsTr("Delete"), () => Library.deleteHistory())
             }
         }
     }
     Component {
         id: notifications
         Column {
-            YesNoRow { rowStyle: "subscreen"; label: "Solicitações de amizade"; key: "profile/notifyRequests" }
-            YesNoRow { rowStyle: "subscreen"; label: "Usuários online"; key: "profile/notifyOnline" }
-            YesNoRow { rowStyle: "subscreen"; label: "Notificar quando amigos estiverem online"; key: "notifications/friends" }
-            YesNoRow { rowStyle: "subscreen"; label: "Notificações de convites"; key: "profile/notifyInvites" }
-            YesNoRow { rowStyle: "subscreen"; label: "Notificações de conversa por voz"; key: "profile/notifyVoice" }
+            YesNoRow { rowStyle: "subscreen"; label: qsTr("Friend requests"); key: "profile/notifyRequests" }
+            YesNoRow { rowStyle: "subscreen"; label: qsTr("Online users"); key: "profile/notifyOnline" }
+            YesNoRow { rowStyle: "subscreen"; label: qsTr("Notify when friends come online"); key: "notifications/friends" }
+            YesNoRow { rowStyle: "subscreen"; label: qsTr("Invitation notifications"); key: "profile/notifyInvites" }
+            YesNoRow { rowStyle: "subscreen"; label: qsTr("Voice chat notifications"); key: "profile/notifyVoice" }
         }
     }
     Component {
@@ -76,30 +76,30 @@ Column {
                 width: parent.width; height: 56
                 Text {
                     x: 18; anchors.verticalCenter: parent.verticalCenter
-                    text: "ID do usuário: " + User.userId
+                    text: qsTr("User ID: ") + User.userId
                     color: Theme.text; font.pixelSize: 19
                 }
             }
             SettingRow {
                 rowStyle: "subscreen"
-                label: "Quem pode ver se você está online?"
+                label: qsTr("Who can see if you are online?")
                 value: Settings.value("profile/onlineVisible", Settings.revision)
-                onConfirmed: sectionItem.whoCanSeeOption("profile/onlineVisible", label, ["Todos os amigos", "Melhores amigos", "Nenhum"])
+                onConfirmed: sectionItem.whoCanSeeOption("profile/onlineVisible", label, [qsTr("All friends"), qsTr("Best friends"), qsTr("Nobody")])
             }
-            YesNoRow { label: "Receber solicitações de amizade"; key: "profile/receiveRequests" }
+            YesNoRow { label: qsTr("Receive friend requests"); key: "profile/receiveRequests" }
             SettingRow {
                 rowStyle: "subscreen"
-                label: "Configurações das notificações de amigos"
-                onConfirmed: sectionItem.view.openSubscreen("Notificações de amigos", notifications)
+                label: qsTr("Friend notification settings")
+                onConfirmed: sectionItem.view.openSubscreen(qsTr("Friend notifications"), notifications)
             }
             SettingRow {
                 objectName: "row_newId"
                 // Com o Serviço online, o ID é a chave do cofre: trocar seria perder os amigos.
                 visible: !Social.vaultExists
                 rowStyle: "subscreen"
-                label: "Emitir novo ID do usuário"
-                onConfirmed: sectionItem.view.confirm("Emitir um novo ID do usuário?\nO ID atual deixará de funcionar e não será possível receber outro ID por 30 dias.",
-                                                   "Emitir", () => User.issueNewId())
+                label: qsTr("Issue a new user ID")
+                onConfirmed: sectionItem.view.confirm(qsTr("Issue a new user ID?\nThe current ID will stop working and you won't be able to get another ID for 30 days."),
+                                                   qsTr("Issue"), () => User.issueNewId())
             }
         }
     }

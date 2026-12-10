@@ -24,10 +24,10 @@ Item {
     property int gamescopeRevision: 0
 
     readonly property var categories: [
-        { id: "info", name: "Informações do software" },
-        { id: "refresh", name: "Atualizar" },
-        { id: "manage", name: "Gerenciar software" },
-        { id: "savedData", name: "Dados salvos" }
+        { id: "info", name: qsTr("Software information") },
+        { id: "refresh", name: qsTr("Update") },
+        { id: "manage", name: qsTr("Manage software") },
+        { id: "savedData", name: qsTr("Saved data") }
     ]
     readonly property var dividers: [1, 3]
     readonly property bool isPackage: (details.package ?? "") !== ""
@@ -105,8 +105,8 @@ Item {
             Row {
                 spacing: 14
                 Text {
-                    text: options.loading ? "Lendo informações…"
-                                            : (options.details.version ? "Versão: " + options.details.version : "Versão desconhecida")
+                    text: options.loading ? qsTr("Reading information…")
+                                            : (options.details.version ? qsTr("Version: ") + options.details.version : qsTr("Unknown version"))
                     color: Theme.softText
                     font.pixelSize: 16
                 }
@@ -179,7 +179,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 visible: options.loading
-                text: "Lendo informações…"
+                text: qsTr("Reading information…")
                 color: Theme.softText
                 font.pixelSize: 17
             }
@@ -190,11 +190,11 @@ Item {
                 width: parent.width
                 Repeater {
                     model: [
-                        ["Origem", options.details.origin ?? ""],
-                        ["Pacote", options.details.package || "—"],
-                        ["Versão", options.details.version || "—"],
-                        ["Comando", options.details.command ?? ""],
-                        ["Atalho", options.details.file ?? ""]
+                        [qsTr("Source"), options.details.origin ?? ""],
+                        [qsTr("Package"), options.details.package || "—"],
+                        [qsTr("Version"), options.details.version || "—"],
+                        [qsTr("Command"), options.details.command ?? ""],
+                        [qsTr("Shortcut"), options.details.file ?? ""]
                     ]
                     Item {
                         required property var modelData
@@ -230,22 +230,22 @@ Item {
                 Rectangle { width: parent.width; height: 1; color: Theme.weakLine }
                 OptionItem {
                     objectName: "option_update"
-                    caption: "Procurar atualização"
+                    caption: qsTr("Check for updates")
                     onConfirmed: {
                         const d = options.details
                         if (!options.isPackage)
-                            options.updateResult = d.origin === "Steam" ? "As atualizações deste software são feitas pela Steam."
-                                                      : d.origin === "Flatpak" ? "As atualizações deste software são feitas pelo Flatpak."
-                                                      : "Não foi possível saber de onde este software veio."
+                            options.updateResult = d.origin === "Steam" ? qsTr("This software is updated through Steam.")
+                                                      : d.origin === "Flatpak" ? qsTr("This software is updated through Flatpak.")
+                                                      : qsTr("Could not tell where this software came from.")
                         else if (d.candidate && d.candidate !== d.version)
-                            options.updateResult = "Há uma versão nova (" + d.candidate + "). Ela será instalada na próxima atualização do sistema."
+                            options.updateResult = qsTr("There is a new version (") + d.candidate + qsTr("). It will be installed with the next system update.")
                         else
-                            options.updateResult = "Este software já está na versão mais recente."
+                            options.updateResult = qsTr("This software is already up to date.")
                     }
                 }
                 Description {
                     caption: options.updateResult !== "" ? options.updateResult
-                           : "Os jogos instalados pelo sistema são atualizados junto com ele. Aqui você confere se já existe uma versão nova."
+                           : qsTr("Games installed by the system are updated together with it. Here you can check whether a new version exists.")
                     accent: options.updateResult !== ""
                 }
             }
@@ -257,8 +257,8 @@ Item {
                 Rectangle { width: parent.width; height: 1; color: Theme.weakLine }
                 OptionItem {
                     objectName: "option_gamescope"
-                    caption: "Abrir com o gamescope"
-                    value: options.gamescopeRevision >= 0 && Library.usesGamescope(options.game.id) ? "Sim" : "Não"
+                    caption: qsTr("Open with gamescope")
+                    value: options.gamescopeRevision >= 0 && Library.usesGamescope(options.game.id) ? qsTr("Yes") : qsTr("No")
                     isEnabled: Library.gamescopeInstalled()
                     onConfirmed: {
                         Library.setGamescope(options.game.id, !Library.usesGamescope(options.game.id))
@@ -267,21 +267,21 @@ Item {
                 }
                 Description {
                     caption: Library.gamescopeInstalled()
-                           ? "Abre este jogo dentro do gamescope (escala da imagem e limite de quadros). Use só se o jogo tiver problemas de imagem."
-                           : "O gamescope não está instalado neste aparelho."
+                           ? qsTr("Opens this game inside gamescope (image scaling and frame limit). Use it only if the game has display problems.")
+                           : qsTr("gamescope is not installed on this device.")
                 }
                 Item { width: 1; height: 18 }
                 Rectangle { width: parent.width; height: 1; color: Theme.weakLine }
                 OptionItem {
                     objectName: "option_delete"
-                    caption: options.deleting ? "Apagando…" : "Apagar o software"
+                    caption: options.deleting ? qsTr("Deleting…") : qsTr("Delete the software")
                     isEnabled: options.isPackage && !options.deleting && Execution.activeId !== options.game.id
                     onConfirmed: options.confirmingDelete = true
                 }
                 Description {
-                    caption: Execution.activeId === options.game.id ? "Feche o software antes de apagá-lo."
-                           : options.isPackage ? "Os dados salvos não serão apagados. Para usar o software de novo, será preciso instalá-lo outra vez. Pede a senha de administrador."
-                           : "Este software não veio de um pacote do sistema e não pode ser apagado por aqui."
+                    caption: Execution.activeId === options.game.id ? qsTr("Close the software before deleting it.")
+                           : options.isPackage ? qsTr("Saved data will not be deleted. To use the software again, you will have to install it again. Asks for the administrator password.")
+                           : qsTr("This software did not come from a system package and cannot be deleted here.")
                 }
             }
 
@@ -292,7 +292,7 @@ Item {
                 spacing: 0
                 Text {
                     width: parent.width
-                    text: "Os dados salvos ficam na pasta pessoal de cada usuário, neste aparelho."
+                    text: qsTr("Saved data lives in each user's home folder on this device.")
                     color: Theme.text
                     font.pixelSize: 19
                     wrapMode: Text.WordWrap
@@ -317,7 +317,7 @@ Item {
                             }
                             Text {
                                 objectName: "dataState"
-                                text: (options.details.dataFolder ?? "") !== "" ? "Há dados salvos neste aparelho" : "Nenhum dado salvo encontrado"
+                                text: (options.details.dataFolder ?? "") !== "" ? qsTr("There is saved data on this device") : qsTr("No saved data found")
                                 color: Theme.softText
                                 font.pixelSize: 16
                             }
@@ -337,7 +337,7 @@ Item {
         }
 
         Footer {
-            hints: [{ btn: "B", caption: "Voltar" }, { btn: "A", caption: "OK" }]
+            hints: [{ btn: "B", caption: qsTr("Back") }, { btn: "A", caption: "OK" }]
         }
     }
 
@@ -345,11 +345,11 @@ Item {
         anchors.fill: parent
         active: options.confirmingDelete
         sourceComponent: ConfirmationDialog {
-            caption: "Apagar " + options.game.name + "?"
-            subtitle: "Os dados salvos serão mantidos."
+            caption: qsTr("Delete ") + options.game.name + "?"
+            subtitle: qsTr("Saved data will be kept.")
             image: options.game.icon ?? ""
             imageColor: options.game.colorValue ?? Theme.lightPanel
-            okText: "Apagar"
+            okText: qsTr("Delete")
             onOk: { options.confirmingDelete = false; options.deleting = true; Library.uninstall(options.game.id, options.details.package) }
             onCancel: options.confirmingDelete = false
         }

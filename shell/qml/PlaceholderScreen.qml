@@ -27,9 +27,9 @@ Item {
     Rectangle { x: 28; y: 76; width: parent.width - 56; height: 1; color: Theme.line }
     Text {
         anchors.centerIn: parent
-        text: "Esta tela chega numa próxima fase."
+        text: qsTr("This screen arrives in a later phase.")
         color: Theme.secondaryText
         font.pixelSize: 20
     }
-    Footer { hints: [{ btn: "B", caption: "Voltar" }] }
+    Footer { hints: [{ btn: "B", caption: qsTr("Back") }] }
 }

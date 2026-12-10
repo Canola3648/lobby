@@ -6,8 +6,8 @@ import Lobby.Shell
 Column {
     id: sectionItem
     property var view
-    readonly property string connection: SystemState.network === SystemState.Cable ? "Conexão por cabo"
-                                    : SystemState.network === SystemState.Wifi ? "Conexão por rede Wi-Fi" : "Sem conexão"
+    readonly property string connection: SystemState.network === SystemState.Cable ? qsTr("Wired connection")
+                                    : SystemState.network === SystemState.Wifi ? qsTr("Wi-Fi connection") : qsTr("Not connected")
     property string chosenNetwork: ""
 
     function signalIcon(sig) {
@@ -18,18 +18,18 @@ Column {
     function chooseNetwork(r) {
         if (Networks.connecting) return
         if (r.connected) {
-            view.choose(r.ssid, ["Desconectar", "Esquecer esta rede"], -1, (i) => {
+            view.choose(r.ssid, [qsTr("Disconnect"), qsTr("Forget this network")], -1, (i) => {
                 if (i === 0) Networks.disconnectFrom()
-                else view.confirm("Esquecer a rede " + r.ssid + "?", "Esquecer", () => Networks.forget(r.ssid))
+                else view.confirm(qsTr("Forget the network ") + r.ssid + "?", qsTr("Forget"), () => Networks.forget(r.ssid))
             })
         } else if (r.saved) {
             const near = r.inRange !== false
-            view.choose(r.ssid, near ? ["Conectar a esta rede", "Esquecer esta rede"] : ["Esquecer esta rede"], -1, (i) => {
+            view.choose(r.ssid, near ? [qsTr("Connect to this network"), qsTr("Forget this network")] : [qsTr("Forget this network")], -1, (i) => {
                 if (near && i === 0) Networks.connectTo(r.ssid, "")
-                else view.confirm("Esquecer a rede " + r.ssid + "?", "Esquecer", () => Networks.forget(r.ssid))
-            }, near ? "" : "Esta rede não está ao alcance agora.")
+                else view.confirm(qsTr("Forget the network ") + r.ssid + "?", qsTr("Forget"), () => Networks.forget(r.ssid))
+            }, near ? "" : qsTr("This network is out of range right now."))
         } else if (!r.supported) {
-            view.notify("Redes " + r.security + " ainda não são suportadas pelo Lobby.")
+            view.notify(qsTr("%1 networks are not supported by Lobby yet.").arg(r.security))
         } else if (!r.secured) {
             Networks.connectTo(r.ssid, "")
         } else {
@@ -47,19 +47,19 @@ Column {
         visible: false
         password: true
         max: 63
-        question: sectionItem.chosenNetwork + "\nInsira a senha."
+        question: sectionItem.chosenNetwork + qsTr("\nEnter the password.")
         onEdited: if (caption !== "") { Networks.connectTo(sectionItem.chosenNetwork, caption); caption = "" }
     }
 
     SettingRow {
         objectName: "row_internetSettings"
-        label: "Configurações de internet"
+        label: qsTr("Internet settings")
         onConfirmed: { Networks.search(); sectionItem.view.openSubscreen(label, wifi) }
     }
     SettingRow {
         objectName: "row_test"
-        label: "Testar conexão"
-        onConfirmed: { ConnectionTest.launch(); sectionItem.view.openSubscreen("Teste de conexão", test) }
+        label: qsTr("Test connection")
+        onConfirmed: { ConnectionTest.launch(); sectionItem.view.openSubscreen(qsTr("Connection test"), test) }
     }
     Connections {
         target: Networks
@@ -81,24 +81,24 @@ Column {
                 objectName: "info_connection"
                 title: true
                 shaded: true
-                label: "Estado da conexão"
+                label: qsTr("Connection status")
                 value: sectionItem.connection
             }
             Column {
                 x: 40; width: parent.width - 40
                 readonly property bool wifi: SystemState.network === SystemState.Wifi
                 readonly property var savedData: [
-                    { r: "Endereço MAC", v: Internet.macAddress },
-                    { r: "Rede sem fio", v: wifi ? SystemState.networkName : "" },
-                    { r: "Segurança", v: wifi ? Networks.currentSecurity : "" },
-                    { r: "Banda de frequência", v: wifi ? (Networks.wifiDetails.bandOf ?? "") : "" },
-                    { r: "Canal", v: wifi && Networks.wifiDetails.channel ? String(Networks.wifiDetails.channel) : "" },
-                    { r: "Intensidade do sinal", v: wifi && Networks.wifiDetails.sig !== undefined ? "sig" : "" },
-                    { r: "Endereço IP", v: Internet.ipAddress },
-                    { r: "Máscara de sub-rede", v: Internet.mask },
+                    { r: qsTr("MAC address"), v: Internet.macAddress },
+                    { r: qsTr("Wireless network"), v: wifi ? SystemState.networkName : "" },
+                    { r: qsTr("Security"), v: wifi ? (Networks.currentSecurity === "Open" ? qsTr("Unsecured") : Networks.currentSecurity) : "" },
+                    { r: qsTr("Frequency band"), v: wifi ? (Networks.wifiDetails.bandOf ?? "") : "" },
+                    { r: qsTr("Channel"), v: wifi && Networks.wifiDetails.channel ? String(Networks.wifiDetails.channel) : "" },
+                    { r: qsTr("Signal strength"), v: wifi && Networks.wifiDetails.sig !== undefined ? "sig" : "" },
+                    { r: qsTr("IP address"), v: Internet.ipAddress },
+                    { r: qsTr("Subnet mask"), v: Internet.mask },
                     { r: "Gateway", v: Internet.gateway },
-                    { r: "DNS primário", v: Internet.primaryDns },
-                    { r: "DNS secundário", v: Internet.secondaryDns }
+                    { r: qsTr("Primary DNS"), v: Internet.primaryDns },
+                    { r: qsTr("Secondary DNS"), v: Internet.secondaryDns }
                 ].filter(d => d.v !== "")
                 Repeater {
                     model: parent.savedData
@@ -137,7 +137,7 @@ Column {
             objectName: item.cable ? "network_cable" : "network_" + item.network.ssid
             width: parent.width - 64
             rowStyle: "subscreen"
-            label: item.cable ? "Conexão por cabo" : item.network.ssid
+            label: item.cable ? qsTr("Wired connection") : item.network.ssid
             isEnabled: !Networks.connecting
             onConfirmed: item.chosen()
             Row {
@@ -180,8 +180,8 @@ Column {
         Column {
             id: wifiList
             readonly property var hints: Networks.wifiAvailable
-                ? [{ btn: "Y", caption: "Atualizar" }, { btn: "B", caption: "Voltar" }, { btn: "A", caption: "OK" }]
-                : [{ btn: "B", caption: "Voltar" }, { btn: "A", caption: "OK" }]
+                ? [{ btn: "Y", caption: qsTr("Update") }, { btn: "B", caption: qsTr("Back") }, { btn: "A", caption: "OK" }]
+                : [{ btn: "B", caption: qsTr("Back") }, { btn: "A", caption: "OK" }]
             function trigger(action) {
                 if (action !== Input.ActionY || !Networks.wifiAvailable) return false
                 Networks.search()
@@ -192,17 +192,17 @@ Column {
             Message {
                 visible: !Networks.wifiAvailable || !Networks.wifiEnabled
                 caption: !Networks.wifiAvailable
-                       ? "Nenhuma placa Wi-Fi foi encontrada. A conexão por cabo é configurada sozinha ao ligar o cabo."
-                       : "O Wi-Fi está desligado (modo avião)."
+                       ? qsTr("No Wi-Fi card was found. The wired connection sets itself up when you plug in the cable.")
+                       : qsTr("Wi-Fi is off (airplane mode).")
             }
             SettingRow {
                 visible: Networks.wifiAvailable && !Networks.wifiEnabled
                 width: parent.width - 64
                 rowStyle: "subscreen"
-                label: "Ligar o Wi-Fi"
+                label: qsTr("Turn on Wi-Fi")
                 onConfirmed: Networks.enableWifi(true)
             }
-            GroupTitle { caption: "Redes registradas" }
+            GroupTitle { caption: qsTr("Saved networks") }
             Repeater {
                 model: Networks.wifiEnabled ? Networks.savedNetworks : []
                 NetworkRow {
@@ -214,11 +214,11 @@ Column {
             NetworkRow {
                 cable: true
                 onChosen: sectionItem.view.notify(SystemState.network === SystemState.Cable
-                    ? "Conectado por cabo. A conexão por cabo é configurada sozinha."
-                    : "Nenhum cabo de rede conectado. Ao ligar o cabo, a conexão é configurada sozinha.")
+                    ? qsTr("Connected by cable. The wired connection sets itself up.")
+                    : qsTr("No network cable connected. When you plug in the cable, the connection sets itself up."))
             }
             Item { width: 1; height: 18; visible: Networks.wifiAvailable && Networks.wifiEnabled }
-            GroupTitle { visible: Networks.wifiAvailable && Networks.wifiEnabled; caption: "Redes encontradas" }
+            GroupTitle { visible: Networks.wifiAvailable && Networks.wifiEnabled; caption: qsTr("Networks found") }
             Repeater {
                 model: wifiList.found
                 NetworkRow {
@@ -231,7 +231,7 @@ Column {
                 visible: Networks.wifiAvailable && Networks.wifiEnabled && wifiList.found.length === 0
                 x: 18; height: 56
                 verticalAlignment: Text.AlignVCenter
-                text: "Procurando redes..."
+                text: qsTr("Searching for networks...")
                 color: Theme.secondaryText
                 font.pixelSize: 17
             }
@@ -242,15 +242,15 @@ Column {
     Component {
         id: test
         Column {
-            readonly property var hints: [{ btn: "B", caption: "Voltar" }]
+            readonly property var hints: [{ btn: "B", caption: qsTr("Back") }]
             Component.onDestruction: ConnectionTest.cancel()
             Item { width: 1; height: 36 }
             Text {
                 objectName: "testState"
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
-                text: ConnectionTest.done ? "O teste de conexão foi concluído."
-                                             : "Testando a conexão...\nAguarde."
+                text: ConnectionTest.done ? qsTr("The connection test is complete.")
+                                             : qsTr("Testing the connection...\nPlease wait.")
                 color: ConnectionTest.done ? Theme.accent : Theme.text
                 font.pixelSize: 24
                 lineHeight: 1.2
@@ -260,13 +260,13 @@ Column {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: 700
                 readonly property var tableRows: [
-                    { r: "Rede", v: SystemState.network === SystemState.Wifi ? SystemState.networkName
-                                  : SystemState.network === SystemState.Cable ? "Conexão por cabo" : "-" },
-                    { r: "Conexão com a internet", v: ConnectionTest.connection },
-                    { r: "Endereço IP global", v: ConnectionTest.ipGlobal },
-                    { r: "Tipo de NAT", v: ConnectionTest.natType },
-                    { r: "Velocidade de download", v: ConnectionTest.download },
-                    { r: "Velocidade de envio", v: ConnectionTest.upload }
+                    { r: qsTr("Network"), v: SystemState.network === SystemState.Wifi ? SystemState.networkName
+                                  : SystemState.network === SystemState.Cable ? qsTr("Wired connection") : "-" },
+                    { r: qsTr("Internet connection"), v: ConnectionTest.connection },
+                    { r: qsTr("Global IP address"), v: ConnectionTest.ipGlobal },
+                    { r: qsTr("NAT type"), v: ConnectionTest.natType },
+                    { r: qsTr("Download speed"), v: ConnectionTest.download },
+                    { r: qsTr("Upload speed"), v: ConnectionTest.upload }
                 ]
                 Repeater {
                     model: parent.tableRows
@@ -285,7 +285,7 @@ Column {
             Text {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
-                text: "Downloads em andamento podem deixar o resultado mais lento."
+                text: qsTr("Downloads in progress may make the result slower.")
                 color: Theme.secondaryText
                 font.pixelSize: 16
             }

@@ -1,4 +1,5 @@
 #include "accounts.h"
+#include "i18n.h"
 
 #include <QJSEngine>
 #include <QSocketNotifier>
@@ -61,7 +62,7 @@ void Accounts::changePassword(const QString &current, const QString &newOne)
 void Accounts::run(const QString &operation, const QStringList &command, const QStringList &passwords)
 {
     if (m_pid > 0) {
-        emit ended(operation, false, QStringLiteral("Aguarde a operação anterior terminar."));
+        emit ended(operation, false, trUi("Wait for the previous operation to finish."));
         return;
     }
     m_operation = operation;
@@ -80,7 +81,7 @@ void Accounts::run(const QString &operation, const QStringList &command, const Q
     int master = -1;
     const pid_t pid = forkpty(&master, nullptr, nullptr, nullptr);
     if (pid < 0) {
-        emit ended(operation, false, QStringLiteral("Não foi possível iniciar a operação."));
+        emit ended(operation, false, trUi("Could not start the operation."));
         return;
     }
     if (pid == 0) {
@@ -158,17 +159,17 @@ QString Accounts::translateError() const
     const QString s = QString::fromLocal8Bit(m_output).toLower();
     if (m_operation == QLatin1String("admin")) {
         if (s.contains(QLatin1String("authentication failure")) || s.contains(QLatin1String("incorrect")))
-            return QStringLiteral("Senha do root incorreta.");
-        return QStringLiteral("Não foi possível tornar o usuário administrador.");
+            return trUi("Incorrect root password.");
+        return trUi("Could not make the user an administrator.");
     }
     if (s.contains(QLatin1String("bad password")) || s.contains(QLatin1String("too short"))
         || s.contains(QLatin1String("too simple")) || s.contains(QLatin1String("similar"))
         || s.contains(QLatin1String("palindrome")) || s.contains(QLatin1String("same as the old")))
-        return QStringLiteral("A nova senha foi recusada: muito curta, simples ou parecida com a atual.");
+        return trUi("The new password was rejected: too short, too simple or too similar to the current one.");
     if (s.contains(QLatin1String("authentication token manipulation")) || s.contains(QLatin1String("authentication failure"))
         || s.contains(QLatin1String("incorrect")))
-        return QStringLiteral("Senha atual incorreta.");
+        return trUi("Incorrect current password.");
     if (m_noReply)
-        return QStringLiteral("A nova senha foi recusada.");
-    return QStringLiteral("Não foi possível trocar a senha.");
+        return trUi("The new password was rejected.");
+    return trUi("Could not change the password.");
 }

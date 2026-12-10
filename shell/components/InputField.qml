@@ -11,7 +11,7 @@ FocusableArea {
     property int max: 32
     property string placeholder: ""
     // Frase no topo do teclado virtual.
-    property string question: password ? "Insira a senha." : "Insira o texto."
+    property string question: password ? qsTr("Enter the password.") : qsTr("Enter the text.")
     property int fontSize: 18
     readonly property bool editing: input.activeFocus
 

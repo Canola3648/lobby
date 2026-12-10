@@ -5,8 +5,8 @@ Column {
     property var view
     YesNoRow {
         objectName: "row_sleepLock"
-        label: "Bloquear no modo repouso"
+        label: qsTr("Lock in sleep mode")
         key: "lock/onSleep"
-        note: "Bloqueia a tela para que seja necessário apertar três vezes o mesmo botão para sair do modo repouso."
+        note: qsTr("Locks the screen so you have to press the same button three times to leave sleep mode.")
     }
 }

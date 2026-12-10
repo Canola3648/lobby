@@ -1,4 +1,5 @@
 #include "networks.h"
+#include "i18n.h"
 
 #include <QDBusArgument>
 #include <QDBusConnection>
@@ -79,14 +80,14 @@ QString reasonText(uint reason)
 {
     switch (reason) {
     case 9: // NO_SECRETS
-        return QStringLiteral("Senha incorreta ou não informada.");
+        return trUi("Wrong or missing password.");
     case 5: // CONNECT_TIMEOUT
     case 6: // SERVICE_START_TIMEOUT
-        return QStringLiteral("A rede demorou demais para responder.");
+        return trUi("The network took too long to respond.");
     case 10: // LOGIN_FAILED
-        return QStringLiteral("A rede recusou o acesso.");
+        return trUi("The network refused access.");
     default:
-        return QStringLiteral("Não foi possível conectar à rede.");
+        return trUi("Could not connect to the network.");
     }
 }
 } // namespace
@@ -135,7 +136,7 @@ QString Networks::describeSecurity(uint flags, uint wpa, uint rsn, bool *support
     else if (flags & 0x1)
         caption = QStringLiteral("WEP");
     else
-        caption = QStringLiteral("Aberta");
+        caption = QStringLiteral("Open");
     if (supported)
         *supported = ok;
     return caption;
@@ -223,7 +224,7 @@ void Networks::refresh()
             byName[ssid] = { { QStringLiteral("ssid"), ssid },
                               { QStringLiteral("sig"), sig },
                               { QStringLiteral("security"), seg },
-                              { QStringLiteral("secured"), seg != QLatin1String("Aberta") },
+                              { QStringLiteral("secured"), seg != QLatin1String("Open") },
                               { QStringLiteral("connected"), connected || byName.value(ssid).value(QStringLiteral("connected")).toBool() },
                               { QStringLiteral("saved"), saved.contains(rawSsid) },
                               { QStringLiteral("supported"), supported } };
@@ -252,7 +253,7 @@ void Networks::refresh()
                 continue;
             savedNetworks.append(QVariantMap { { QStringLiteral("ssid"), ssid },
                                              { QStringLiteral("sig"), 0 },
-                                             { QStringLiteral("security"), secured ? QStringLiteral("WPA2-PSK") : QStringLiteral("Aberta") },
+                                             { QStringLiteral("security"), secured ? QStringLiteral("WPA2-PSK") : QStringLiteral("Open") },
                                              { QStringLiteral("secured"), secured },
                                              { QStringLiteral("connected"), false },
                                              { QStringLiteral("saved"), true },
@@ -309,7 +310,7 @@ void Networks::connectTo(const QString &ssid, const QString &password)
         else if (seg == QLatin1String("WEP"))
             cfg[QStringLiteral("802-11-wireless-security")] = { { QStringLiteral("key-mgmt"), QStringLiteral("none") }, { QStringLiteral("wep-key0"), password },
                                                                 { QStringLiteral("wep-key-type"), 1u } };
-        else if (seg != QLatin1String("Aberta") && seg != QLatin1String("OWE"))
+        else if (seg != QLatin1String("Open") && seg != QLatin1String("OWE"))
             cfg[QStringLiteral("802-11-wireless-security")] = { { QStringLiteral("key-mgmt"), QStringLiteral("wpa-psk") }, { QStringLiteral("psk"), password } };
         pendingCall = systemBus().asyncCall(message(root, service, QStringLiteral("AddAndActivateConnection"),
                                                   { QVariant::fromValue(cfg), QVariant::fromValue(QDBusObjectPath(m_device)),
@@ -323,7 +324,7 @@ void Networks::connectTo(const QString &ssid, const QString &password)
         w->deleteLater();
         const QDBusMessage r = w->reply();
         if (r.type() == QDBusMessage::ErrorMessage) {
-            finishConnection(false, QStringLiteral("Não foi possível conectar à rede.\n") + r.errorMessage());
+            finishConnection(false, trUi("Could not connect to the network.\n") + r.errorMessage());
             return;
         }
         // ActivateConnection → o; AddAndActivateConnection → (o, o).
@@ -336,7 +337,7 @@ void Networks::connectTo(const QString &ssid, const QString &password)
             activationState(currentState, 0);
         QTimer::singleShot(45000, this, [this, path = m_activation]() {
             if (m_connecting && m_activation == path)
-                finishConnection(false, QStringLiteral("A rede demorou demais para responder."));
+                finishConnection(false, trUi("The network took too long to respond."));
         });
     });
 }
@@ -347,7 +348,7 @@ void Networks::activationState(uint currentState, uint reason)
     if (!m_connecting)
         return;
     if (currentState == 2)
-        finishConnection(true, QStringLiteral("Conectado a %1.").arg(m_ssidConnecting));
+        finishConnection(true, trUi("Connected to %1.").arg(m_ssidConnecting));
     else if (currentState >= 3)
         finishConnection(false, reasonText(reason));
 }

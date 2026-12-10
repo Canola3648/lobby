@@ -4,6 +4,6 @@ import Lobby.Shell
 
 SettingRow {
     property string key: ""
-    value: Settings.value(key, Settings.revision) ? "Sim" : "Não"
+    value: Settings.value(key, Settings.revision) ? qsTr("Yes") : qsTr("No")
     onConfirmed: Settings.set(key, !Settings.value(key))
 }

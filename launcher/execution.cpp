@@ -1,4 +1,5 @@
 #include "execution.h"
+#include "i18n.h"
 #include "library.h"
 
 #include <QCoreApplication>
@@ -209,7 +210,7 @@ void Execution::startXwayland()
     // Rootful em tela cheia: o jogo X11 fica dentro de uma janela Wayland só.
     args << QStringLiteral("-fullscreen") << QStringLiteral("-noreset") << QStringLiteral("-nolock");
     m_xwayland->start(QStandardPaths::findExecutable(QStringLiteral("Xwayland")), args);
-    qCInfo(logExec) << "cliente X11 conectou: Xwayland em" << args.first();
+    qCInfo(logExec) << "X11 client connected: Xwayland on" << args.first();
 }
 
 void Execution::endXwayland()
@@ -263,7 +264,7 @@ bool Execution::startBrowser(const QString &address)
 {
     const QString program = browserProgram();
     if (program.isEmpty()) {
-        emit failed(QStringLiteral("O navegador não está instalado (pacote lblaunch-browser)."));
+        emit failed(trUi("The browser is not installed (package lblaunch-browser)."));
         return false;
     }
     QStringList cmd{ program };
@@ -302,7 +303,7 @@ void Execution::openProcess(int display)
     const QString name = m_name;
     connect(m_process, &QProcess::errorOccurred, this, [this, name](QProcess::ProcessError e) {
         if (e == QProcess::FailedToStart) {
-            emit failed(QStringLiteral("Não foi possível abrir %1.").arg(name));
+            emit failed(trUi("Could not open %1.").arg(name));
             clearAll();
         }
     });

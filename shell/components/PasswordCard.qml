@@ -10,12 +10,12 @@ Rectangle {
     anchors.fill: parent
     color: Theme.veil
 
-    property string title: "Senha do administrador"
+    property string title: qsTr("Administrator password")
     property string message: ""
     property string instruction: ""
-    property string question: "Insira a senha do administrador."
-    property string cancelText: "Cancelar"
-    property string errorText: "Senha incorreta. Tente de novo."
+    property string question: qsTr("Enter the administrator password.")
+    property string cancelText: qsTr("Cancel")
+    property string errorText: qsTr("Incorrect password. Try again.")
     property bool checking: false
     signal sent(string password)
     signal cancelled()
@@ -140,7 +140,7 @@ Rectangle {
                 Button {
                     objectName: "passwordOkButton"
                     width: parent.width / 2
-                    caption: passwordCard.checking ? "Conferindo..." : "OK"
+                    caption: passwordCard.checking ? qsTr("Checking...") : "OK"
                     bold: true
                     isEnabled: field.caption !== "" && !passwordCard.checking
                     onConfirmed: passwordCard.send()

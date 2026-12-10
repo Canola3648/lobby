@@ -1,4 +1,5 @@
 #include "remotekeyboard.h"
+#include "i18n.h"
 
 #include <QDBusConnection>
 #include <QJSEngine>
@@ -35,7 +36,7 @@ QString RemoteKeyboard::RequestText(const QString &question, const QString &capt
     if (!calledFromDBus())
         return {};
     if (m_asking) {
-        sendErrorReply(QStringLiteral("org.lblaunch.Keyboard.Busy"), QStringLiteral("O teclado já está aberto."));
+        sendErrorReply(QStringLiteral("org.lblaunch.Keyboard.Busy"), trUi("The keyboard is already open."));
         return {};
     }
     setDelayedReply(true);

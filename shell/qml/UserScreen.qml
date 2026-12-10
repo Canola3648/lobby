@@ -6,18 +6,18 @@ import Lobby.Shell
 
 SettingsScreen {
     objectName: "userScreen"
-    title: "Página de " + User.nickname
+    title: qsTr("Page of ") + User.nickname
     withAvatar: true
     prefix: "profile/Profile"
     sections: [
-        { id: "profile", name: "Perfil" },
-        { id: "friends", name: "Lista de amigos" },
-        { id: "conversations", name: "Conversas" },
-        { id: "popular", name: "Populares" },
-        { id: "invites", name: "Convites para jogar online" },
-        { id: "suggestions", name: "Sugestões de amizade" },
-        { id: "addFriend", name: "Adicionar amigo" },
-        { id: "settings", name: "Configurações de usuário" }
+        { id: "profile", name: qsTr("Profile") },
+        { id: "friends", name: qsTr("Friend list") },
+        { id: "conversations", name: qsTr("Conversations") },
+        { id: "popular", name: qsTr("Popular") },
+        { id: "invites", name: qsTr("Invitations to play online") },
+        { id: "suggestions", name: qsTr("Friend suggestions") },
+        { id: "addFriend", name: qsTr("Add friend") },
+        { id: "settings", name: qsTr("User settings") }
     ]
     dividers: [0, 6]
 }

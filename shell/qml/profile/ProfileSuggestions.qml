@@ -3,5 +3,5 @@ import Lobby.Shell
 
 Message {
     property var view
-    caption: "Se você tiver amigos em outros aparelhos com o Lobby, eles aparecerão aqui como sugestões de amizade."
+    caption: qsTr("If you have friends on other devices with Lobby, they will show up here as friend suggestions.")
 }

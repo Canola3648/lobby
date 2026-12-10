@@ -1,4 +1,5 @@
 #include "systemstate.h"
+#include "i18n.h"
 
 #include <QDBusConnection>
 #include <QDBusInterface>
@@ -142,9 +143,9 @@ void SystemState::updateNetwork()
     QString name, interface;
     const int wifiNm = m_useDBus ? wifiFromNetworkManager(&sig, &cableNm, &name) : -1;
     if (cableNm)
-        setNetwork(Cable, 0, name.isEmpty() ? QStringLiteral("Cabo") : name);
+        setNetwork(Cable, 0, name.isEmpty() ? trUi("Cable") : name);
     else if (cableConnectedFromSys(&interface))
-        setNetwork(Cable, 0, QStringLiteral("Cabo (%1)").arg(interface));
+        setNetwork(Cable, 0, trUi("Cable (%1)").arg(interface));
     else if (wifiNm == 1)
         setNetwork(Wifi, sig, name);
     else if (wifiNm == -1 && wifiConnectedFromSys())
@@ -254,8 +255,8 @@ void SystemState::power(const QString &method)
         QDBusPendingReply<> r = *w;
         if (r.isError()) {
             qWarning() << "logind" << method << r.error().message();
-            emit powerFailed(method == QLatin1String("Reboot") ? QStringLiteral("Não foi possível reiniciar o computador.")
-                                                                 : QStringLiteral("Não foi possível desligar o computador."));
+            emit powerFailed(method == QLatin1String("Reboot") ? trUi("Could not restart the computer.")
+                                                                 : trUi("Could not power off the computer."));
         }
     });
 }

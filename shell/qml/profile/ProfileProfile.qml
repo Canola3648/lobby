@@ -7,10 +7,10 @@ Column {
     property var view
 
     function totalDuration(s) {
-        if (s < 60) return "Jogou por menos de 1 minuto."
-        if (s < 3600) { const m = Math.floor(s / 60); return "Jogou por " + m + (m === 1 ? " minuto." : " minutos.") }
+        if (s < 60) return qsTr("Played for less than 1 minute.")
+        if (s < 3600) { const m = Math.floor(s / 60); return qsTr("Played for ") + m + (m === 1 ? qsTr(" minute.") : qsTr(" minutes.")) }
         const h = Math.floor(s / 3600)
-        return "Jogou por pelo menos " + h + (h === 1 ? " hora." : " horas.")
+        return qsTr("Played for at least ") + h + (h === 1 ? qsTr(" hour.") : qsTr(" hours."))
     }
 
     Item {
@@ -19,7 +19,7 @@ Column {
             id: icon
             objectName: "editIcon"
             width: 170; height: 170
-            onConfirmed: sectionItem.view.openSubscreen("Editar ícone", editIcon)
+            onConfirmed: sectionItem.view.openSubscreen(qsTr("Edit icon"), editIcon)
             Avatar { size: 170; round: false }
             Rectangle {
                 anchors.fill: parent
@@ -40,7 +40,7 @@ Column {
                 id: nickname
                 objectName: "editNickname"
                 width: parent.width; height: 64
-                onConfirmed: sectionItem.view.openSubscreen("Apelido", editNickname)
+                onConfirmed: sectionItem.view.openSubscreen(qsTr("Nickname"), editNickname)
                 Rectangle {
                     anchors.fill: parent
                     color: Theme.selected
@@ -90,13 +90,13 @@ Column {
                 objectName: "userId"
                 x: 18; topPadding: 14
                 textFormat: Text.StyledText
-                text: "ID do usuário: <font size=\"4\" color=\"" + Theme.text + "\">" + User.userId + "</font>"
+                text: qsTr("User ID: <font size=\"4\" color=\"") + Theme.text + "\">" + User.userId + "</font>"
                 color: Theme.softText
                 font.pixelSize: 15
             }
         }
     }
-    GroupTitle { caption: "Histórico de jogo" }
+    GroupTitle { caption: qsTr("Play history") }
     Repeater {
         id: history
         model: Library.history(Library.historyRevision)
@@ -127,7 +127,7 @@ Column {
         objectName: "noHistory"
         visible: history.count === 0
         topPadding: 16
-        text: "Nenhum histórico de jogo."
+        text: qsTr("No play history.")
         color: Theme.secondaryText
         font.pixelSize: 15
     }

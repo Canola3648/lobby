@@ -1,4 +1,5 @@
 #include "system.h"
+#include "i18n.h"
 #include "systemstate.h"
 
 #include <QDBusConnection>
@@ -38,10 +39,10 @@ QString errorText(const QDBusMessage &r)
     const QString n = r.errorName();
     if (n.contains(QLatin1String("AccessDenied")) || n.contains(QLatin1String("NotAuthorized"))
         || n.contains(QLatin1String("InteractiveAuthorizationRequired")))
-        return QStringLiteral("A mudança não foi autorizada.");
+        return trUi("The change was not authorized.");
     if (n.contains(QLatin1String("NoReply")))
-        return QStringLiteral("O sistema demorou demais para responder.");
-    return QStringLiteral("Não foi possível aplicar a mudança.\n") + r.errorMessage();
+        return trUi("The system took too long to respond.");
+    return trUi("Could not apply the change.\n") + r.errorMessage();
 }
 } // namespace
 
@@ -131,25 +132,25 @@ void System::call(const QDBusMessage &msg, const QString &success, std::function
 
 void System::setTimezone(const QString &timezone)
 {
-    call(method(QStringLiteral("timedate"), QStringLiteral("SetTimezone"), { timezone, true }), QStringLiteral("Fuso horário alterado."));
+    call(method(QStringLiteral("timedate"), QStringLiteral("SetTimezone"), { timezone, true }), trUi("Time zone changed."));
 }
 
 void System::setAutomaticTime(bool automatic)
 {
     call(method(QStringLiteral("timedate"), QStringLiteral("SetNTP"), { automatic, true }),
-           automatic ? QStringLiteral("A data e a hora serão acertadas pela internet.") : QStringLiteral("Hora automática desligada."));
+           automatic ? trUi("The date and time will be set from the internet.") : trUi("Automatic time turned off."));
 }
 
 void System::setDateTime(int year, int month, int day, int time, int minute)
 {
     const QDateTime when(QDate(year, month, day), QTime(time, minute), QTimeZone::systemTimeZone());
     if (!when.isValid()) {
-        emit done(false, QStringLiteral("Data inválida."));
+        emit done(false, trUi("Invalid date."));
         return;
     }
     const qint64 usec = when.toMSecsSinceEpoch() * 1000;
     auto set = [this, usec]() {
-        call(method(QStringLiteral("timedate"), QStringLiteral("SetTime"), { usec, false, true }), QStringLiteral("Data e hora alteradas."));
+        call(method(QStringLiteral("timedate"), QStringLiteral("SetTime"), { usec, false, true }), trUi("Date and time changed."));
     };
     if (m_ntp) // com NTP ligado, o timedated recusa SetTime
         call(method(QStringLiteral("timedate"), QStringLiteral("SetNTP"), { false, true }), QString(), set);
@@ -160,12 +161,12 @@ void System::setDateTime(int year, int month, int day, int time, int minute)
 void System::setNickname(const QString &nickname)
 {
     call(method(QStringLiteral("hostname"), QStringLiteral("SetPrettyHostname"), { nickname.trimmed(), true }),
-           QStringLiteral("Apelido do aparelho alterado."));
+           trUi("Device nickname changed."));
 }
 
 void System::setKeyboard(const QString &layout)
 {
     // layout, modelo, variante, opções, converter para o console, interativo.
     call(method(QStringLiteral("locale"), QStringLiteral("SetX11Keyboard"), { layout, QString(), QString(), QString(), true, true }),
-           QStringLiteral("Layout do teclado alterado. Vale a partir da próxima vez que o Lobby abrir."));
+           trUi("Keyboard layout changed. It takes effect the next time Lobby starts."));
 }

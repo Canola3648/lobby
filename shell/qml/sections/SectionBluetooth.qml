@@ -7,10 +7,10 @@ Column {
     readonly property var pairedDevices: Bluetooth.devices.filter(d => d.paired && d.type === "audio")
 
     function actions(d) {
-        const options = [d.connected ? "Desconectar" : "Conectar", "Esquecer este dispositivo"]
+        const options = [d.connected ? qsTr("Disconnect") : qsTr("Connect"), qsTr("Forget this device")]
         view.choose(d.name, options, -1, (i) => {
             if (i === 0) d.connected ? Bluetooth.disconnectFrom(d.path) : Bluetooth.connectTo(d.path)
-            else view.confirm("Esquecer " + d.name + "?\nPara usar de novo, será preciso parear outra vez.", "Esquecer",
+            else view.confirm(qsTr("Forget ") + d.name + qsTr("?\nTo use it again, you will have to pair it again."), qsTr("Forget"),
                                 () => Bluetooth.forget(d.path))
         })
     }
@@ -21,27 +21,27 @@ Column {
 
     Message {
         visible: !Bluetooth.isAvailable
-        caption: "Nenhum adaptador Bluetooth foi encontrado neste aparelho."
+        caption: qsTr("No Bluetooth adapter was found on this device.")
     }
     SettingRow {
         visible: Bluetooth.isAvailable
         label: "Bluetooth"
-        value: Bluetooth.isOn ? "Sim" : "Não"
+        value: Bluetooth.isOn ? qsTr("Yes") : qsTr("No")
         onConfirmed: Bluetooth.turnOn(!Bluetooth.isOn)
     }
     SettingRow {
         visible: Bluetooth.isAvailable
-        label: "Sincronizar dispositivo"
-        note: "Coloque o fone ou a caixa de som no modo de pareamento. É possível usar o áudio Bluetooth junto com controles sem fio. Microfones Bluetooth não são suportados."
-        onConfirmed: { Bluetooth.search(); sectionItem.view.openSubscreen("Sincronizar dispositivo", searchPage) }
+        label: qsTr("Pair device")
+        note: qsTr("Put the headphones or speaker in pairing mode. Bluetooth audio can be used together with wireless controllers. Bluetooth microphones are not supported.")
+        onConfirmed: { Bluetooth.search(); sectionItem.view.openSubscreen(qsTr("Pair device"), searchPage) }
     }
-    GroupTitle { visible: Bluetooth.isAvailable && sectionItem.pairedDevices.length > 0; caption: "Dispositivos pareados" }
+    GroupTitle { visible: Bluetooth.isAvailable && sectionItem.pairedDevices.length > 0; caption: qsTr("Paired devices") }
     Repeater {
         model: Bluetooth.isAvailable ? sectionItem.pairedDevices : []
         SettingRow {
             required property var modelData
             label: modelData.name
-            value: Bluetooth.busy ? "..." : modelData.connected ? "Conectado" : ""
+            value: Bluetooth.busy ? "..." : modelData.connected ? qsTr("Connected") : ""
             onConfirmed: sectionItem.actions(modelData)
         }
     }
@@ -59,7 +59,7 @@ Column {
                 width: parent.width; height: 44
                 leftPadding: 18
                 verticalAlignment: Text.AlignVCenter
-                text: Bluetooth.busy ? "Conectando..." : Bluetooth.searching ? "Procurando dispositivos..." : "Busca encerrada."
+                text: Bluetooth.busy ? qsTr("Connecting...") : Bluetooth.searching ? qsTr("Searching for devices...") : qsTr("Search finished.")
                 color: Theme.softText
                 font.pixelSize: 16
             }
@@ -75,7 +75,7 @@ Column {
             }
             SettingRow {
                 rowStyle: "subscreen"
-                label: "Procurar de novo"
+                label: qsTr("Search again")
                 visible: !Bluetooth.searching
                 onConfirmed: Bluetooth.search()
             }

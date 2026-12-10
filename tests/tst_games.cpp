@@ -48,8 +48,8 @@ private slots:
 
     void clearCommand()
     {
-        QCOMPARE(Library::clearCommand(QStringLiteral("\"/opt/meu jogo/run\" -x %f %%")),
-                 QStringList({ QStringLiteral("/opt/meu jogo/run"), QStringLiteral("-x"), QStringLiteral("%") }));
+        QCOMPARE(Library::clearCommand(QStringLiteral("\"/opt/my game/run\" -x %f %%")),
+                 QStringList({ QStringLiteral("/opt/my game/run"), QStringLiteral("-x"), QStringLiteral("%") }));
         QCOMPARE(Library::clearCommand(QStringLiteral("steam steam://rungameid/123")),
                  QStringList({ QStringLiteral("steam"), QStringLiteral("steam://rungameid/123") }));
     }
@@ -98,7 +98,7 @@ private slots:
         QVERIFY(ex.isRunning());
         QCOMPARE(ex.activeName(), QStringLiteral("Teste"));
         // Só um por vez.
-        QVERIFY(!ex.startCommand(QStringLiteral("other"), QStringLiteral("Outro"), { QStringLiteral("true") }));
+        QVERIFY(!ex.startCommand(QStringLiteral("other"), QStringLiteral("Other"), { QStringLiteral("true") }));
         QTest::qWait(200);
         QVERIFY(ex.gamePid(getpid()) == false);
         ex.close();
@@ -111,7 +111,7 @@ private slots:
     void xwaylandOnDemand()
     {
         if (QStandardPaths::findExecutable(QStringLiteral("Xwayland")).isEmpty())
-            QSKIP("Xwayland não instalado");
+            QSKIP("Xwayland not installed");
         Execution ex(nullptr);
         ex.setSocketWayland(QStringLiteral("wayland-inexistente-teste"));
         QVERIFY(ex.startCommand(QStringLiteral("t"), QStringLiteral("T"), { QStringLiteral("sleep"), QStringLiteral("30") }));

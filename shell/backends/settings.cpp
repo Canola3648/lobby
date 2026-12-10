@@ -1,4 +1,5 @@
 #include "settings.h"
+#include "i18n.h"
 
 #include <QDir>
 #include <QFile>
@@ -24,8 +25,8 @@ Settings::Settings(QObject *parent)
         { QStringLiteral("notifications/friends"), true },
         { QStringLiteral("notifications/online"), true },
         { QStringLiteral("notifications/sound"), true },
-        { QStringLiteral("profile/historyVisible"), QStringLiteral("Amigos") },
-        { QStringLiteral("profile/onlineVisible"), QStringLiteral("Todos os amigos") },
+        { QStringLiteral("profile/historyVisible"), trUi("Friends") },
+        { QStringLiteral("profile/onlineVisible"), trUi("All friends") },
         { QStringLiteral("profile/notifyRequests"), true },
         { QStringLiteral("profile/notifyOnline"), true },
         { QStringLiteral("profile/notifyInvites"), true },
@@ -88,7 +89,7 @@ QString Settings::version() const
 #ifdef LBLAUNCH_VERSION
     return QStringLiteral(LBLAUNCH_VERSION);
 #else
-    return QStringLiteral("desenvolvimento");
+    return QStringLiteral("development");
 #endif
 }
 

@@ -63,7 +63,7 @@ SdlControllers::SdlControllers(Input *input, QObject *parent)
     SDL_SetHint(SDL_HINT_NO_SIGNAL_HANDLERS, "1");
     SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
     if (SDL_Init(SDL_INIT_GAMECONTROLLER | SDL_INIT_EVENTS) != 0) {
-        qCWarning(lcControllers) << "SDL não iniciou, controles desativados:" << SDL_GetError();
+        qCWarning(lcControllers) << "SDL did not start, controllers disabled:" << SDL_GetError();
         return;
     }
     m_isStarted = true;
@@ -120,7 +120,7 @@ void SdlControllers::open(int idx)
 {
     SDL_GameController *c = SDL_GameControllerOpen(idx);
     if (!c) {
-        qCWarning(lcControllers) << "não abriu o controle" << idx << SDL_GetError();
+        qCWarning(lcControllers) << "could not open the controller" << idx << SDL_GetError();
         return;
     }
     const int instance = SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(c));
@@ -130,7 +130,7 @@ void SdlControllers::open(int idx)
     }
     m_controllers.insert(instance, Controller{c});
     const auto family = familyOf(c);
-    qCInfo(lcControllers) << "controle conectado:" << SDL_GameControllerName(c) << "família" << family;
+    qCInfo(lcControllers) << "controller connected:" << SDL_GameControllerName(c) << "family" << family;
     m_input->connectController(instance, family, QString::fromUtf8(SDL_GameControllerName(c)));
 }
 
@@ -141,7 +141,7 @@ void SdlControllers::close(int instance)
         return;
     SDL_GameControllerClose(it->pointer);
     m_controllers.erase(it);
-    qCInfo(lcControllers) << "controle desconectado:" << instance;
+    qCInfo(lcControllers) << "controller disconnected:" << instance;
     m_input->disconnectController(instance);
 }
 

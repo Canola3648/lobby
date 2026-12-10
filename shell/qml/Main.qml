@@ -34,7 +34,7 @@ Window {
             if (c.status === Component.Ready)
                 compositor = c.createObject(win, { win: win, layerItem: gameLayer })
             else
-                console.warn("Compositor dos jogos indisponível:", c.errorString())
+                console.warn("Games compositor unavailable:", c.errorString())
         }
     }
     property QtObject compositor: null
@@ -136,7 +136,7 @@ Window {
         Text {
             anchors.centerIn: parent
             visible: !win.compositor || win.compositor.currentSurface === null
-            text: Execution.isRunning ? "Abrindo " + Execution.activeName + "…" : ""
+            text: Execution.isRunning ? qsTr("Opening ") + Execution.activeName + "…" : ""
             color: "#EDEDF0"
             font.pixelSize: 28 * Math.min(win.width / Theme.referenceWidth, win.height / Theme.referenceHeight)
         }
@@ -174,7 +174,7 @@ Window {
     Connections {
         target: RemoteKeyboard
         function onCurrentRequest(question, caption, password) {
-            remoteField.question = question || "Insira o texto."
+            remoteField.question = question || qsTr("Enter the text.")
             remoteField.caption = caption
             remoteField.password = password
             Keyboard.open(remoteField)
@@ -259,8 +259,8 @@ Window {
     function closeGame() { askToClose(() => Execution.close()) }
     function askToClose(onConfirmAction) {
         const isActive = activeSoftware()
-        dialog = { caption: "Fechar o software em uso?", subtitle: "Os dados não salvos serão perdidos.",
-                    okText: "Fechar", image: isActive.icon, imageColor: isActive.colorValue,
+        dialog = { caption: qsTr("Close the software in use?"), subtitle: qsTr("Unsaved data will be lost."),
+                    okText: qsTr("Close"), image: isActive.icon, imageColor: isActive.colorValue,
                     onConfirmAction: onConfirmAction }
     }
     Timer {
@@ -304,8 +304,8 @@ Window {
             sourceComponent: PasswordCard {
                 id: polkitCard
                 message: PolkitAgent.message
-                instruction: PolkitAgent.user === "root" ? "Digite a senha do root."
-                                                           : "Digite a senha de " + PolkitAgent.user + "."
+                instruction: PolkitAgent.user === "root" ? qsTr("Type the root password.")
+                                                           : qsTr("Type the password for ") + PolkitAgent.user + "."
                 checking: PolkitAgent.checking
                 onSent: (password) => PolkitAgent.reply(password)
                 onCancelled: PolkitAgent.cancel()
@@ -515,12 +515,12 @@ Window {
     }
     Connections {
         target: Recording
-        function onSaved(file, thumbnail) { captureToast.show(thumbnail, "Vídeo dos últimos 30 segundos salvo em Vídeos.") }
+        function onSaved(file, thumbnail) { captureToast.show(thumbnail, qsTr("Video of the last 30 seconds saved to Videos.")) }
         function onFailed(message) { captureToast.show("", message) }
     }
     Connections {
         target: Captures
-        function onSaved(file) { captureToast.show(file, "Captura de tela salva em Imagens.") }
+        function onSaved(file) { captureToast.show(file, qsTr("Screenshot saved to Pictures.")) }
         function onFailed(message) { captureToast.show("", message) }
     }
     Connections {

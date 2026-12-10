@@ -12,7 +12,7 @@ Column {
     OfflineNotice { visible: !sectionItem.isOpen }
     Message {
         visible: sectionItem.isOpen && Social.friends.length === 0
-        caption: "As conversas com os seus amigos aparecem aqui."
+        caption: qsTr("Your conversations with friends show up here.")
     }
     Repeater {
         model: sectionItem.isOpen ? sectionItem.list : []
@@ -20,8 +20,8 @@ Column {
             required property var modelData
             objectName: "conversation_" + modelData.name
             friendInfo: modelData
-            detail: modelData.unread > 0 ? (modelData.unread === 1 ? "1 mensagem nova" : modelData.unread + " mensagens novas")
-                     : modelData.queued > 0 ? "Esperando " + modelData.name + " ficar online"
+            detail: modelData.unread > 0 ? (modelData.unread === 1 ? qsTr("1 new message") : modelData.unread + qsTr(" new messages"))
+                     : modelData.queued > 0 ? qsTr("Waiting for ") + modelData.name + qsTr(" to come online")
                      : (modelData.online ? "Online" : "Offline")
             onConfirmed: { sectionItem.openId = modelData.id; sectionItem.view.openSubscreen(modelData.name, conversation) }
         }

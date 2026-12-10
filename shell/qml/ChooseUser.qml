@@ -50,7 +50,7 @@ Item {
         Text {
             x: 70; y: 0; height: 72
             verticalAlignment: Text.AlignVCenter
-            text: "Quem vai usar o software?"
+            text: qsTr("Who will use the software?")
             color: Theme.text
             font.pixelSize: 24
         }
@@ -107,7 +107,7 @@ Item {
         }
 
         Footer {
-            hints: [{ btn: "B", caption: "Voltar" }, { btn: "A", caption: "OK" }]
+            hints: [{ btn: "B", caption: qsTr("Back") }, { btn: "A", caption: "OK" }]
         }
     }
 }

@@ -40,7 +40,7 @@ Controller::Controller(QObject *parent)
     m_forcedLayout = QSettings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("lblaunch"), QStringLiteral("lblaunch"))
                           .value(QStringLiteral("controllers/layout"), 0).toInt();
     if (SDL_Init(SDL_INIT_GAMECONTROLLER | SDL_INIT_EVENTS) != 0) {
-        qWarning("lblaunch-browser: SDL não iniciou, sem controle: %s", SDL_GetError());
+        qWarning("lblaunch-browser: SDL did not start, no controller: %s", SDL_GetError());
         return;
     }
     connect(&m_reading, &QTimer::timeout, this, &Controller::read);

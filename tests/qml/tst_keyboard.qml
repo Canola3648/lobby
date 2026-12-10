@@ -40,7 +40,7 @@ Item {
             Input.trigger(Input.ActionY) // espaço
             Input.trigger(Input.ActionY) // passou do limite
             compare(keyboard().caption, "MaouA ")
-            verify(keyboard().notice.indexOf("Limite") === 0)
+            verify(keyboard().notice.indexOf("Limit") === 0)
             Input.trigger(Input.Plus) // OK
             verify(!Keyboard.isOpen)
             compare(field.caption, "MaouA ")

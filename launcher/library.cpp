@@ -1,4 +1,5 @@
 #include "library.h"
+#include "i18n.h"
 
 #include <QColor>
 #include <QDir>
@@ -322,7 +323,7 @@ void Library::loadDetails(const QString &id)
         QVariantMap d;
         d[QStringLiteral("command")] = e.command.join(QLatin1Char(' '));
         d[QStringLiteral("file")] = e.file;
-        QString origin = QStringLiteral("Atalho do sistema");
+        QString origin = trUi("System shortcut");
         QString package, version, candidate;
         if (e.file.contains(QLatin1String("/flatpak/"))) {
             origin = QStringLiteral("Flatpak");
@@ -344,7 +345,7 @@ void Library::loadDetails(const QString &id)
                 }
             }
             if (!package.isEmpty()) {
-                origin = QStringLiteral("Pacote Debian");
+                origin = trUi("Debian package");
                 const auto [inst, cand] = readPolicy(run(QStringLiteral("apt-cache"), { QStringLiteral("policy"), package }, 5000));
                 version = inst;
                 candidate = cand;
@@ -363,7 +364,7 @@ void Library::loadDetails(const QString &id)
 void Library::uninstall(const QString &id, const QString &package)
 {
     if (package.isEmpty()) {
-        emit uninstallDone(id, false, QStringLiteral("Este software não veio de um pacote do sistema e não pode ser apagado por aqui."));
+        emit uninstallDone(id, false, trUi("This software did not come from a system package and cannot be deleted here."));
         return;
     }
     auto *p = new QProcess(this);
@@ -373,16 +374,16 @@ void Library::uninstall(const QString &id, const QString &package)
         p->deleteLater();
         const bool ok = status == QProcess::NormalExit && code == 0;
         // 126/127: senha cancelada ou negada.
-        emit uninstallDone(id, ok, ok ? QStringLiteral("O software foi apagado. Os dados salvos foram mantidos.")
+        emit uninstallDone(id, ok, ok ? trUi("The software was deleted. Saved data was kept.")
                                                : code == 126 || code == 127 ? QString()
-                                                                                : QStringLiteral("Não foi possível apagar o software."));
+                                                                                : trUi("Could not delete the software."));
         if (ok)
             refresh();
     });
     connect(p, &QProcess::errorOccurred, this, [this, p, id](QProcess::ProcessError e) {
         if (e == QProcess::FailedToStart) {
             p->deleteLater();
-            emit uninstallDone(id, false, QStringLiteral("Não foi possível apagar o software (pkexec não encontrado)."));
+            emit uninstallDone(id, false, trUi("Could not delete the software (pkexec not found)."));
         }
     });
 }

@@ -7,20 +7,20 @@ Column {
     PreferenceRow {
         objectName: "row_automaticSleep"
         view: sectionItem.view
-        label: "Automático"
+        label: qsTr("Automatic")
         key: "sleep/automatic"
-        options: ["1 minuto", "3 minutos", "5 minutos", "10 minutos", "30 minutos", "1 hora", "Nunca"]
+        options: [qsTr("1 minute"), qsTr("3 minutes"), qsTr("5 minutes"), qsTr("10 minutes"), qsTr("30 minutes"), qsTr("1 hour"), qsTr("Never")]
         values: [1, 3, 5, 10, 30, 60, 0]
-        panelNote: "Tempo sem uso até o modo repouso ser ativado."
+        panelNote: qsTr("Idle time before sleep mode turns on.")
     }
     YesNoRow {
-        label: "Suspender ao reproduzir conteúdo"
+        label: qsTr("Sleep while playing media")
         key: "sleep/duringMedia"
-        note: "Evita que o modo repouso automático seja ativado durante vídeos. O aparelho entrará em repouso depois de quatro horas."
+        note: qsTr("Keeps automatic sleep mode from turning on during videos. The device will sleep after four hours.")
     }
     YesNoRow {
         visible: SystemState.batteryPresent
-        label: "Sair se o carregador for desconectado"
+        label: qsTr("Wake when the charger is unplugged")
         key: "sleep/charger"
     }
 }

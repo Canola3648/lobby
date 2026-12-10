@@ -4,27 +4,27 @@ import Lobby.Shell
 Column {
     id: sectionItem
     property var view
-    YesNoRow { objectName: "row_vibration"; label: "Vibração dos controles"; key: "controllers/vibration" }
+    YesNoRow { objectName: "row_vibration"; label: qsTr("Controller vibration"); key: "controllers/vibration" }
     SettingRow {
         objectName: "row_testInput"
-        label: "Testar dispositivos de entrada"
-        note: "Confira os botões e os direcionais de cada controle, do teclado e do mouse."
+        label: qsTr("Test input devices")
+        note: qsTr("Check the buttons and directional inputs of each controller, the keyboard and the mouse.")
         onConfirmed: sectionItem.view.testInput()
     }
     SettingRow {
         visible: Bluetooth.isAvailable
-        label: "Dessincronizar controles"
-        note: "Esquece todos os controles sem fio pareados por Bluetooth."
-        onConfirmed: sectionItem.view.confirm("Todos os controles sem fio serão dessincronizados.\nPara usá-los de novo, será preciso parear outra vez.",
-                                           "Dessincronizar", () => {
+        label: qsTr("Disconnect controllers")
+        note: qsTr("Forgets every wireless controller paired over Bluetooth.")
+        onConfirmed: sectionItem.view.confirm(qsTr("All wireless controllers will be disconnected.\nTo use them again, you will have to pair them again."),
+                                           qsTr("Disconnect"), () => {
             const n = Bluetooth.forgetControllers()
-            sectionItem.view.notify(n === 0 ? "Nenhum controle pareado." : n === 1 ? "1 controle dessincronizado." : n + " controles dessincronizados.")
+            sectionItem.view.notify(n === 0 ? qsTr("No paired controllers.") : n === 1 ? qsTr("1 controller disconnected.") : n + qsTr(" controllers disconnected."))
         })
     }
     SettingRow {
         objectName: "row_advanced"
-        label: "Opções avançadas"
-        onConfirmed: sectionItem.view.openSubscreen("Opções avançadas", advanced)
+        label: qsTr("Advanced options")
+        onConfirmed: sectionItem.view.openSubscreen(qsTr("Advanced options"), advanced)
     }
     Component {
         id: advanced
@@ -33,16 +33,16 @@ Column {
                 objectName: "row_layout"
                 rowStyle: "subscreen"
                 view: sectionItem.view
-                label: "Botão de confirmar"
+                label: qsTr("Confirm button")
                 key: "controllers/layout"
-                options: ["Automático", "Botão de baixo", "Botão da direita"]
+                options: [qsTr("Automatic"), qsTr("Bottom button"), qsTr("Right button")]
                 values: [0, 1, 2]
-                panelNote: "No automático, controles Nintendo confirmam no botão da direita e os outros no de baixo."
+                panelNote: qsTr("In automatic mode, Nintendo controllers confirm with the right button and the others with the bottom one.")
             }
             Text {
                 width: parent.width
                 topPadding: 8; leftPadding: 18; rightPadding: 18
-                text: "Use só se um controle for reconhecido errado. No automático, controles Nintendo confirmam no botão da direita e os outros no de baixo."
+                text: qsTr("Use only if a controller is recognized wrongly. In automatic mode, Nintendo controllers confirm with the right button and the others with the bottom one.")
                 color: Theme.secondaryText
                 font.pixelSize: 14
                 wrapMode: Text.WordWrap

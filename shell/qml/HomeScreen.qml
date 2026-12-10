@@ -22,14 +22,14 @@ Item {
 
     readonly property var shortcuts: [
         { id: "browser", name: "Browser" },
-        { id: "news", name: "Novidades" },
-        { id: "shop", name: "Loja" },
-        { id: "gallery", name: "Galeria" },
-        { id: "cartridges", name: "Cartuchos digitais" },
-        { id: "controllers", name: "Controles" },
-        { id: "shared", name: "Jogo compartilhado" },
-        { id: "settings", name: "Configurações do sistema" },
-        { id: "power", name: "Energia" }
+        { id: "news", name: qsTr("News") },
+        { id: "shop", name: qsTr("Shop") },
+        { id: "gallery", name: qsTr("Gallery") },
+        { id: "cartridges", name: qsTr("Digital cartridges") },
+        { id: "controllers", name: qsTr("Controllers") },
+        { id: "shared", name: qsTr("Shared game") },
+        { id: "settings", name: qsTr("System Settings") },
+        { id: "power", name: qsTr("Power") }
     ]
 
     // Medidas da fileira (iguais ao mockup).
@@ -227,7 +227,7 @@ Item {
                         Text {
                             id: inUseText
                             anchors.centerIn: parent
-                            text: "Em uso"
+                            text: qsTr("In use")
                             color: "white"
                             font { pixelSize: 16; weight: Font.Medium }
                         }
@@ -304,7 +304,7 @@ Item {
         // Com um diálogo por cima (ex.: fechar o jogo), as dicas seguem o tile de baixo.
         readonly property FocusableArea hintsTile: view.selectedTile ? view.current : (!view.isActive ? view.lastTile : null)
         hints: hintsTile && hintsTile.isRunning
-               ? [{ btn: "+", caption: "Opções" }, { btn: "X", caption: "Fechar software" }, { btn: "A", caption: "Continuar" }]
-               : [{ btn: "+", caption: "Opções" }, { btn: "A", caption: "Iniciar" }]
+               ? [{ btn: "+", caption: qsTr("Options") }, { btn: "X", caption: qsTr("Close software") }, { btn: "A", caption: qsTr("Continue") }]
+               : [{ btn: "+", caption: qsTr("Options") }, { btn: "A", caption: qsTr("Start") }]
     }
 }

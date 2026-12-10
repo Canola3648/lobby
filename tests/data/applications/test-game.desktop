@@ -1,5 +1,5 @@
 [Desktop Entry]
 Type=Application
-Name=Jogo de teste
+Name=Test game
 Exec=sleep 60
 Categories=Game;

@@ -22,8 +22,8 @@ private slots:
         QTest::newRow("xbox") << Input::Xbox << Input::LayoutAuto << Input::FaceDown << Input::FaceRight;
         QTest::newRow("playstation") << Input::PlayStation << Input::LayoutAuto << Input::FaceDown << Input::FaceRight;
         QTest::newRow("generic") << Input::Generic << Input::LayoutAuto << Input::FaceDown << Input::FaceRight;
-        QTest::newRow("xbox forçado à direita") << Input::Xbox << Input::ConfirmRight << Input::FaceRight << Input::FaceDown;
-        QTest::newRow("nintendo forçado embaixo") << Input::Nintendo << Input::ConfirmBottom << Input::FaceDown << Input::FaceRight;
+        QTest::newRow("xbox forced to the right") << Input::Xbox << Input::ConfirmRight << Input::FaceRight << Input::FaceDown;
+        QTest::newRow("nintendo forced to the bottom") << Input::Nintendo << Input::ConfirmBottom << Input::FaceDown << Input::FaceRight;
     }
     void confirmByFamily()
     {
@@ -47,7 +47,7 @@ private slots:
         QTest::newRow("playstation") << Input::PlayStation << Input::LayoutAuto << QStringList{"✕", "○", "△", "□", "OPT"};
         QTest::newRow("nintendo") << Input::Nintendo << Input::LayoutAuto << QStringList{"A", "B", "X", "Y", "+"};
         QTest::newRow("keyboard") << Input::Keyboard << Input::LayoutAuto << QStringList{"Enter", "Esc", "F1", "F2", "F3"};
-        QTest::newRow("xbox forçado à direita") << Input::Xbox << Input::ConfirmRight << QStringList{"B", "A", "Y", "X", "≡"};
+        QTest::newRow("xbox forced to the right") << Input::Xbox << Input::ConfirmRight << QStringList{"B", "A", "Y", "X", "≡"};
     }
     void glyphs()
     {

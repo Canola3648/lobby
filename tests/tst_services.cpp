@@ -31,14 +31,14 @@ private slots:
         const QByteArray json = R"([
           {"id": 30, "type": "PipeWire:Interface:Metadata", "metadata": [
             {"subject": 0, "key": "default.audio.sink", "type": "Spa:String:JSON", "value": {"name": "hdmi"}}]},
-          {"id": 41, "type": "PipeWire:Interface:Node", "info": {"props": {"media.class": "Audio/Sink", "node.name": "analog", "node.description": "Áudio interno"}}},
+          {"id": 41, "type": "PipeWire:Interface:Node", "info": {"props": {"media.class": "Audio/Sink", "node.name": "analog", "node.description": "Internal audio"}}},
           {"id": 42, "type": "PipeWire:Interface:Node", "info": {"props": {"media.class": "Audio/Source", "node.name": "mic"}}},
           {"id": 43, "type": "PipeWire:Interface:Node", "info": {"props": {"media.class": "Audio/Sink", "node.name": "hdmi", "node.description": "HDMI"}}}
         ])";
         int current = -1;
         const QVariantList l = Audio::readOutputs(json, &current);
         QCOMPARE(l.size(), 2);
-        QCOMPARE(l[0].toMap().value("name").toString(), QStringLiteral("Áudio interno"));
+        QCOMPARE(l[0].toMap().value("name").toString(), QStringLiteral("Internal audio"));
         QCOMPARE(l[1].toMap().value("id").toInt(), 43);
         QCOMPARE(current, 1);
     }
@@ -52,7 +52,7 @@ private slots:
         QCOMPARE(Networks::describeSecurity(1, 0, 0x288, &ok), QStringLiteral("WPA2-Enterprise"));
         QVERIFY(!ok);
         QCOMPARE(Networks::describeSecurity(1, 0, 0, &ok), QStringLiteral("WEP"));
-        QCOMPARE(Networks::describeSecurity(0, 0, 0, &ok), QStringLiteral("Aberta"));
+        QCOMPARE(Networks::describeSecurity(0, 0, 0, &ok), QStringLiteral("Open"));
     }
     void bluetoothType()
     {
@@ -67,7 +67,7 @@ private slots:
         // Só onde o systemd-timedated existe (máquina de desenvolvimento).
         System s(nullptr);
         if (s.timezone().isEmpty())
-            QSKIP("sem timedated");
+            QSKIP("no timedated");
         QVERIFY(s.timezone().contains(QLatin1Char('/')));
         QVERIFY(!s.deviceNickname().isEmpty());
         QCOMPARE(System::describeTimezone(QStringLiteral("America/Sao_Paulo")), QStringLiteral("(UTC-03:00) Sao Paulo"));

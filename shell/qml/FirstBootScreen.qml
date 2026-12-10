@@ -18,7 +18,7 @@ Item {
     property int step: 0
     readonly property string current: steps[step]
     readonly property int stepCount: steps.length - 1
-    readonly property var titles: ({ welcome: "Boas-vindas", admin: "Administrador", profile: "Seu perfil", ready: "Configuração concluída" })
+    readonly property var titles: ({ welcome: qsTr("Welcome"), admin: qsTr("Administrator"), profile: qsTr("Your profile"), ready: qsTr("Setup complete") })
 
     // Administrador: pendente, feito, pulado.
     property string adminState: "pending"
@@ -54,7 +54,7 @@ Item {
     }
 
     function promoteToAdmin() {
-        if (rootField.caption === "") { adminError = "Digite a senha do root."; return }
+        if (rootField.caption === "") { adminError = qsTr("Type the root password."); return }
         adminError = ""
         Accounts.makeAdmin(rootField.caption)
     }
@@ -62,10 +62,10 @@ Item {
     function saveProfile() {
         const name = nickname.trim()
         const passwordEdited = changePassword && (currentPassword.caption || newPassword.caption || passwordConfirm.caption)
-        if (!name) { profileError = "Digite um apelido."; return }
-        if (passwordEdited && !currentPassword.caption) { profileError = "Digite a senha atual."; return }
-        if (passwordEdited && newPassword.caption.length < 4) { profileError = "A nova senha precisa ter pelo menos 4 caracteres."; return }
-        if (passwordEdited && newPassword.caption !== passwordConfirm.caption) { profileError = "As senhas novas não são iguais."; return }
+        if (!name) { profileError = qsTr("Type a nickname."); return }
+        if (passwordEdited && !currentPassword.caption) { profileError = qsTr("Type the current password."); return }
+        if (passwordEdited && newPassword.caption.length < 4) { profileError = qsTr("The new password must have at least 4 characters."); return }
+        if (passwordEdited && newPassword.caption !== passwordConfirm.caption) { profileError = qsTr("The new passwords do not match."); return }
         profileError = ""
         if (passwordEdited) { Accounts.changePassword(currentPassword.caption, newPassword.caption); return }
         recordProfile()
@@ -81,7 +81,7 @@ Item {
         target: Accounts
         function onEnded(operation, ok, message) {
             if (operation === "admin") {
-                if (ok) { view.adminState = "feito"; rootField.caption = ""; User.updateAdmin() }
+                if (ok) { view.adminState = "done"; rootField.caption = ""; User.updateAdmin() }
                 else view.adminError = message
             } else if (operation === "password") {
                 if (ok) view.recordProfile()
@@ -118,7 +118,7 @@ Item {
             anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
             spacing: 10
             Text {
-                text: "Passo " + Math.min(view.step + 1, view.stepCount) + " de " + view.stepCount
+                text: qsTr("Step ") + Math.min(view.step + 1, view.stepCount) + qsTr(" of ") + view.stepCount
                 color: Theme.secondaryText
                 font.pixelSize: 14
                 rightPadding: 6
@@ -149,13 +149,13 @@ Item {
                 x: 80; y: 72; width: 320
                 spacing: 16
                 Text {
-                    text: "Olá, " + User.systemName + "."
+                    text: qsTr("Hello, ") + User.systemName + "."
                     color: Theme.text
                     font { pixelSize: 60; weight: Font.Bold; letterSpacing: -1 }
                 }
                 Text {
                     width: 320
-                    text: "Bem-vindo ao Lobby. Seu Linux já está configurado, então são só mais alguns passos."
+                    text: qsTr("Welcome to Lobby. Your Linux is already set up, so there are just a few more steps.")
                     color: Theme.softText
                     font.pixelSize: 18
                     lineHeight: 1.3
@@ -166,16 +166,16 @@ Item {
                 x: 460; y: 56; width: parent.width - 460 - 120
                 Text {
                     leftPadding: 16; bottomPadding: 10
-                    text: "Encontramos estas configurações no seu sistema"
+                    text: qsTr("We found these settings on your system")
                     color: Theme.secondaryText
                     font.pixelSize: 14
                 }
                 Repeater {
                     model: [
-                        { label: "Idioma", value: SystemState.language },
-                        { label: "Fuso horário", value: SystemState.clockTimezone },
-                        { label: "Rede", value: SystemState.networkName || "Sem conexão" },
-                        { label: "Usuário", value: User.login }
+                        { label: qsTr("Language"), value: SystemState.language },
+                        { label: qsTr("Time zone"), value: SystemState.clockTimezone },
+                        { label: qsTr("Network"), value: SystemState.networkName || qsTr("Not connected") },
+                        { label: qsTr("User"), value: User.login }
                     ]
                     Item {
                         required property var modelData
@@ -187,7 +187,7 @@ Item {
                 }
                 Text {
                     leftPadding: 16; topPadding: 16
-                    text: "Você pode mudar tudo isso depois em Configurações do sistema."
+                    text: qsTr("You can change all of this later in System Settings.")
                     color: Theme.secondaryText
                     font.pixelSize: 14
                 }
@@ -212,7 +212,7 @@ Item {
                         Image { width: 40; height: 40; sourceSize: Qt.size(80, 80); source: "qrc:/lblaunch/icons/admin.svg" }
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: "Tornar " + User.systemName + " administrador?"
+                            text: qsTr("Make ") + User.systemName + qsTr(" an administrator?")
                             color: Theme.text
                             font { pixelSize: 24; weight: Font.DemiBold }
                         }
@@ -223,7 +223,7 @@ Item {
                         visible: view.adminState === "pending"
                         Text {
                             width: parent.width
-                            text: "Seu usuário ainda não é administrador. Sem isso, o Lobby vai pedir a senha do root toda vez que for instalar atualizações e pacotes do sistema."
+                            text: qsTr("Your user is not an administrator yet. Without it, Lobby will ask for the root password every time it installs system updates and packages.")
                             color: Theme.softText; font.pixelSize: 16; lineHeight: 1.25; wrapMode: Text.WordWrap
                             bottomPadding: 12
                         }
@@ -231,16 +231,16 @@ Item {
                             id: rootField
                             objectName: "rootField"
                             width: parent.width
-                            label: "Senha do root"
-                            placeholder: "Digite a senha do root"
-                            question: "Insira a senha do root."
+                            label: qsTr("Root password")
+                            placeholder: qsTr("Type the root password")
+                            question: qsTr("Enter the root password.")
                             password: true
                             isEnabled: view.current === "admin" && view.adminState === "pending" && !Accounts.busy
                             initial: true
                         }
                         Text {
                             height: 20
-                            text: Accounts.busy ? "Verificando..." : view.adminError
+                            text: Accounts.busy ? qsTr("Checking...") : view.adminError
                             color: Accounts.busy ? Theme.secondaryText : Theme.error
                             font.pixelSize: 14
                         }
@@ -250,14 +250,14 @@ Item {
                             DialogButton {
                                 objectName: "notNowButton"
                                 width: (parent.width - 14) / 2
-                                caption: "Agora não"
+                                caption: qsTr("Not now")
                                 isEnabled: view.current === "admin" && view.adminState === "pending" && !Accounts.busy
                                 onConfirmed: view.adminState = "skipped"
                             }
                             DialogButton {
                                 objectName: "makeAdminButton"
                                 width: (parent.width - 14) / 2
-                                caption: "Tornar administrador"
+                                caption: qsTr("Make administrator")
                                 primary: true
                                 isEnabled: view.current === "admin" && view.adminState === "pending" && !Accounts.busy
                                 onConfirmed: view.promoteToAdmin()
@@ -267,18 +267,18 @@ Item {
                     Column {
                         width: parent.width
                         spacing: 10
-                        visible: view.adminState === "feito"
-                        Text { text: User.systemName + " agora é administrador."; color: Theme.accent; font.pixelSize: 18 }
+                        visible: view.adminState === "done"
+                        Text { text: User.systemName + qsTr(" is now an administrator."); color: Theme.accent; font.pixelSize: 18 }
                         Text {
                             width: parent.width; wrapMode: Text.WordWrap
-                            text: "Daqui para frente, atualizações e pacotes pedem a sua própria senha. Vale a partir do próximo login."
+                            text: qsTr("From now on, updates and packages ask for your own password. It takes effect at the next login.")
                             color: Theme.softText; font.pixelSize: 15
                         }
                     }
                     Text {
                         width: parent.width; wrapMode: Text.WordWrap
                         visible: view.adminState === "skipped"
-                        text: "Tudo bem. Você pode fazer isso depois em Configurações do sistema, em Usuários."
+                        text: qsTr("All right. You can do this later in System Settings, under Users.")
                         color: Theme.softText; font.pixelSize: 16
                     }
                 }
@@ -293,7 +293,7 @@ Item {
             Column {
                 x: 120; y: 32; width: 420
                 spacing: 12
-                Text { text: "Escolha um ícone"; color: Theme.secondaryText; font.pixelSize: 14 }
+                Text { text: qsTr("Choose an icon"); color: Theme.secondaryText; font.pixelSize: 14 }
                 Grid {
                     columns: 4
                     spacing: 14
@@ -346,14 +346,14 @@ Item {
                     id: nicknameField
                     objectName: "nicknameField"
                     width: parent.width
-                    label: "Apelido"
-                    question: "Insira um apelido."
+                    label: qsTr("Nickname")
+                    question: qsTr("Enter a nickname.")
                     caption: view.nickname
                     max: 20
                     isEnabled: view.current === "profile" && !Accounts.busy
                     onEdited: view.nickname = caption
                 }
-                Text { text: "Já veio do seu usuário do Linux. Mude só se quiser."; color: Theme.secondaryText; font.pixelSize: 13 }
+                Text { text: qsTr("It came from your Linux user. Change it only if you want."); color: Theme.secondaryText; font.pixelSize: 13 }
                 FocusableArea {
                     id: passwordRow
                     objectName: "passwordRow"
@@ -368,10 +368,10 @@ Item {
                         visible: passwordRow.selected
                         border { color: Theme.accent; width: 3 }
                     }
-                    Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: "Senha"; color: Theme.text; font.pixelSize: 17 }
+                    Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Password"); color: Theme.text; font.pixelSize: 17 }
                     Text {
                         anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
-                        text: view.changePassword ? "Manter a senha atual" : "Trocar senha"
+                        text: view.changePassword ? qsTr("Keep the current password") : qsTr("Change password")
                         color: Theme.accent; font.pixelSize: 16
                     }
                 }
@@ -380,8 +380,8 @@ Item {
                     objectName: "currentPassword"
                     visible: view.changePassword
                     width: parent.width
-                    label: "Senha atual"; password: true; fontSize: 17
-                    question: "Insira a senha atual."
+                    label: qsTr("Current password"); password: true; fontSize: 17
+                    question: qsTr("Enter the current password.")
                     isEnabled: visible && view.current === "profile" && !Accounts.busy
                 }
                 Row {
@@ -392,23 +392,23 @@ Item {
                         id: newPassword
                         objectName: "newPassword"
                         width: (parent.width - 14) / 2
-                        label: "Nova senha"; password: true; fontSize: 17
-                        question: "Insira a nova senha."
+                        label: qsTr("New password"); password: true; fontSize: 17
+                        question: qsTr("Enter the new password.")
                         isEnabled: parent.visible && view.current === "profile" && !Accounts.busy
                     }
                     InputField {
                         id: passwordConfirm
                         objectName: "passwordConfirm"
                         width: (parent.width - 14) / 2
-                        label: "Confirmar"; password: true; fontSize: 17
-                        question: "Confirme a nova senha."
+                        label: qsTr("Confirm"); password: true; fontSize: 17
+                        question: qsTr("Confirm the new password.")
                         isEnabled: parent.visible && view.current === "profile" && !Accounts.busy
                     }
                 }
                 Text {
                     objectName: "profileError"
                     height: 20
-                    text: Accounts.busy ? "Trocando a senha..." : view.profileError
+                    text: Accounts.busy ? qsTr("Changing the password...") : view.profileError
                     color: Accounts.busy ? Theme.secondaryText : Theme.error
                     font.pixelSize: 14
                 }
@@ -430,14 +430,14 @@ Item {
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 topPadding: 24
-                text: "Tudo pronto, " + (view.nickname.trim() || User.systemName) + "!"
+                text: qsTr("All set, ") + (view.nickname.trim() || User.systemName) + "!"
                 color: Theme.text
                 font { pixelSize: 40; weight: Font.Bold }
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 topPadding: 12; bottomPadding: 32
-                text: "O Lobby está configurado. Seus jogos e apps vão aparecer na Home."
+                text: qsTr("Lobby is set up. Your games and apps will show up on the Home screen.")
                 color: Theme.softText
                 font.pixelSize: 18
             }
@@ -446,7 +446,7 @@ Item {
                 objectName: "startButton"
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: 240
-                caption: "Começar"
+                caption: qsTr("Get started")
                 primary: true
                 isEnabled: view.current === "ready"
                 onConfirmed: view.finish()
@@ -457,8 +457,8 @@ Item {
     Footer {
         hints: {
             const d = []
-            if (view.step > 0 && view.current !== "ready") d.push({ btn: "B", caption: "Voltar" })
-            if (view.current === "profile") d.push({ btn: "+", caption: "Salvar" })
+            if (view.step > 0 && view.current !== "ready") d.push({ btn: "B", caption: qsTr("Back") })
+            if (view.current === "profile") d.push({ btn: "+", caption: qsTr("Save") })
             else if (view.current === "admin" && view.adminState === "pending") d.push({ btn: "A", caption: "OK" })
             else if (view.current !== "ready") d.push({ btn: "A", caption: "OK" })
             return d

@@ -10,7 +10,7 @@ Column {
     readonly property bool isOpen: Social.currentState !== "noService" && Social.currentState !== "locked"
     readonly property var received: Social.requests.filter(p => p.currentState === "pending_in")
     readonly property var sent: Social.requests.filter(p => p.currentState === "pending_out")
-    readonly property string comingSoon: "Ainda não disponível. Por enquanto, troque o ID com o amigo (por arquivo ou digitando)."
+    readonly property string comingSoon: qsTr("Not available yet. For now, exchange IDs with your friend (by file or by typing).")
 
     OfflineNotice { visible: !sectionItem.isOpen }
 
@@ -19,49 +19,49 @@ Column {
         visible: sectionItem.isOpen
         SettingRow {
             objectName: "receivedRow"
-            label: "Solicitações de amizade recebidas"
+            label: qsTr("Friend requests received")
             value: sectionItem.received.length > 0 ? String(sectionItem.received.length) : ""
             onConfirmed: sectionItem.received.length > 0 ? sectionItem.view.openSubscreen(label, receivedPage)
-                                                     : sectionItem.view.notify("Nenhuma solicitação recebida.")
+                                                     : sectionItem.view.notify(qsTr("No requests received."))
         }
         SettingRow {
             objectName: "myIdRow"
-            label: "Salvar o meu ID em Downloads"
-            note: Social.myId !== "" ? "Seu ID: " + Social.myId.slice(0, 24) + "..."
-                                      : "O ID aparece quando a conexão com a rede Tor terminar."
+            label: qsTr("Save my ID to Downloads")
+            note: Social.myId !== "" ? qsTr("Your ID: ") + Social.myId.slice(0, 24) + "..."
+                                      : qsTr("The ID shows up when the connection to the Tor network finishes.")
             onConfirmed: {
                 const file = Social.exportMyId()
-                sectionItem.view.notify(file !== "" ? "Salvo em Downloads:\n" + file.split("/").pop() + "\n\nMande este arquivo para o seu amigo. Ele escolhe \"Adicionar de um arquivo\"."
-                                                 : "O seu ID ainda não está pronto. Espere ficar Online.")
+                sectionItem.view.notify(file !== "" ? qsTr("Saved to Downloads:\n") + file.split("/").pop() + qsTr("\n\nSend this file to your friend. They choose \"Add from a file\".")
+                                                 : qsTr("Your ID isn't ready yet. Wait until you are Online."))
             }
         }
         SettingRow {
             objectName: "fileRow"
-            label: "Adicionar de um arquivo em Downloads"
+            label: qsTr("Add from a file in Downloads")
             onConfirmed: {
                 const ids = Social.idsInDownloads()
                 if (ids.length === 0) {
-                    sectionItem.view.notify("Nenhum arquivo com ID na pasta Downloads.\nPeça ao seu amigo o arquivo \"ID do Lobby\" e coloque em Downloads.")
+                    sectionItem.view.notify(qsTr("No file with an ID in the Downloads folder.\nAsk your friend for the \"Lobby ID\" file and put it in Downloads."))
                     return
                 }
-                sectionItem.view.choose("Adicionar de um arquivo", ids.map(i => i.name + "  (" + i.file + ")"), -1, (i) => {
+                sectionItem.view.choose(qsTr("Add from a file"), ids.map(i => i.name + "  (" + i.file + ")"), -1, (i) => {
                     Social.addFriend(ids[i].id, ids[i].name)
-                    sectionItem.view.notify("Solicitação de amizade enviada para " + ids[i].name + ".")
+                    sectionItem.view.notify(qsTr("Friend request sent to ") + ids[i].name + ".")
                 })
             }
         }
         SettingRow {
             objectName: "rowById"
-            label: "Adicionar digitando o ID"
+            label: qsTr("Add by typing the ID")
             onConfirmed: sectionItem.view.openSubscreen(label, byIdPage)
         }
-        SettingRow { label: "Procurar usuários próximos"; onConfirmed: sectionItem.view.notify(sectionItem.comingSoon) }
+        SettingRow { label: qsTr("Search for users nearby"); onConfirmed: sectionItem.view.notify(sectionItem.comingSoon) }
         SettingRow {
             objectName: "sentRow"
-            label: "Solicitações de amizade enviadas"
+            label: qsTr("Friend requests sent")
             value: sectionItem.sent.length > 0 ? String(sectionItem.sent.length) : ""
             onConfirmed: sectionItem.sent.length > 0 ? sectionItem.view.openSubscreen(label, sentPage)
-                                                    : sectionItem.view.notify("Nenhuma solicitação enviada.")
+                                                    : sectionItem.view.notify(qsTr("No requests sent."))
         }
     }
 
@@ -74,8 +74,8 @@ Column {
                 FriendRow {
                     required property var modelData
                     friendInfo: modelData
-                    detail: "Quer ser seu amigo"
-                    onConfirmed: sectionItem.view.choose(modelData.name, ["Aceitar", "Recusar"], 0, (i) => {
+                    detail: qsTr("Wants to be your friend")
+                    onConfirmed: sectionItem.view.choose(modelData.name, [qsTr("Accept"), qsTr("Decline")], 0, (i) => {
                         if (i === 0) Social.accept(modelData.id); else Social.reject(modelData.id)
                         if (sectionItem.received.length <= 1) sectionItem.view.closeSubscreen()
                     })
@@ -92,8 +92,8 @@ Column {
                 FriendRow {
                     required property var modelData
                     friendInfo: modelData
-                    detail: "Esperando resposta"
-                    onConfirmed: sectionItem.view.confirm("Cancelar a solicitação para " + modelData.name + "?", "Cancelar solicitação", () => {
+                    detail: qsTr("Waiting for a reply")
+                    onConfirmed: sectionItem.view.confirm(qsTr("Cancel the request to ") + modelData.name + "?", qsTr("Cancel request"), () => {
                         Social.unregister(modelData.id)
                         if (sectionItem.sent.length <= 1) sectionItem.view.closeSubscreen()
                     })
@@ -111,21 +111,21 @@ Column {
                 id: idField
                 objectName: "friendIdField"
                 width: parent.width
-                label: "ID do amigo (começa com tc1:)"
+                label: qsTr("Friend ID (starts with tc1:)")
                 max: 140
-                question: "Insira o ID do amigo."
+                question: qsTr("Enter your friend's ID.")
             }
             InputField {
                 id: nameField
                 objectName: "friendNameField"
                 width: parent.width
-                label: "Nome do amigo"
+                label: qsTr("Friend's name")
                 max: 32
-                question: "Insira o nome do amigo."
+                question: qsTr("Enter your friend's name.")
             }
             Text {
                 visible: idField.caption !== "" && Social.extractId(idField.caption) === ""
-                text: "Este ID não parece certo. Ele começa com tc1: e tem cerca de 113 letras e números."
+                text: qsTr("This ID doesn't look right. It starts with tc1: and has about 113 letters and numbers.")
                 color: Theme.error
                 font.pixelSize: 14
             }
@@ -133,12 +133,12 @@ Column {
                 objectName: "sendRequest"
                 width: 320
                 primary: true
-                caption: "Enviar solicitação"
+                caption: qsTr("Send request")
                 isEnabled: Social.extractId(idField.caption) !== "" && nameField.caption.trim() !== ""
                 onConfirmed: {
                     Social.addFriend(Social.extractId(idField.caption), nameField.caption.trim())
                     sectionItem.view.closeSubscreen()
-                    sectionItem.view.notify("Solicitação de amizade enviada para " + nameField.caption.trim() + ".")
+                    sectionItem.view.notify(qsTr("Friend request sent to ") + nameField.caption.trim() + ".")
                 }
             }
         }

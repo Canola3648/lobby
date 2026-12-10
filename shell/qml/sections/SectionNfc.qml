@@ -6,7 +6,7 @@ Column {
     readonly property bool hasReader: Settings.exists("/sys/class/nfc")
     Message {
         objectName: "nfcMessage"
-        caption: parent.hasReader ? "Leitor NFC encontrado. O registro de figuras chega com os jogos compatíveis."
-                                : "Nenhum leitor NFC foi encontrado neste aparelho."
+        caption: parent.hasReader ? qsTr("NFC reader found. Figure registration arrives with compatible games.")
+                                : qsTr("No NFC reader was found on this device.")
     }
 }

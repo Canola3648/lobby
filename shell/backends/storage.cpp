@@ -1,4 +1,5 @@
 #include "storage.h"
+#include "i18n.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -66,16 +67,16 @@ void Storage::refresh()
     // Discos.
     QVariantList disks;
     const QStorageInfo root = QStorageInfo::root();
-    disks.append(describeDisk(QStringLiteral("Disco do sistema"), root));
+    disks.append(describeDisk(trUi("System disk"), root));
     const QStorageInfo homeDir(QDir::homePath());
     if (homeDir.isValid() && homeDir.device() != root.device()) {
-        disks.append(describeDisk(QStringLiteral("Pasta pessoal"), homeDir));
+        disks.append(describeDisk(trUi("Home folder"), homeDir));
     } else {
         for (const QStorageInfo &d : QStorageInfo::mountedVolumes()) {
             const QString p = d.rootPath();
             if (d.isValid() && d.isReady() && !d.isReadOnly()
                 && (p.startsWith(QLatin1String("/media/")) || p.startsWith(QLatin1String("/run/media/")) || p.startsWith(QLatin1String("/mnt/")))) {
-                disks.append(describeDisk(d.displayName().isEmpty() ? QStringLiteral("Disco externo") : d.displayName(), d));
+                disks.append(describeDisk(d.displayName().isEmpty() ? trUi("External disk") : d.displayName(), d));
                 break;
             }
         }
@@ -85,8 +86,8 @@ void Storage::refresh()
 
     // Pastas padrão (XDG): somadas fora da thread da interface.
     struct Folder { QString name; QStandardPaths::StandardLocation local; };
-    const QList<Folder> list = { { QStringLiteral("Capturas de tela"), QStandardPaths::PicturesLocation },
-                                 { QStringLiteral("Vídeos"), QStandardPaths::MoviesLocation },
+    const QList<Folder> list = { { trUi("Screenshots"), QStandardPaths::PicturesLocation },
+                                 { trUi("Videos"), QStandardPaths::MoviesLocation },
                                  { QStringLiteral("Downloads"), QStandardPaths::DownloadLocation } };
     QVariantList folders;
     QStringList paths;

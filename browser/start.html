@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Página inicial</title>
+<title>Home page</title>
 <style>
   html, body { margin: 0; height: 100%; background: #2B2B2F; color: #EDEDF0; font-family: Inter, sans-serif; }
   main { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; }
@@ -10,35 +10,43 @@
   form { display: flex; width: min(720px, 80vw); }
   input { flex: 1; font: inherit; font-size: 22px; padding: 16px 20px; border: 3px solid #58D8A4; background: #232327; color: #EDEDF0; outline: none; }
   button { font: inherit; font-size: 20px; padding: 0 28px; border: 3px solid #58D8A4; border-left: none; background: #58D8A4; color: #1E1E22; cursor: pointer; }
-  #favoritos { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; width: min(1000px, 90vw); }
-  #favoritos a { display: block; width: 200px; padding: 16px 18px; background: #3A3A40; color: #EDEDF0; text-decoration: none; border: 3px solid transparent; }
-  #favoritos a:hover { border-color: #58D8A4; }
-  #favoritos strong { display: block; font-weight: 500; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #favoritos span { display: block; color: #A5A5AD; font-size: 13px; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #favorites { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; width: min(1000px, 90vw); }
+  #favorites a { display: block; width: 200px; padding: 16px 18px; background: #3A3A40; color: #EDEDF0; text-decoration: none; border: 3px solid transparent; }
+  #favorites a:hover { border-color: #58D8A4; }
+  #favorites strong { display: block; font-weight: 500; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #favorites span { display: block; color: #A5A5AD; font-size: 13px; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   p { color: #A5A5AD; font-size: 16px; margin: 0; text-align: center; line-height: 1.6; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Navegador</h1>
+  <h1 id="title">Browser</h1>
   <form action="https://duckduckgo.com/" method="get">
-    <input type="search" name="q" placeholder="Pesquise ou digite um endereço" aria-label="Pesquisa">
-    <button type="submit">Pesquisar</button>
+    <input id="query" type="search" name="q" placeholder="Search or type an address" aria-label="Search">
+    <button id="search" type="submit">Search</button>
   </form>
-  <div id="favoritos"></div>
-  <p>O analógico esquerdo (ou o direcional) move o cursor e o analógico direito rola a página.<br>
-     L e R voltam e avançam. O botão de cima abre a barra de endereço e o + abre o menu.</p>
+  <div id="favorites"></div>
+  <p><span id="help1">The left stick (or the D-pad) moves the cursor and the right stick scrolls the page.</span><br>
+     <span id="help2">L and R go back and forward. The top button opens the address bar and + opens the menu.</span></p>
 </main>
 <script>
-// O navegador chama com a lista de favoritos ({ titulo, endereco }).
-window.mostrarFavoritos = function (lista) {
-  var caixa = document.getElementById('favoritos');
-  caixa.textContent = '';
-  lista.slice(0, 12).forEach(function (f) {
+// The browser calls this with the favorites list ({ title, address }).
+window.showFavorites = function (list) {
+  var box = document.getElementById('favorites');
+  box.textContent = '';
+  list.slice(0, 12).forEach(function (f) {
     var a = document.createElement('a'), t = document.createElement('strong'), e = document.createElement('span');
-    a.href = f.endereco; t.textContent = f.titulo; e.textContent = f.endereco.replace(/^https?:\/\/(www\.)?/, '');
-    a.appendChild(t); a.appendChild(e); caixa.appendChild(a);
+    a.href = f.address; t.textContent = f.title; e.textContent = f.address.replace(/^https?:\/\/(www\.)?/, '');
+    a.appendChild(t); a.appendChild(e); box.appendChild(a);
   });
+};
+// The browser calls this with the page texts in the interface language.
+window.setTexts = function (t) {
+  document.documentElement.lang = t.lang;
+  document.title = t.page;
+  ['title', 'search', 'help1', 'help2'].forEach(function (k) { document.getElementById(k).textContent = t[k]; });
+  var q = document.getElementById('query');
+  q.placeholder = t.query; q.setAttribute('aria-label', t.search);
 };
 </script>
 </body>

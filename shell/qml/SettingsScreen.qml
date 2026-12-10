@@ -15,28 +15,28 @@ Item {
     signal back()
     signal testInput()
 
-    property string title: "Configurações do sistema"
+    property string title: qsTr("System Settings")
     // Avatar do usuário no cabeçalho, no lugar do ícone de engrenagem.
     property bool withAvatar: false
     // Arquivo de cada seção: prefixo + Id com a primeira letra maiúscula + ".qml".
     property string prefix: "sections/Section"
     property var sections: [
-        { id: "support", name: "Assistência e segurança" },
-        { id: "airplane", name: "Modo avião" },
-        { id: "brightness", name: "Brilho da tela" },
-        { id: "bluetooth", name: "Áudio Bluetooth" },
-        { id: "lock", name: "Bloqueio da tela" },
-        { id: "parental", name: "Controle parental" },
+        { id: "support", name: qsTr("Support and safety") },
+        { id: "airplane", name: qsTr("Airplane mode") },
+        { id: "brightness", name: qsTr("Screen brightness") },
+        { id: "bluetooth", name: qsTr("Bluetooth audio") },
+        { id: "lock", name: qsTr("Screen lock") },
+        { id: "parental", name: qsTr("Parental controls") },
         { id: "internet", name: "Internet" },
-        { id: "savedData", name: "Gerenciar dados" },
-        { id: "users", name: "Usuários" },
+        { id: "savedData", name: qsTr("Data management") },
+        { id: "users", name: qsTr("Users") },
         { id: "avatar", name: "Avatar" },
-        { id: "nfc", name: "Figuras NFC" },
-        { id: "themes", name: "Temas" },
-        { id: "notifications", name: "Notificações" },
-        { id: "sleep", name: "Modo repouso" },
-        { id: "controllers", name: "Controles e sensores" },
-        { id: "system", name: "Sistema" }
+        { id: "nfc", name: qsTr("NFC figures") },
+        { id: "themes", name: qsTr("Themes") },
+        { id: "notifications", name: qsTr("Notifications") },
+        { id: "sleep", name: qsTr("Sleep mode") },
+        { id: "controllers", name: qsTr("Controllers and sensors") },
+        { id: "system", name: qsTr("System") }
     ]
     // Divisória depois destas seções (mockup).
     property var dividers: [0, 4, 10, 13]
@@ -263,7 +263,7 @@ Item {
 
     Footer {
         visible: stack.count === 0
-        hints: [{ btn: "B", caption: "Voltar" }, { btn: "A", caption: "OK" }]
+        hints: [{ btn: "B", caption: qsTr("Back") }, { btn: "A", caption: "OK" }]
     }
 
     // --- Camadas -------------------------------------------------------------

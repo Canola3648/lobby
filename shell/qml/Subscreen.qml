@@ -95,6 +95,6 @@ Rectangle {
     // O conteúdo pode trocar as dicas do rodapé (propriedade "dicas").
     Footer {
         hints: loader.item && loader.item.hints !== undefined ? loader.item.hints
-                                                                     : [{ btn: "B", caption: "Voltar" }, { btn: "A", caption: "OK" }]
+                                                                     : [{ btn: "B", caption: qsTr("Back") }, { btn: "A", caption: "OK" }]
     }
 }

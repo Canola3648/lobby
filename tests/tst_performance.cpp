@@ -67,7 +67,7 @@ private slots:
     {
         qDBusRegisterMetaType<ProfilesList>();
         if (!QDBusConnection::sessionBus().isConnected())
-            QSKIP("sem D-Bus da sessão");
+            QSKIP("no session D-Bus");
     }
 
     void noServiceHides()
@@ -90,14 +90,14 @@ private slots:
         // Ordem do mais econômico ao mais rápido, com nomes em português.
         QCOMPARE(d.profiles(), (QStringList { QStringLiteral("power-saver"), QStringLiteral("balanced"), QStringLiteral("performance") }));
         QCOMPARE(d.profile(), QStringLiteral("balanced"));
-        QCOMPARE(d.profileName(), QStringLiteral("Equilibrado"));
+        QCOMPARE(d.profileName(), QStringLiteral("Balanced"));
 
         d.next();
         QCOMPARE(d.profile(), QStringLiteral("performance")); // mostra na hora
         QTRY_COMPARE(ppd.isActive, QStringLiteral("performance"));
         d.next();
         QTRY_COMPARE(ppd.isActive, QStringLiteral("power-saver"));
-        QCOMPARE(d.profileName(), QStringLiteral("Economia"));
+        QCOMPARE(d.profileName(), QStringLiteral("Power saver"));
 
         // Mudou por fora (outro programa): acompanha pelo PropertiesChanged.
         ppd.isActive = QStringLiteral("balanced");

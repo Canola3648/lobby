@@ -1,4 +1,5 @@
 #include "user.h"
+#include "i18n.h"
 
 #include <QJSEngine>
 #include <QRandomGenerator>
@@ -23,7 +24,7 @@ User::User(QObject *parent)
         m_systemName = gecos.isEmpty() ? m_login : gecos;
     }
     if (m_systemName.isEmpty())
-        m_systemName = QStringLiteral("Jogador");
+        m_systemName = trUi("Player");
     updateAdmin();
 }
 

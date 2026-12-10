@@ -1,4 +1,5 @@
 #include "input.h"
+#include "i18n.h"
 
 #include <QCursor>
 #include <QGuiApplication>
@@ -393,7 +394,7 @@ QVariantList Input::controllers() const
         list << QVariantMap{
             { QStringLiteral("id"), id },
             { QStringLiteral("family"), familyName(m_controllers.value(id)) },
-            { QStringLiteral("name"), name.isEmpty() ? QStringLiteral("Controle") : name },
+            { QStringLiteral("name"), name.isEmpty() ? trUi("Controller") : name },
             { QStringLiteral("player"), player(id) },
         };
     }

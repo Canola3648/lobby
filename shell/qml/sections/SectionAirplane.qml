@@ -8,9 +8,9 @@ Column {
 
     SettingRow {
         objectName: "row_airplane"
-        label: "Modo avião"
-        value: sectionItem.airplane ? "Sim" : "Não"
-        note: "Todas as comunicações sem fio, como Wi-Fi e Bluetooth, serão desativadas."
+        label: qsTr("Airplane mode")
+        value: sectionItem.airplane ? qsTr("Yes") : qsTr("No")
+        note: qsTr("All wireless communication, such as Wi-Fi and Bluetooth, will be turned off.")
         onConfirmed: {
             const turnOn = !sectionItem.airplane
             Settings.set("airplane", turnOn)
@@ -20,18 +20,18 @@ Column {
     }
     GroupTitle {
         visible: sectionItem.airplane && (Networks.wifiAvailable || Bluetooth.isAvailable)
-        caption: "Durante o modo avião"
+        caption: qsTr("During airplane mode")
     }
     SettingRow {
         visible: sectionItem.airplane && Networks.wifiAvailable
         label: "Wi-Fi"
-        value: Networks.wifiEnabled ? "Sim" : "Não"
+        value: Networks.wifiEnabled ? qsTr("Yes") : qsTr("No")
         onConfirmed: Networks.enableWifi(!Networks.wifiEnabled)
     }
     SettingRow {
         visible: sectionItem.airplane && Bluetooth.isAvailable
         label: "Bluetooth"
-        value: Bluetooth.isOn ? "Sim" : "Não"
+        value: Bluetooth.isOn ? qsTr("Yes") : qsTr("No")
         onConfirmed: Bluetooth.turnOn(!Bluetooth.isOn)
     }
 }

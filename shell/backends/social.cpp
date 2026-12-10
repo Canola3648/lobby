@@ -1,4 +1,5 @@
 #include "social.h"
+#include "i18n.h"
 #include "user.h"
 
 #include <QCryptographicHash>
@@ -87,11 +88,11 @@ QString Social::shortId(const QString &hexKey)
 
 QString Social::stateText() const
 {
-    if (m_currentState == QLatin1String("noService")) return QStringLiteral("Serviço online indisponível");
-    if (m_currentState == QLatin1String("locked")) return QStringLiteral("Desconectado");
-    if (m_currentState == QLatin1String("connecting")) return QStringLiteral("Conectando (%1%)").arg(m_progressValue);
+    if (m_currentState == QLatin1String("noService")) return trUi("Online service unavailable");
+    if (m_currentState == QLatin1String("locked")) return trUi("Disconnected");
+    if (m_currentState == QLatin1String("connecting")) return trUi("Connecting (%1%)").arg(m_progressValue);
     if (m_currentState == QLatin1String("online")) return QStringLiteral("Online");
-    if (m_currentState == QLatin1String("error")) return QStringLiteral("Erro na conexão");
+    if (m_currentState == QLatin1String("error")) return trUi("Connection error");
     return QStringLiteral("Offline");
 }
 
@@ -127,7 +128,7 @@ void Social::request(QJsonObject currentRequest, Response response)
     if (m_socket.state() != QLocalSocket::ConnectedState) {
         if (response)
             response({ { QStringLiteral("ok"), false }, { QStringLiteral("error"), QStringLiteral("io") },
-                       { QStringLiteral("message"), QStringLiteral("O Serviço online não está rodando.") } });
+                       { QStringLiteral("message"), trUi("The online service is not running.") } });
         return;
     }
     const int id = m_nextId++;
@@ -158,7 +159,7 @@ void Social::disconnected()
     const auto pending = std::exchange(m_waiting, {});
     for (const Response &r : pending)
         r({ { QStringLiteral("ok"), false }, { QStringLiteral("error"), QStringLiteral("io") },
-            { QStringLiteral("message"), QStringLiteral("O Serviço online parou.") } });
+            { QStringLiteral("message"), trUi("The online service stopped.") } });
     setOpening(false);
     setCurrentState(QStringLiteral("noService"));
     m_myId.clear();
@@ -292,7 +293,7 @@ void Social::requestError(const QJsonObject &resp)
 {
     QString msg = resp.value(QStringLiteral("message")).toString();
     if (msg.isEmpty())
-        msg = QStringLiteral("Não foi possível concluir (%1).").arg(resp.value(QStringLiteral("error")).toString());
+        msg = trUi("Could not finish (%1).").arg(resp.value(QStringLiteral("error")).toString());
     emit failed(msg);
 }
 
@@ -335,7 +336,7 @@ QString Social::vaultKey(bool create)
     // Permissão antes de escrever: a chave nunca fica legível por outros.
     if (!s.open(QIODevice::WriteOnly) || !s.setPermissions(QFile::ReadOwner | QFile::WriteOwner)
         || s.write(key.toLatin1() + '\n') < 0 || !s.commit()) {
-        qWarning() << "Serviço online: não foi possível gravar" << f.fileName();
+        qWarning() << "Online service: could not write" << f.fileName();
         return {};
     }
     return key;
@@ -347,7 +348,7 @@ void Social::connectTo()
         return;
     const QString key = vaultKey(!m_vaultExists);
     if (key.isEmpty() && !m_vaultExists)
-        emit failed(QStringLiteral("Não foi possível criar a chave do Serviço online."));
+        emit failed(trUi("Could not create the online service key."));
     else if (key.isEmpty())
         newVault(); // cofre sem a chave (criado com a senha do Linux)
     else
@@ -374,10 +375,10 @@ void Social::newVault()
         const QString key = vaultKey(true);
         QSaveFile f(QFileInfo(keyFile()).absolutePath() + QStringLiteral("/profile"));
         if (key.isEmpty() || !f.open(QIODevice::WriteOnly) || f.write(newOne.toUtf8() + '\n') < 0 || !f.commit()) {
-            emit failed(QStringLiteral("Não foi possível criar o cofre do Serviço online."));
+            emit failed(trUi("Could not create the online service vault."));
             return;
         }
-        qInfo() << "Serviço online: o cofre" << m_profile << "não abre com a chave; criando" << newOne;
+        qInfo() << "Online service: the vault" << m_profile << "does not open with the key; creating" << newOne;
         m_profile = newOne;
         m_vaultExists = false;
         openVault(key);
@@ -429,7 +430,7 @@ void Social::exit()
 
 void Social::addFriend(const QString &tcId, const QString &name, const QString &note)
 {
-    const QString n = name.trimmed().isEmpty() ? QStringLiteral("Amigo") : name.trimmed();
+    const QString n = name.trimmed().isEmpty() ? trUi("Friend") : name.trimmed();
     QJsonObject p { { QStringLiteral("op"), QStringLiteral("add") }, { QStringLiteral("tc_id"), tcId.trimmed() },
                     { QStringLiteral("nick"), n } };
     if (!note.isEmpty())
@@ -525,11 +526,11 @@ QString Social::exportMyId()
     name.replace(QRegularExpression(QStringLiteral("[/\\\\:*?\"<>|]")), QStringLiteral("_"));
     const QString dir = downloadsFolder();
     QDir().mkpath(dir);
-    const QString file = dir + QStringLiteral("/ID do Lobby - ") + name + QStringLiteral(".txt");
+    const QString file = dir + trUi("/Lobby ID - ") + name + QStringLiteral(".txt");
     QFile f(file);
     if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text))
         return QString();
-    f.write(QStringLiteral("Para me adicionar como amigo no Lobby (ou no TermChat), use este ID:\n%1\n").arg(m_myId).toUtf8());
+    f.write(trUi("To add me as a friend on Lobby (or TermChat), use this ID:\n%1\n").arg(m_myId).toUtf8());
     return file;
 }
 
@@ -547,7 +548,7 @@ QVariantList Social::idsInDownloads() const
         if (id.isEmpty() || id.compare(m_myId, Qt::CaseInsensitive) == 0)
             continue;
         QString name = fi.completeBaseName();
-        name.remove(QRegularExpression(QStringLiteral("^ID do Lobby - ")));
+        name.remove(QRegularExpression(trUi("^Lobby ID - ")));
         list << QVariantMap { { QStringLiteral("file"), fi.fileName() }, { QStringLiteral("name"), name.left(32) },
                                { QStringLiteral("id"), id } };
     }

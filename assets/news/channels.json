@@ -2,7 +2,7 @@
   "channels": [
     {
       "id": "lblaunch",
-      "name": "Novidades do Lobby",
+      "name": "Lobby News",
       "publisher": "Lobby",
       "initial": "A",
       "color": "#58D8A4",
@@ -10,39 +10,39 @@
       "following": true,
       "items": [
         {
-          "title": "Conheça a Home do Lobby e tudo o que dá para fazer só com o controle",
-          "art": "Bem-vindo ao Lobby",
+          "title": "Meet the Lobby Home screen and everything you can do with just a controller",
+          "art": "Welcome to Lobby",
           "color": "#2E5E54",
           "date": "2026-11-20",
-          "text": "O Lobby transforma o seu computador num console. Na Home ficam os seus jogos, do último que você jogou para o primeiro, e os atalhos para a Galeria, os Controles, as Configurações e o resto.\n\nTudo funciona com o controle, mas o teclado e o mouse também servem: Enter confirma, Esc volta e a tecla Super leva para a Home. Segure o botão Home do controle para abrir o menu rápido, com brilho, volume e o modo repouso."
+          "text": "Lobby turns your computer into a console. The Home screen holds your games, from the last one you played to the first, and the shortcuts to the Gallery, Controllers, Settings and the rest.\n\nEverything works with a controller, but the keyboard and mouse work too: Enter confirms, Esc goes back and the Super key takes you Home. Hold the controller's Home button to open the quick menu, with brightness, volume and sleep mode."
         },
         {
-          "title": "Capture a tela em qualquer lugar, até no meio do jogo",
-          "art": "Captura de tela",
+          "title": "Capture the screen anywhere, even in the middle of a game",
+          "art": "Screenshot",
           "color": "#3E3E66",
           "date": "2026-12-01",
-          "text": "Aperte o botão de captura do controle (Share, Create ou Capture). Nos controles que não têm esse botão, segure View e aperte LB. No teclado, use Print Screen.\n\nAs capturas vão para a sua pasta Imagens e aparecem na Galeria, com o nome do jogo e a data."
+          "text": "Press the capture button on the controller (Share, Create or Capture). On controllers without that button, hold View and press LB. On the keyboard, use Print Screen.\n\nScreenshots go to your Pictures folder and show up in the Gallery, with the game name and the date."
         },
         {
-          "title": "Galeria: veja, filtre e apague suas capturas e vídeos",
-          "art": "Galeria",
+          "title": "Gallery: view, filter and delete your screenshots and videos",
+          "art": "Gallery",
           "color": "#5A4A2A",
           "date": "2026-12-06",
-          "text": "A Galeria mostra as capturas da pasta Imagens e os vídeos da pasta Vídeos. Aperte Y para filtrar por jogo e X para escolher várias e apagar de uma vez. As apagadas vão para a lixeira."
+          "text": "The Gallery shows the screenshots in the Pictures folder and the videos in the Videos folder. Press Y to filter by game and X to pick several and delete them at once. Deleted ones go to the trash."
         },
         {
-          "title": "Mude a ordem dos jogadores apertando L + R",
-          "art": "Controles",
+          "title": "Change the player order by pressing L + R",
+          "art": "Controllers",
           "color": "#2F4F7A",
           "date": "2026-12-08",
-          "text": "Em Controles, escolha Mudar ordem dos controles e aperte L + R em cada controle, na ordem dos jogadores. Procurar controles faz todos vibrarem, para saber qual é qual."
+          "text": "In Controllers, choose Change controller order and press L + R on each controller, in player order. Searching for controllers makes them all vibrate, so you know which is which."
         }
       ]
     },
     {
       "id": "debian",
-      "name": "Notícias do Debian",
-      "publisher": "Projeto Debian",
+      "name": "Debian News",
+      "publisher": "Debian Project",
       "initial": "D",
       "color": "#A80030",
       "tint": "#FFFFFF",

@@ -13,7 +13,7 @@ Rectangle {
 
     property string caption: ""
     property string okText: ""
-    property string cancelText: "Cancelar"
+    property string cancelText: qsTr("Cancel")
     property string subtitle: ""
     property string image: ""
     property color imageColor: "transparent"

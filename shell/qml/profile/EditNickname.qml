@@ -10,16 +10,16 @@ Column {
         id: field
         objectName: "nicknameField"
         width: parent.width
-        label: "Apelido"
+        label: qsTr("Nickname")
         caption: User.nickname
         max: 20
-        question: "Insira o apelido."
+        question: qsTr("Enter the nickname.")
     }
     DialogButton {
         objectName: "saveNickname"
         width: 280
         primary: true
-        caption: "Salvar"
+        caption: qsTr("Save")
         isEnabled: field.caption.trim() !== ""
         onConfirmed: { User.nickname = field.caption.trim(); page.view.closeSubscreen() }
     }

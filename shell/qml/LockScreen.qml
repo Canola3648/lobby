@@ -19,9 +19,9 @@ Item {
 
     // Conteúdo provisório até as Novidades existirem (fase 6).
     readonly property var featured: [
-        { label: "Notícias", title: "[Título da notícia]", colorValue: "#8A3B5C" },
-        { label: "Já disponível", title: "[Nome do jogo]", colorValue: "#2F5FA8" },
-        { label: "Atualização", title: "[Novidade do sistema]", colorValue: "#3E6B3A" }
+        { label: qsTr("Headlines"), title: qsTr("[News title]"), colorValue: "#8A3B5C" },
+        { label: qsTr("Available now"), title: qsTr("[Game name]"), colorValue: "#2F5FA8" },
+        { label: qsTr("Updates"), title: qsTr("[System news]"), colorValue: "#3E6B3A" }
     ]
 
     // Valor usado para cliques do mouse no botão Home.
@@ -115,7 +115,7 @@ Item {
                 x: 28; y: parent.height - 26 - height
                 spacing: 10
                 Glyph { btn: "Y"; size: 30; textColor: "#1E1E22"; anchors.verticalCenter: parent.verticalCenter }
-                Text { text: "Em destaque"; color: Theme.text; font.pixelSize: 22 }
+                Text { text: qsTr("Featured"); color: Theme.text; font.pixelSize: 22 }
                 TapHandler { onTapped: view.openFeatured() }
             }
         }
@@ -129,7 +129,7 @@ Item {
             x: 300 + (parent.width - 300 - width) / 2; y: parent.height - 26 - height
             spacing: 10
             Glyph { btn: "A"; size: 30; anchors.verticalCenter: parent.verticalCenter }
-            Text { text: "Continuar"; color: Theme.text; font.pixelSize: 22 }
+            Text { text: qsTr("Continue"); color: Theme.text; font.pixelSize: 22 }
             TapHandler { onTapped: view.proceed() }
         }
     }
@@ -147,7 +147,7 @@ Item {
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             y: points.y - 12 - height
-            text: "Aperte o mesmo botão três vezes."
+            text: qsTr("Press the same button three times.")
             color: Theme.text
             font.pixelSize: 24
         }
@@ -171,7 +171,7 @@ Item {
             x: 28; y: parent.height - 26 - height
             spacing: 8
             Glyph { btn: "B"; size: 24; anchors.verticalCenter: parent.verticalCenter }
-            Text { text: "Voltar"; color: Theme.text; font.pixelSize: 18 }
+            Text { text: qsTr("Back"); color: Theme.text; font.pixelSize: 18 }
             TapHandler { onTapped: view.sleepAgain() }
         }
     }

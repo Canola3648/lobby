@@ -37,7 +37,7 @@ Item {
         Qt.callLater(() => { FocusEngine.scope = buttons; FocusEngine.select(previous) })
     }
     function sync() {
-        if (!Bluetooth.isAvailable) { notice = "Nenhum adaptador Bluetooth foi encontrado. Controles com fio funcionam assim que são conectados."; return }
+        if (!Bluetooth.isAvailable) { notice = qsTr("No Bluetooth adapter was found. Wired controllers work as soon as they are connected."); return }
         if (!Bluetooth.isOn) Bluetooth.turnOn(true)
         openLayer("sync")
     }
@@ -66,7 +66,7 @@ Item {
             }
             Text {
                 anchors { left: icon.right; leftMargin: 12; verticalCenter: parent.verticalCenter }
-                text: "Controles"
+                text: qsTr("Controllers")
                 color: Theme.text
                 font { pixelSize: 21; weight: Font.Medium }
             }
@@ -92,32 +92,32 @@ Item {
             ControllersButton {
                 id: orderButton
                 objectName: "orderButton"
-                caption: "Mudar ordem dos controles"
+                caption: qsTr("Change controller order")
                 isEnabled: Input.controllerConnected
                 onConfirmed: view.openLayer("order")
             }
             ControllersButton {
                 objectName: "searchButton"
-                caption: "Procurar controles"
+                caption: qsTr("Search for controllers")
                 isEnabled: Input.controllerConnected
                 onConfirmed: Input.rumble()
             }
             ControllersButton {
                 id: syncButton
                 objectName: "syncButton"
-                caption: "Sincronizar novos controles"
+                caption: qsTr("Pair new controllers")
                 onConfirmed: view.sync()
             }
             ControllersButton {
                 objectName: "closeButton"
-                caption: "Fechar"
+                caption: qsTr("Close")
                 onConfirmed: view.back()
             }
         }
     }
 
     Footer {
-        hints: [{ btn: "B", caption: "Voltar" }, { btn: "A", caption: "OK" }]
+        hints: [{ btn: "B", caption: qsTr("Back") }, { btn: "A", caption: "OK" }]
     }
 
     // --- Mudar ordem ----------------------------------------------------------
@@ -137,14 +137,14 @@ Item {
         Text {
             y: 110; width: parent.width
             horizontalAlignment: Text.AlignHCenter
-            text: "Aperte L + R no controle que vai ser o próximo jogador."
+            text: qsTr("Press L + R on the controller that will be the next player.")
             color: Theme.text
             font.pixelSize: 24
         }
         Text {
             y: 156; width: parent.width
             horizontalAlignment: Text.AlignHCenter
-            text: "Os controles que não apertarem ficam no fim, na ordem de antes."
+            text: qsTr("Controllers that are not pressed go to the end, in their previous order.")
             color: Theme.secondaryText
             font.pixelSize: 16
         }
@@ -153,7 +153,7 @@ Item {
             width: 1000
             noNumber: "L + R"
         }
-        Footer { hints: [{ btn: "A", caption: "Pronto" }] }
+        Footer { hints: [{ btn: "A", caption: qsTr("Done") }] }
     }
 
     // --- Sincronizar ----------------------------------------------------------
@@ -187,18 +187,18 @@ Item {
             Column {
                 x: 40; y: 32; width: parent.width - 80
                 spacing: 10
-                Text { text: "Sincronizar novos controles"; color: Theme.text; font.pixelSize: 22 }
+                Text { text: qsTr("Pair new controllers"); color: Theme.text; font.pixelSize: 22 }
                 Text {
                     width: parent.width
-                    text: "Coloque o controle no modo de pareamento (normalmente segurando o botão de sincronizar até a luz piscar). "
-                          + "Controles com fio funcionam assim que são conectados."
+                    text: qsTr("Put the controller in pairing mode (usually by holding the sync button until the light blinks). ")
+                          + qsTr("Wired controllers work as soon as they are connected.")
                     color: Theme.secondaryText
                     font.pixelSize: 15
                     wrapMode: Text.WordWrap
                 }
                 Text {
                     topPadding: 8
-                    text: Bluetooth.busy ? "Conectando..." : Bluetooth.searching ? "Procurando controles..." : "Busca encerrada."
+                    text: Bluetooth.busy ? qsTr("Connecting...") : Bluetooth.searching ? qsTr("Searching for controllers...") : qsTr("Search finished.")
                     color: Theme.softText
                     font.pixelSize: 16
                 }
@@ -210,20 +210,20 @@ Item {
                         SettingRow {
                             required property var modelData
                             label: modelData.name
-                            value: modelData.paired ? "Pareado" : ""
+                            value: modelData.paired ? qsTr("Paired") : ""
                             isEnabled: !Bluetooth.busy
                             onConfirmed: Bluetooth.connectTo(modelData.path)
                         }
                     }
                     SettingRow {
-                        label: "Procurar de novo"
+                        label: qsTr("Search again")
                         visible: !Bluetooth.searching
                         onConfirmed: Bluetooth.search()
                     }
                 }
             }
         }
-        Footer { hints: [{ btn: "B", caption: "Voltar" }, { btn: "A", caption: "Conectar" }] }
+        Footer { hints: [{ btn: "B", caption: qsTr("Back") }, { btn: "A", caption: qsTr("Connect") }] }
     }
 
     Loader {
@@ -318,7 +318,7 @@ Item {
             Text {
                 objectName: "noControllers"
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: "Nenhum controle conectado. O teclado e o mouse continuam funcionando."
+                text: qsTr("No controller connected. The keyboard and mouse still work.")
                 color: Theme.secondaryText
                 font.pixelSize: 14
             }

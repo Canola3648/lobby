@@ -6,12 +6,12 @@ Column {
     property var view
     SettingRow {
         objectName: "row_health"
-        label: "Informações sobre saúde e segurança"
+        label: qsTr("Health and safety information")
         onConfirmed: sectionItem.view.openSubscreen(label, health)
     }
     SettingRow {
         objectName: "row_errors"
-        label: "Histórico de erros"
+        label: qsTr("Error history")
         onConfirmed: sectionItem.view.openSubscreen(label, errors)
     }
 
@@ -21,11 +21,11 @@ Column {
             spacing: 18
             Repeater {
                 model: [
-                    "Faça uma pausa de 10 a 15 minutos a cada hora de jogo, mesmo que não sinta necessidade.",
-                    "Jogue num ambiente bem iluminado e mantenha uma distância confortável da tela.",
-                    "Se sentir cansaço, dor nas mãos, nos pulsos ou nos olhos, tontura ou enjoo, pare de jogar e descanse.",
-                    "Algumas pessoas podem ter convulsões ao ver luzes piscando. Se você ou alguém da família tem histórico de epilepsia, procure um médico antes de jogar.",
-                    "Use fones de ouvido em volume moderado para proteger a audição."
+                    qsTr("Take a 10 to 15 minute break every hour of play, even if you don't feel you need it."),
+                    qsTr("Play in a well-lit room and keep a comfortable distance from the screen."),
+                    qsTr("If you feel tired, or have pain in your hands, wrists or eyes, dizziness or nausea, stop playing and rest."),
+                    qsTr("Some people may have seizures when seeing flashing lights. If you or anyone in your family has a history of epilepsy, see a doctor before playing."),
+                    qsTr("Use headphones at a moderate volume to protect your hearing.")
                 ]
                 Text {
                     required property string modelData
@@ -38,7 +38,7 @@ Column {
                 }
             }
             // Precisa de um item selecionável para a página ter foco.
-            SettingRow { rowStyle: "subscreen"; label: "Entendi"; onConfirmed: sectionItem.view.closeSubscreen() }
+            SettingRow { rowStyle: "subscreen"; label: qsTr("Got it"); onConfirmed: sectionItem.view.closeSubscreen() }
         }
     }
     Component {
@@ -47,7 +47,7 @@ Column {
             readonly property var list: Settings.errorsHistory()
             Message {
                 visible: parent.list.length === 0
-                caption: "Nenhum erro registrado."
+                caption: qsTr("No errors recorded.")
             }
             Repeater {
                 model: parent.list

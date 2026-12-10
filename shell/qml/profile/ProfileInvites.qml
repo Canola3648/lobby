@@ -3,5 +3,5 @@ import Lobby.Shell
 
 Message {
     property var view
-    caption: "Aqui você verá os convites de amigos que lhe convidarem para jogar partidas online em softwares compatíveis."
+    caption: qsTr("Here you will see invitations from friends who invite you to play online matches in compatible software.")
 }

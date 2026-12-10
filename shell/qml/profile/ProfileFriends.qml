@@ -12,7 +12,7 @@ Column {
     OfflineNotice { visible: !sectionItem.isOpen }
     Message {
         visible: sectionItem.isOpen && Social.friends.length === 0
-        caption: "Envie solicitações de amizade aos usuários com quem quer jogar online! Em \"Adicionar amigo\" estão o seu ID e o jeito de adicionar o de outra pessoa."
+        caption: qsTr("Send friend requests to the users you want to play online with! \"Add friend\" has your ID and the way to add someone else's.")
     }
     Repeater {
         model: sectionItem.isOpen ? Social.friends : []
@@ -28,8 +28,8 @@ Column {
                 function onActionFired(action) {
                     if (action !== Input.Plus) return
                     const a = row.friendInfo
-                    sectionItem.view.confirm("Remover " + a.name + " da lista de amigos?\nVocês deixam de se ver online e a conversa é apagada.",
-                                         "Remover", () => Social.unregister(a.id))
+                    sectionItem.view.confirm("Remover " + a.name + qsTr(" from your friend list?\nYou will no longer see each other online and the conversation will be deleted."),
+                                         qsTr("Remove"), () => Social.unregister(a.id))
                 }
             }
         }

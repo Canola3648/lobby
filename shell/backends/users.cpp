@@ -1,4 +1,5 @@
 #include "users.h"
+#include "i18n.h"
 
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
@@ -58,10 +59,10 @@ QString errorText(const QDBusMessage &r)
 {
     const QString n = r.errorName();
     if (n.contains(QLatin1String("PermissionDenied")) || n.contains(QLatin1String("NotAuthorized")) || n.contains(QLatin1String("AccessDenied")))
-        return QStringLiteral("A mudança não foi autorizada.");
+        return trUi("The change was not authorized.");
     if (n.contains(QLatin1String("UserExists")))
-        return QStringLiteral("Já existe um usuário com esse login.");
-    return QStringLiteral("Não foi possível concluir.\n") + r.errorMessage();
+        return trUi("A user with this login already exists.");
+    return trUi("Could not finish.\n") + r.errorMessage();
 }
 } // namespace
 
@@ -144,16 +145,16 @@ void Users::finish(bool ok, const QString &message)
 void Users::create(const QString &login, const QString &name, const QString &password, bool admin)
 {
     if (!validLogin(login)) {
-        emit done(false, QStringLiteral("O login deve começar com letra e ter só letras minúsculas, números, - ou _."));
+        emit done(false, trUi("The login must start with a letter and use only lowercase letters, numbers, - or _."));
         return;
     }
     if (password.length() < 4) {
-        emit done(false, QStringLiteral("A senha precisa ter pelo menos 4 caracteres."));
+        emit done(false, trUi("The password must have at least 4 characters."));
         return;
     }
     const QByteArray encrypted = encrypt(password);
     if (encrypted.isEmpty()) {
-        emit done(false, QStringLiteral("Não foi possível preparar a senha."));
+        emit done(false, trUi("Could not prepare the password."));
         return;
     }
     // CreateUser(login, nome completo, tipo: 0 comum, 1 administrador).
@@ -162,16 +163,16 @@ void Users::create(const QString &login, const QString &name, const QString &pas
            [this, encrypted, login](const QDBusMessage &r) {
                const QString path = r.arguments().value(0).value<QDBusObjectPath>().path();
                call(method(path, service + QStringLiteral(".User"), QStringLiteral("SetPassword"), { QString::fromLatin1(encrypted), QString() }),
-                      [this, login](const QDBusMessage &) { finish(true, QStringLiteral("Usuário %1 criado.").arg(login)); });
+                      [this, login](const QDBusMessage &) { finish(true, trUi("User %1 created.").arg(login)); });
            });
 }
 
 void Users::unregister(int uid, bool deleteFiles)
 {
     if (static_cast<uid_t>(uid) == getuid()) {
-        emit done(false, QStringLiteral("Não é possível remover o usuário em uso."));
+        emit done(false, trUi("The user in use cannot be removed."));
         return;
     }
     call(method(QStringLiteral("/org/freedesktop/Accounts"), service, QStringLiteral("DeleteUser"), { static_cast<qint64>(uid), deleteFiles }),
-           [this](const QDBusMessage &) { finish(true, QStringLiteral("Usuário removido.")); });
+           [this](const QDBusMessage &) { finish(true, trUi("User removed.")); });
 }

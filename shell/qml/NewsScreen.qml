@@ -96,7 +96,7 @@ Item {
                 }
                 Text {
                     anchors { left: icon.right; leftMargin: 14; verticalCenter: parent.verticalCenter }
-                    text: "Novidades"
+                    text: qsTr("News")
                     color: Theme.text
                     font { pixelSize: 22; weight: Font.Medium }
                 }
@@ -117,7 +117,7 @@ Item {
                                 model: view.newChannels.slice(0, 3)
                                 ChannelIcon { required property var modelData; channel: modelData; size: 32 }
                             }
-                            Text { anchors.verticalCenter: parent.verticalCenter; text: "Novo"; color: Theme.accent; font.pixelSize: 15 }
+                            Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("New"); color: Theme.accent; font.pixelSize: 15 }
                         }
                     }
                     FocusableArea {
@@ -130,7 +130,7 @@ Item {
                             color: channelsButton.selected ? Theme.selected : "transparent"
                             border { color: channelsButton.selected ? Theme.accent : Theme.text; width: channelsButton.selected ? 3 : 2 }
                         }
-                        Text { anchors.centerIn: parent; text: "Procurar canais"; color: Theme.text; font.pixelSize: 17 }
+                        Text { anchors.centerIn: parent; text: qsTr("Find channels"); color: Theme.text; font.pixelSize: 17 }
                         Rectangle {
                             anchors { right: parent.right; top: parent.top; margins: 4 }
                             width: 16; height: 16; radius: 8
@@ -159,7 +159,7 @@ Item {
                     y: 14
                     width: parent.width
                     spacing: 10
-                    GroupTitle { visible: view.featured.length > 0; caption: "Em destaque"; height: 30 }
+                    GroupTitle { visible: view.featured.length > 0; caption: qsTr("Featured"); height: 30 }
                     Grid {
                         columns: 3; spacing: 12
                         Repeater {
@@ -169,7 +169,7 @@ Item {
                             NewsCard { required property var modelData; required property int index; objectName: "article" + index; article: modelData }
                         }
                     }
-                    GroupTitle { visible: view.recent.length > 0; caption: "Mais recentes"; height: 40 }
+                    GroupTitle { visible: view.recent.length > 0; caption: qsTr("Latest"); height: 40 }
                     Grid {
                         columns: 3; spacing: 12
                         Repeater {
@@ -183,7 +183,7 @@ Item {
                         topPadding: 160
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
-                        text: News.loading ? "Carregando..." : "Siga um canal para ver as novidades dele aqui."
+                        text: News.loading ? qsTr("Loading...") : qsTr("Follow a channel to see its news here.")
                         color: Theme.secondaryText
                         font.pixelSize: 18
                     }
@@ -191,7 +191,7 @@ Item {
             }
         }
         Footer {
-            hints: [{ btn: "Y", caption: "Lista de canais" }, { btn: "B", caption: "Voltar" }, { btn: "A", caption: "OK" }]
+            hints: [{ btn: "Y", caption: qsTr("Channel list") }, { btn: "B", caption: qsTr("Back") }, { btn: "A", caption: "OK" }]
         }
     }
 
@@ -203,7 +203,7 @@ Item {
             x: 28; width: parent.width - 56; height: 72
             Text {
                 x: 16; anchors.verticalCenter: parent.verticalCenter
-                text: "Procurar canais"
+                text: qsTr("Find channels")
                 color: Theme.text
                 font { pixelSize: 22; weight: Font.Medium }
             }
@@ -220,7 +220,7 @@ Item {
                 y: 24
                 width: parent.width
                 spacing: 10
-                Text { text: "Se você seguir um canal, verá as últimas novidades dele."; color: Theme.softText; font.pixelSize: 17; bottomPadding: 8 }
+                Text { text: qsTr("If you follow a channel, you'll see its latest news."); color: Theme.softText; font.pixelSize: 17; bottomPadding: 8 }
                 Repeater {
                     id: channelsRep
                     model: News.channels.filter(c => view.channelsFilter === 0 || c.following)
@@ -254,7 +254,7 @@ Item {
                                     visible: channelRow.modelData.newOne
                                     width: 56; height: 20
                                     color: Theme.accent
-                                    Text { anchors.centerIn: parent; text: "Novo"; color: Theme.background; font.pixelSize: 13 }
+                                    Text { anchors.centerIn: parent; text: qsTr("New"); color: Theme.background; font.pixelSize: 13 }
                                 }
                                 Text { text: channelRow.modelData.publisher; color: Theme.secondaryText; font.pixelSize: 14 }
                             }
@@ -263,7 +263,7 @@ Item {
                             objectName: "following"
                             visible: channelRow.modelData.following
                             anchors { right: parent.right; rightMargin: 20; bottom: parent.bottom; bottomMargin: 14 }
-                            text: "Seguindo"
+                            text: qsTr("Following")
                             color: Theme.softText
                             font.pixelSize: 14
                         }
@@ -277,10 +277,10 @@ Item {
             Column {
                 x: 32; y: 28; width: parent.width - 64
                 spacing: 16
-                Text { text: "Mostrar"; color: Theme.secondaryText; font.pixelSize: 17 }
+                Text { text: qsTr("Show"); color: Theme.secondaryText; font.pixelSize: 17 }
                 Rectangle { width: parent.width; height: 1; color: Theme.line }
                 Repeater {
-                    model: ["Todos os canais", "Canais seguidos"]
+                    model: [qsTr("All channels"), qsTr("Followed channels")]
                     Row {
                         required property string modelData
                         required property int index
@@ -299,8 +299,8 @@ Item {
             }
         }
         Footer {
-            hints: [{ btn: "Y", caption: view.channelsFilter === 0 ? "Só os seguidos" : "Todos os canais" }, { btn: "B", caption: "Voltar" },
-                    { btn: "A", caption: "Seguir" }]
+            hints: [{ btn: "Y", caption: view.channelsFilter === 0 ? qsTr("Followed only") : qsTr("All channels") }, { btn: "B", caption: qsTr("Back") },
+                    { btn: "A", caption: qsTr("Follow") }]
         }
     }
 
@@ -377,7 +377,7 @@ Item {
                 Text {
                     visible: view.article !== null && view.article.link !== ""
                     width: parent.width; topPadding: 12
-                    text: view.article ? "Leia mais em " + view.article.link : ""
+                    text: view.article ? qsTr("Read more at ") + view.article.link : ""
                     color: Theme.secondaryText
                     font.pixelSize: 14
                     elide: Text.ElideRight
@@ -385,8 +385,8 @@ Item {
             }
         }
         Footer {
-            hints: view.article && view.article.link ? [{ btn: "X", caption: "Abrir no navegador" }, { btn: "B", caption: "Voltar" }]
-                                                     : [{ btn: "B", caption: "Voltar" }]
+            hints: view.article && view.article.link ? [{ btn: "X", caption: qsTr("Open in the browser") }, { btn: "B", caption: qsTr("Back") }]
+                                                     : [{ btn: "B", caption: qsTr("Back") }]
         }
     }
 
@@ -407,7 +407,7 @@ Item {
     component NewsCard: FocusableArea {
         id: card
         property var article
-        readonly property string key: "noticia:" + article.channel + ":" + article.title
+        readonly property string key: "article:" + article.channel + ":" + article.title
         width: (columnsBox.width - 24) / 3; height: 186 + 92
         onConfirmed: view.openArticle(article, card)
         onSelectedChanged: if (selected) { view.currentKey = key; flick.show(card) }

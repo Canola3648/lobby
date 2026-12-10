@@ -163,7 +163,7 @@ private slots:
 
         // Ana pede; Bia recebe o pedido e aceita.
         QSignalSpy currentRequest(&b, &Social::requestReceived);
-        a.addFriend(b.myId(), QStringLiteral("Bia"), QStringLiteral("oi, é a Ana"));
+        a.addFriend(b.myId(), QStringLiteral("Bia"), QStringLiteral("hi, it's Ana"));
         QTRY_COMPARE(a.requests().size(), 1);
         QVERIFY(directPort(sa, b.myKey(), b.directPort()));
         QVERIFY(currentRequest.wait(15000));
@@ -177,10 +177,10 @@ private slots:
 
         // Mensagem com acento e quebra de linha chega igual e entra no histórico.
         QSignalSpy received(&b, &Social::receivedMessage);
-        a.send(b.myKey(), QStringLiteral("Olá, Bia!\nVamos jogar? ❤"));
+        a.send(b.myKey(), QStringLiteral("Hello, Bia!\nShall we play? ❤"));
         QVERIFY(received.wait(15000));
         QCOMPARE(received.last().at(0).toString(), a.myKey());
-        QCOMPARE(received.last().at(2).toString(), QStringLiteral("Olá, Bia!\nVamos jogar? ❤"));
+        QCOMPARE(received.last().at(2).toString(), QStringLiteral("Hello, Bia!\nShall we play? ❤"));
         QTRY_COMPARE(b.unread(), 1);
         QSignalSpy history(&b, &Social::historyArrived);
         b.requestHistory(a.myKey());

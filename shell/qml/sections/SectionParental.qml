@@ -5,8 +5,8 @@ Column {
     id: sectionItem
     property var view
     SettingRow {
-        label: "Configurar o controle parental"
-        note: "Restrinja quais jogos e apps podem ser abertos neste aparelho."
-        onConfirmed: sectionItem.view.notify("O controle parental vai funcionar junto com a biblioteca de jogos, que ainda está sendo feita.")
+        label: qsTr("Set up parental controls")
+        note: qsTr("Restrict which games and apps can be opened on this device.")
+        onConfirmed: sectionItem.view.notify(qsTr("Parental controls will work together with the game library, which is still being built."))
     }
 }

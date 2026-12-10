@@ -3,5 +3,5 @@ import Lobby.Shell
 
 Message {
     property var view
-    caption: "Os jogos que seus amigos jogarem serão exibidos de acordo com o histórico de jogo."
+    caption: qsTr("The games your friends play will be shown based on their play history.")
 }

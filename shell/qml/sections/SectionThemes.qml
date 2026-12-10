@@ -5,14 +5,14 @@ Column {
     property var view
     SettingRow {
         objectName: "theme_light"
-        label: "Claro"
-        value: Settings.lightTheme ? "Ativo" : ""
+        label: qsTr("Light")
+        value: Settings.lightTheme ? qsTr("Active") : ""
         onConfirmed: Settings.set("theme", "isLight")
     }
     SettingRow {
         objectName: "theme_dark"
-        label: "Escuro"
-        value: Settings.lightTheme ? "" : "Ativo"
+        label: qsTr("Dark")
+        value: Settings.lightTheme ? "" : qsTr("Active")
         onConfirmed: Settings.set("theme", "dark")
     }
 }

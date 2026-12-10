@@ -29,12 +29,12 @@ Column {
     }
     function messageState(m) {
         if (!m.my) return ""
-        return m.currentState === "delivered" ? "Entregue" : m.currentState === "sent" ? "Enviada" : "Na fila"
+        return m.currentState === "delivered" ? qsTr("Delivered") : m.currentState === "sent" ? qsTr("Sent") : qsTr("Queued")
     }
 
     Message {
         visible: conversation.messages.length === 0
-        caption: "Nenhuma mensagem ainda. Diga oi!"
+        caption: qsTr("No messages yet. Say hi!")
     }
     Repeater {
         model: conversation.messages
@@ -74,7 +74,7 @@ Column {
     Text {
         visible: conversation.friendInfo.online === false
         width: parent.width
-        text: (conversation.friendInfo.name ?? "") + " está offline. As mensagens ficam na fila e são entregues quando ficar online."
+        text: (conversation.friendInfo.name ?? "") + qsTr(" is offline. Messages wait in the queue and are delivered when they come online.")
         color: Theme.softText
         font.pixelSize: 14
         wrapMode: Text.WordWrap
@@ -87,8 +87,8 @@ Column {
             objectName: "messageField"
             width: parent.width - send.width - 16
             max: 2000
-            question: "Escreva a mensagem."
-            placeholder: "Escreva aqui"
+            question: qsTr("Write the message.")
+            placeholder: qsTr("Write here")
         }
         DialogButton {
             id: send
@@ -96,7 +96,7 @@ Column {
             anchors.bottom: parent.bottom
             width: 160
             primary: true
-            caption: "Enviar"
+            caption: qsTr("Send")
             isEnabled: field.caption.trim() !== ""
             onConfirmed: conversation.send()
         }

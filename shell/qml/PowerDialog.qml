@@ -52,14 +52,14 @@ Rectangle {
                     spacing: 8
                     Text {
                         width: parent.width
-                        text: "Ativar o modo repouso?"
+                        text: qsTr("Turn on sleep mode?")
                         color: Theme.text
                         font.pixelSize: 19
                         wrapMode: Text.WordWrap
                     }
                     Text {
                         width: parent.width
-                        text: "Para sair do modo repouso, aperte o botão Home. O modo repouso também pode ser ativado nas configurações rápidas (segure o botão Home)."
+                        text: qsTr("To leave sleep mode, press the Home button. Sleep mode can also be turned on from the quick settings (hold the Home button).")
                         color: Theme.softText
                         font.pixelSize: 14
                         lineHeight: 1.15
@@ -73,8 +73,8 @@ Rectangle {
                 height: 62
                 Repeater {
                     model: [
-                        { name: "Voltar", id: "back" },
-                        { name: "Modo repouso", id: "sleep" }
+                        { name: qsTr("Back"), id: "back" },
+                        { name: qsTr("Sleep mode"), id: "sleep" }
                     ]
                     FocusableArea {
                         id: option
@@ -104,8 +104,8 @@ Rectangle {
                 spacing: 16
                 Repeater {
                     model: [
-                        { name: "Reiniciar", id: "restart" },
-                        { name: "Desligar", id: "powerOff" }
+                        { name: qsTr("Restart"), id: "restart" },
+                        { name: qsTr("Power off"), id: "powerOff" }
                     ]
                     FocusableArea {
                         id: power

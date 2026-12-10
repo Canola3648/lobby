@@ -7,14 +7,14 @@ Column {
     width: parent ? parent.width : 600
     Message {
         caption: !Social.isAvailable
-               ? "O Serviço online não está rodando neste aparelho. Ele precisa do termchatd (instalado junto com o Lobby)."
-               : Social.currentState === "locked" ? "Você está desconectado do Serviço online." : "Conectando ao Serviço online..."
+               ? qsTr("The online service is not running on this device. It needs termchatd (installed with Lobby).")
+               : Social.currentState === "locked" ? qsTr("You are disconnected from the online service.") : qsTr("Connecting to the online service...")
     }
     Item { width: 1; height: 24 }
     SettingRow {
         objectName: "goOnlineRow"
         visible: Social.currentState === "locked"
-        label: "Conectar ao Serviço online"
+        label: qsTr("Connect to the online service")
         onConfirmed: Social.requestInput()
     }
 }

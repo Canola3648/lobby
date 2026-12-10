@@ -46,7 +46,7 @@ Item {
     }
 
     function insertChar(ch) {
-        if (caption.length >= max) { notice = "Limite de " + max + " caracteres."; return }
+        if (caption.length >= max) { notice = qsTr("Limit of ") + max + qsTr(" characters."); return }
         caption = caption.slice(0, cursor) + ch + caption.slice(cursor)
         cursor += ch.length
         shift = false
@@ -214,7 +214,7 @@ Item {
                 }
             }
         }
-        Key { column: 1; row: 5; label: "PT"; onConfirmed: keyboard.notice = "Idioma do teclado: Português (Brasil)" }
+        Key { column: 1; row: 5; label: "PT"; onConfirmed: keyboard.notice = qsTr("Keyboard language: Portuguese (Brazil)") }
         Key {
             column: 2; row: 5; label: "⇧"; labelSize: 28
             labelColor: keyboard.shift ? Theme.accent : "white"
@@ -235,7 +235,7 @@ Item {
         Key {
             objectName: "spaceKey"
             column: 7; row: 5; colSpan: 5
-            label: "Espaço"; background: "#8A8A90"; labelSize: 21; shortcut: "Y"
+            label: qsTr("Space"); background: "#8A8A90"; labelSize: 21; shortcut: "Y"
             onConfirmed: keyboard.insertChar(" ")
         }
         Key {
@@ -247,7 +247,7 @@ Item {
         Key {
             column: 12; row: 2; rowSpan: 2
             label: "Enter"; labelColor: "#9A9AA0"
-            onConfirmed: keyboard.notice = "Este campo tem uma linha só."
+            onConfirmed: keyboard.notice = qsTr("This field has a single line.")
         }
         Key {
             objectName: "okKey"
@@ -274,9 +274,9 @@ Item {
                 }
                 Hint { btn: "L"; caption: "←"; action: () => keyboard.cursor = Math.max(0, keyboard.cursor - 1) }
                 Hint { btn: "R"; caption: "→"; action: () => keyboard.cursor = Math.min(keyboard.caption.length, keyboard.cursor + 1) }
-                Hint { btn: "LS"; caption: "Maiúscula"; action: () => keyboard.shift = !keyboard.shift }
-                Hint { btn: "X"; caption: "Cancelar"; action: () => keyboard.cancel() }
-                Hint { btn: "A"; caption: "Selecionar" }
+                Hint { btn: "LS"; caption: qsTr("Shift"); action: () => keyboard.shift = !keyboard.shift }
+                Hint { btn: "X"; caption: qsTr("Cancel"); action: () => keyboard.cancel() }
+                Hint { btn: "A"; caption: qsTr("Select") }
             }
         }
     }

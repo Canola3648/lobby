@@ -60,8 +60,8 @@ Window {
     function toggleFavorite() {
         if (onStartPage) return
         const address = page.url.toString()
-        if (favorites.has(address)) { favorites.unregister(address); notify("Removido dos favoritos.") }
-        else { favorites.addFriend(page.title, address); notify("Adicionado aos favoritos.") }
+        if (favorites.has(address)) { favorites.unregister(address); notify(qsTr("Removed from favorites.")) }
+        else { favorites.addFriend(page.title, address); notify(qsTr("Added to favorites.")) }
     }
 
     // --- Bloqueio de anúncios -----------------------------------------------------
@@ -72,11 +72,11 @@ Window {
         profile.userScripts.clear()
         if (!blocker.isActive || !blocker.generalCss) return
         const script = WebEngine.script()
-        script.name = "lblaunch-anuncios"
+        script.name = "lblaunch-ads"
         script.injectionPoint = WebEngineScript.DocumentReady
         script.worldId = WebEngineScript.ApplicationWorld
         script.runsOnSubFrames = false
-        script.sourceCode = "(function(){var s=document.createElement('style');s.id='lblaunch-anuncios';s.textContent="
+        script.sourceCode = "(function(){var s=document.createElement('style');s.id='lblaunch-ads';s.textContent="
             + JSON.stringify(blocker.generalCss) + ";(document.head||document.documentElement).appendChild(s);})()"
         profile.userScripts.insert(script)
     }
@@ -95,7 +95,12 @@ Window {
     // Favoritos na página inicial (lista de links que o cursor alcança).
     function showFavoritesOnStartPage() {
         if (!onStartPage) return
-        page.runJavaScript("window.mostrarFavoritos && window.mostrarFavoritos(" + JSON.stringify(favorites.list) + ")")
+        const texts = { lang: qsTr("en"), page: qsTr("Home page"), title: qsTr("Browser"), search: qsTr("Search"),
+                        query: qsTr("Search or type an address"),
+                        help1: qsTr("The left stick (or the D-pad) moves the cursor and the right stick scrolls the page."),
+                        help2: qsTr("L and R go back and forward. The top button opens the address bar and + opens the menu.") }
+        page.runJavaScript("window.setTexts && window.setTexts(" + JSON.stringify(texts) + ");"
+                           + "window.showFavorites && window.showFavorites(" + JSON.stringify(favorites.list) + ")")
     }
     Connections {
         target: favorites
@@ -113,67 +118,67 @@ Window {
     function open(caption) { const e = address(String(caption)); if (e) page.url = e }
     function openAddress() {
         editingField = false
-        if (!shellKeyboard.request("Insira um endereço ou pesquise.", page.url.toString().startsWith("qrc:") ? "" : page.url.toString(), false))
+        if (!shellKeyboard.request(qsTr("Enter an address or search."), page.url.toString().startsWith("qrc:") ? "" : page.url.toString(), false))
             addressBar.forceActiveFocus()
     }
     // Depois de um clique do controle: se caiu num campo de texto, pede o texto ao shell.
     function showField() {
         page.runJavaScript(`(function () {
             var e = document.activeElement; if (!e) return null;
-            var t = (e.tagName || '').toLowerCase(), tipo = (e.type || '').toLowerCase();
-            if (t === 'select') return (e.multiple || e.size > 1) ? null : { lista: true };
-            var texto = ['text', 'search', 'email', 'url', 'password', 'tel', 'number', ''];
-            if (!(e.isContentEditable || t === 'textarea' || (t === 'input' && texto.indexOf(tipo) >= 0))) return null;
-            var nome = (e.name || '').toLowerCase();
-            return { valor: e.isContentEditable ? e.innerText : e.value, senha: tipo === 'password',
-                     rotulo: e.placeholder || e.getAttribute('aria-label') || '',
-                     enviar: !!e.form && (tipo === 'search' || ['q', 'query', 'search', 's'].indexOf(nome) >= 0) };
+            var t = (e.tagName || '').toLowerCase(), type = (e.type || '').toLowerCase();
+            if (t === 'select') return (e.multiple || e.size > 1) ? null : { list: true };
+            var textTypes = ['text', 'search', 'email', 'url', 'password', 'tel', 'number', ''];
+            if (!(e.isContentEditable || t === 'textarea' || (t === 'input' && textTypes.indexOf(type) >= 0))) return null;
+            var name = (e.name || '').toLowerCase();
+            return { value: e.isContentEditable ? e.innerText : e.value, password: type === 'password',
+                     label: e.placeholder || e.getAttribute('aria-label') || '',
+                     send: !!e.form && (type === 'search' || ['q', 'query', 'search', 's'].indexOf(name) >= 0) };
         })()`, (r) => {
             if (!r) return
             if (r.list) { controller.listMode = true; return }
             editingField = true
             sendAfter = r.send
-            if (!shellKeyboard.request(r.label || (r.password ? "Insira a senha." : "Insira o texto."), r.value, r.password)) editingField = false
+            if (!shellKeyboard.request(r.label || (r.password ? qsTr("Enter the password.") : qsTr("Enter the text.")), r.value, r.password)) editingField = false
         })
     }
     function fillField(caption) {
-        page.runJavaScript(`(function (v, enviar) {
+        page.runJavaScript(`(function (v, send) {
             var e = document.activeElement; if (!e) return;
             if (e.isContentEditable) e.innerText = v; else e.value = v;
             e.dispatchEvent(new Event('input', { bubbles: true }));
             e.dispatchEvent(new Event('change', { bubbles: true }));
-            if (enviar && e.form) { if (e.form.requestSubmit) e.form.requestSubmit(); else e.form.submit(); }
-        })(${JSON.stringify(texto)}, ${enviarDepois})`)
+            if (send && e.form) { if (e.form.requestSubmit) e.form.requestSubmit(); else e.form.submit(); }
+        })(${JSON.stringify(caption)}, ${sendAfter})`)
     }
 
     // Itens do painel aberto: { nome, detalhe, acao, remover }.
     readonly property var menuOptions: panel === "favorites" ? favoritesOptions
                                     : panel === "clearAll" ? clearOptions : mainOptions
     readonly property var mainOptions: [
-        { name: "Página inicial", action: () => page.url = startPage },
-        { name: "Favoritos", detail: favorites.list.length ? String(favorites.list.length) : "", action: () => win.openPanel("favorites"), keep: true },
+        { name: qsTr("Home page"), action: () => page.url = startPage },
+        { name: qsTr("Favorites"), detail: favorites.list.length ? String(favorites.list.length) : "", action: () => win.openPanel("favorites"), keep: true },
         onStartPage ? null
-            : { name: favorite ? "Remover dos favoritos" : "Adicionar aos favoritos", action: () => win.toggleFavorite() },
-        { name: "Recarregar", action: () => page.reload() },
-        { name: "Aumentar o zoom", detail: Math.round(zoom * 100) + "%", action: () => win.zoomScale = Math.min(2.5, win.zoomScale + 0.1), keep: true },
-        { name: "Diminuir o zoom", action: () => win.zoomScale = Math.max(0.5, win.zoomScale - 0.1), keep: true },
-        { name: "Zoom normal", action: () => win.zoomScale = 1.0 },
-        { name: "Bloquear anúncios",
-          detail: blocker.isActive ? (blocker.blockedInPage > 0 ? "Sim · " + blocker.blockedInPage + " nesta página" : "Sim") : "Não",
+            : { name: favorite ? qsTr("Remove from favorites") : qsTr("Add to favorites"), action: () => win.toggleFavorite() },
+        { name: qsTr("Reload"), action: () => page.reload() },
+        { name: qsTr("Zoom in"), detail: Math.round(zoom * 100) + "%", action: () => win.zoomScale = Math.min(2.5, win.zoomScale + 0.1), keep: true },
+        { name: qsTr("Zoom out"), action: () => win.zoomScale = Math.max(0.5, win.zoomScale - 0.1), keep: true },
+        { name: qsTr("Reset zoom"), action: () => win.zoomScale = 1.0 },
+        { name: qsTr("Block ads"),
+          detail: blocker.isActive ? (blocker.blockedInPage > 0 ? qsTr("Yes · ") + blocker.blockedInPage + qsTr(" on this page") : qsTr("Yes")) : qsTr("No"),
           action: () => blocker.isActive = !blocker.isActive, keep: true },
-        { name: "Limpar dados de navegação", action: () => win.openPanel("clearAll"), keep: true },
-        { name: "Fechar o navegador", action: () => Qt.quit() }
+        { name: qsTr("Clear browsing data"), action: () => win.openPanel("clearAll"), keep: true },
+        { name: qsTr("Close the browser"), action: () => Qt.quit() }
     ].filter(o => o !== null)
     readonly property var favoritesOptions: favorites.list.length === 0
-        ? [{ name: "Nenhum favorito ainda.", detail: "", action: () => {}, keep: true }]
+        ? [{ name: qsTr("No favorites yet."), detail: "", action: () => {}, keep: true }]
         : favorites.list.map(f => ({ name: f.title, detail: f.address.replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, ""),
                                       action: () => page.url = f.address, unregister: () => favorites.unregister(f.address) }))
     readonly property var clearOptions: [
-        { name: "Cancelar", action: () => {} },
-        { name: "Apagar os dados", action: () => navigationData.clearAndReopen(onStartPage ? "" : page.url.toString()) }
+        { name: qsTr("Cancel"), action: () => {} },
+        { name: qsTr("Delete the data"), action: () => navigationData.clearAndReopen(onStartPage ? "" : page.url.toString()) }
     ]
-    readonly property string panelTitle: panel === "favorites" ? "Favoritos"
-        : panel === "clearAll" ? "Apagar cookies, cache, histórico e dados salvos pelos sites? Os favoritos continuam. O navegador vai reabrir." : ""
+    readonly property string panelTitle: panel === "favorites" ? qsTr("Favorites")
+        : panel === "clearAll" ? qsTr("Delete cookies, cache, history and data saved by websites? Your favorites are kept. The browser will reopen.") : ""
     function choose(idx) {
         const o = menuOptions[idx]
         if (!o) return
@@ -186,7 +191,7 @@ Window {
         if (!o || !o.unregister) return
         o.unregister()
         itemMenu = Math.max(0, Math.min(itemMenu, menuOptions.length - 1))
-        notify("Removido dos favoritos.")
+        notify(qsTr("Removed from favorites."))
     }
 
     Connections {
@@ -243,13 +248,13 @@ Window {
         // Downloads vão para a pasta Downloads (XDG), que é o padrão do perfil.
         onDownloadRequested: (download) => {
             download.accept()
-            win.notify("Baixando " + download.downloadFileName + "…")
+            win.notify(qsTr("Downloading ") + download.downloadFileName + "…")
         }
         onDownloadFinished: (download) => {
             if (download.state === WebEngineDownloadRequest.DownloadCompleted)
-                win.notify(download.downloadFileName + " foi salvo em Downloads.")
+                win.notify(download.downloadFileName + qsTr(" was saved to Downloads."))
             else if (download.state === WebEngineDownloadRequest.DownloadInterrupted)
-                win.notify("Não foi possível baixar " + download.downloadFileName + ".")
+                win.notify(qsTr("Could not download ") + download.downloadFileName + ".")
         }
     }
 
@@ -299,7 +304,7 @@ Window {
                 Text {
                     visible: !addressBar.text && !addressBar.activeFocus
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Pesquise ou digite um endereço"
+                    text: qsTr("Search or type an address")
                     color: colors.soft
                     font.pixelSize: 16 * win.s
                 }
@@ -353,12 +358,12 @@ Window {
             spacing: 22 * win.s
             Repeater {
                 model: win.panel === "favorites" && favorites.list.length > 0
-                    ? [{ b: controller.labels.leftArea, t: "Remover" }, { b: controller.labels.back, t: "Voltar" }, { b: controller.labels.confirm, t: "Abrir" }]
+                    ? [{ b: controller.labels.left, t: qsTr("Remove") }, { b: controller.labels.back, t: qsTr("Back") }, { b: controller.labels.confirm, t: qsTr("Open") }]
                     : win.menuOpen
-                    ? [{ b: controller.labels.back, t: "Voltar" }, { b: controller.labels.confirm, t: "OK" }]
-                    : [{ b: controller.labels.back, t: "Voltar" }, { b: controller.labels.r, t: "Avançar" },
-                       { b: controller.labels.leftArea, t: "Recarregar" }, { b: controller.labels.up, t: "Endereço" },
-                       { b: controller.labels.plus, t: "Menu" }, { b: controller.labels.confirm, t: "Clicar" }]
+                    ? [{ b: controller.labels.back, t: qsTr("Back") }, { b: controller.labels.confirm, t: "OK" }]
+                    : [{ b: controller.labels.back, t: qsTr("Back") }, { b: controller.labels.r, t: qsTr("Forward") },
+                       { b: controller.labels.left, t: qsTr("Reload") }, { b: controller.labels.up, t: qsTr("Address") },
+                       { b: controller.labels.plus, t: "Menu" }, { b: controller.labels.confirm, t: qsTr("Click") }]
                 Row {
                     required property var modelData
                     spacing: 8 * win.s

@@ -51,19 +51,19 @@ Item {
             t.nickname = "  "
             Input.trigger(Input.Plus)
             compare(t.current, "profile")
-            compare(t.profileError, "Digite um apelido.")
+            compare(t.profileError, "Type a nickname.")
             t.nickname = "Maou"
             t.changePassword = true
             findChild(t, "newPassword").caption = "abc"
             Input.trigger(Input.Plus)
-            compare(t.profileError, "Digite a senha atual.")
+            compare(t.profileError, "Type the current password.")
             findChild(t, "currentPassword").caption = "x"
             Input.trigger(Input.Plus)
-            compare(t.profileError, "A nova senha precisa ter pelo menos 4 caracteres.")
+            compare(t.profileError, "The new password must have at least 4 characters.")
             findChild(t, "newPassword").caption = "abcd"
             findChild(t, "passwordConfirm").caption = "abce"
             Input.trigger(Input.Plus)
-            compare(t.profileError, "As senhas novas não são iguais.")
+            compare(t.profileError, "The new passwords do not match.")
         }
 
         function test_adminStepCanBeSkipped() {
@@ -76,7 +76,7 @@ Item {
             Input.trigger(Input.Confirm) // tornar sem senha: pede a senha
             FocusEngine.select(findChild(t, "makeAdminButton"))
             Input.trigger(Input.Confirm)
-            compare(t.adminError, "Digite a senha do root.")
+            compare(t.adminError, "Type the root password.")
             FocusEngine.select(findChild(t, "notNowButton"))
             Input.trigger(Input.Confirm)
             compare(t.adminState, "skipped")

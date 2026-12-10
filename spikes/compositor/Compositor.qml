@@ -48,7 +48,7 @@ WaylandCompositor {
                     anchors.centerIn: parent
                     color: "#EDEDF0"
                     font.pixelSize: 36
-                    text: "Home (spike)\n" + compositor.surfaces.length + " cliente(s) aberto(s)\nSuper/F12 alterna · Ctrl+Alt+Backspace fecha o spike"
+                    text: "Home (spike)\n" + compositor.surfaces.length + " client(s) open\nSuper/F12 switches · Ctrl+Alt+Backspace closes the spike"
                     horizontalAlignment: Text.AlignHCenter
                 }
                 Rectangle {

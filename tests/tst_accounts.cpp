@@ -22,10 +22,10 @@ private slots:
         QTest::addColumn<bool>("ok");
         QTest::addColumn<QString>("message");
         QTest::newRow("certo") << QStringList{"certo", "nova123"} << true << QString();
-        QTest::newRow("senha atual errada") << QStringList{"errado", "nova123"} << false << QStringLiteral("Senha atual incorreta.");
+        QTest::newRow("wrong current password") << QStringList{"errado", "nova123"} << false << QStringLiteral("Incorrect current password.");
         QTest::newRow("nova fraca") << QStringList{"certo", "a"} << false
-                                    << QStringLiteral("A nova senha foi recusada: muito curta, simples ou parecida com a atual.");
-        QTest::newRow("faltou resposta") << QStringList{"certo"} << false << QStringLiteral("A nova senha foi recusada.");
+                                    << QStringLiteral("The new password was rejected: too short, too simple or too similar to the current one.");
+        QTest::newRow("faltou resposta") << QStringList{"certo"} << false << QStringLiteral("The new password was rejected.");
     }
     void answersQuestions()
     {

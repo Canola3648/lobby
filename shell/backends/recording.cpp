@@ -1,4 +1,5 @@
 #include "recording.h"
+#include "i18n.h"
 #include "captures.h"
 
 #include <QDir>
@@ -142,14 +143,14 @@ void Recording::launch()
         return;
     QDir(m_chunksFolder).removeRecursively();
     if (!QDir().mkpath(m_chunksFolder)) {
-        qWarning("Gravacao: não foi possível criar %s", qPrintable(m_chunksFolder));
+        qWarning("Recording: could not create %s", qPrintable(m_chunksFolder));
         return;
     }
     // FIFO entre os dois: assim nada que o wf-recorder escreva na saída padrão
     // se mistura ao vídeo.
     const QString stream = m_chunksFolder + QStringLiteral("/stream");
     if (::mkfifo(QFile::encodeName(stream).constData(), 0600) != 0) {
-        qWarning("Gravacao: mkfifo falhou");
+        qWarning("Recording: mkfifo failed");
         return;
     }
 
@@ -189,7 +190,7 @@ void Recording::launch()
     m_cutter->start();
     m_capture->start();
     m_firstChunk.start();
-    qInfo("Gravacao: gravando (%s%s)", mode.vaapi ? "VAAPI" : "x264", mode.audio ? ", com som" : ", sem som");
+    qInfo("Recording: recording (%s%s)", mode.vaapi ? "VAAPI" : "x264", mode.audio ? ", with sound" : ", without sound");
 }
 
 void Recording::stopRecording()
@@ -225,14 +226,14 @@ void Recording::processExited()
     const bool logo = m_startPage.secsTo(QDateTime::currentDateTime()) < 5;
     QFile log(m_chunksFolder + QStringLiteral("/capture.log"));
     if (log.open(QIODevice::ReadOnly))
-        qWarning("Gravacao: a captura parou: %s", log.readAll().right(400).trimmed().constData());
+        qWarning("Recording: capture stopped: %s", log.readAll().right(400).trimmed().constData());
     stopRecording();
     if (!m_isOn)
         return;
     if (logo)
         ++m_mode;
     if (m_mode >= m_modes.size()) {
-        qWarning("Gravacao: nenhum modo de gravação funcionou; segurar a captura vai tirar foto");
+        qWarning("Recording: no recording mode worked; holding the capture button will take a screenshot");
         return;
     }
     m_restart.start(logo ? 200 : 2000);
@@ -260,7 +261,7 @@ bool Recording::saveClip(const QString &origin)
         return false;
     const QStringList chunks = recentChunks();
     if (chunks.isEmpty()) {
-        emit failed(QStringLiteral("Ainda não há vídeo para salvar."));
+        emit failed(trUi("There is no video to save yet."));
         return false;
     }
     const QString dir = folder();
@@ -286,11 +287,11 @@ bool Recording::saveClip(const QString &origin)
     connect(join, &QProcess::finished, this, [this, join, partial, destination](int code, QProcess::ExitStatus status) {
         join->deleteLater();
         if (status != QProcess::NormalExit || code != 0 || !QFile::rename(partial, destination)) {
-            qWarning("Gravacao: ffmpeg falhou ao juntar: %s", join->readAllStandardError().trimmed().constData());
+            qWarning("Recording: ffmpeg failed to join: %s", join->readAllStandardError().trimmed().constData());
             QFile::remove(partial);
             m_saving = false;
             emit savingChanged();
-            emit failed(QStringLiteral("Não foi possível salvar o vídeo."));
+            emit failed(trUi("Could not save the video."));
             return;
         }
         // Miniatura (último quadro) para o aviso e a Galeria.

@@ -1,4 +1,5 @@
 #include "favorites.h"
+#include "i18n.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -112,7 +113,7 @@ void NavigationData::clearAndReopen(const QString &currentAddress)
     {
         QSettings c = setting();
         c.setValue(QStringLiteral("browser/clearOnOpen"), true);
-        c.setValue(QStringLiteral("browser/noticeOnOpen"), QStringLiteral("Os dados de navegação foram apagados."));
+        c.setValue(QStringLiteral("browser/noticeOnOpen"), trUi("Browsing data was deleted."));
         c.sync();
     }
     // Mesmo processo (o shell continua vendo o mesmo programa aberto).

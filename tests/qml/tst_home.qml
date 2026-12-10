@@ -14,7 +14,7 @@ Item {
 
     function games(n) {
         const list = []
-        for (let i = 0; i < n; ++i) list.push({ name: "Jogo " + (i + 1), colorValue: "#445566" })
+        for (let i = 0; i < n; ++i) list.push({ name: "Game " + (i + 1), colorValue: "#445566" })
         return list
     }
 
@@ -32,7 +32,7 @@ Item {
         function test_start() {
             const home = create(3)
             compare(FocusEngine.current, child(home, "tile0"))
-            compare(child(home, "gameName").text, "Jogo 1")
+            compare(child(home, "gameName").text, "Game 1")
             compare(child(home, "shortcutName").text, "")
         }
 
@@ -83,7 +83,7 @@ Item {
             compare(home.totalTiles, 14)
             for (let i = 0; i < 20; ++i) Input.trigger(Input.Right)
             compare(FocusEngine.current, child(home, "tile13"))
-            compare(child(home, "gameName").text, "Jogo 14")
+            compare(child(home, "gameName").text, "Game 14")
         }
 
         function test_netflixScroll() {

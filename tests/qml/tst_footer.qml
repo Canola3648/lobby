@@ -9,7 +9,7 @@ Item {
 
     Footer {
         id: footerBar
-        hints: [{ btn: "B", caption: "Voltar" }, { btn: "A", caption: "OK" }]
+        hints: [{ btn: "B", caption: "Back" }, { btn: "A", caption: "OK" }]
     }
 
     TestCase {

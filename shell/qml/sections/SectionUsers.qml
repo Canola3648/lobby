@@ -7,12 +7,12 @@ Column {
     Component.onCompleted: Users.refresh()
 
     function actions(u) {
-        if (u.self) { view.notify("Este é o seu usuário. Para mudar apelido, ícone ou senha, use a Página do usuário."); return }
-        view.choose(u.name, ["Remover e manter os arquivos", "Remover e apagar os arquivos"], -1, (i) => {
+        if (u.self) { view.notify(qsTr("This is your user. To change the nickname, icon or password, use the User page.")); return }
+        view.choose(u.name, [qsTr("Remove and keep the files"), qsTr("Remove and delete the files")], -1, (i) => {
             const deleteItem = i === 1
-            Qt.callLater(() => view.confirm("Remover o usuário " + u.name + "?"
-                                              + (deleteItem ? "\nA pasta pessoal e todos os arquivos dele serão apagados." : ""),
-                                              "Remover", () => Users.unregister(u.uid, deleteItem)))
+            Qt.callLater(() => view.confirm(qsTr("Remove the user ") + u.name + "?"
+                                              + (deleteItem ? qsTr("\nTheir home folder and all their files will be deleted.") : ""),
+                                              qsTr("Remove"), () => Users.unregister(u.uid, deleteItem)))
         })
     }
     Connections {
@@ -28,15 +28,15 @@ Column {
         SettingRow {
             required property var modelData
             label: modelData.name + (modelData.name !== modelData.login ? "  (" + modelData.login + ")" : "")
-            value: modelData.self ? "Você" : modelData.admin ? "Administrador" : ""
+            value: modelData.self ? qsTr("You") : modelData.admin ? qsTr("Administrator") : ""
             onConfirmed: sectionItem.actions(modelData)
         }
     }
     SettingRow {
         objectName: "row_addUser"
-        label: "Adicionar um usuário"
-        note: Users.isAvailable ? "Cada usuário tem a própria pasta, perfil e configurações."
-                                  : "Para criar usuários aqui, instale o pacote accountsservice."
+        label: qsTr("Add a user")
+        note: Users.isAvailable ? qsTr("Each user has their own folder, profile and settings.")
+                                  : qsTr("To create users here, install the accountsservice package.")
         isEnabled: Users.isAvailable
         onConfirmed: sectionItem.view.openSubscreen(label, newOne)
     }
@@ -54,37 +54,37 @@ Column {
             InputField {
                 id: name
                 width: parent.width
-                label: "Nome"
+                label: qsTr("Name")
                 max: 40
-                question: "Insira o nome."
+                question: qsTr("Enter the name.")
                 onEdited: login.caption = page.suggestLogin(caption)
             }
             InputField {
                 id: login
                 width: parent.width
-                label: "Login (usado para entrar no sistema)"
+                label: qsTr("Login (used to sign in to the system)")
                 max: 32
-                question: "Insira o login."
+                question: qsTr("Enter the login.")
             }
             InputField {
                 id: password
                 width: parent.width
-                label: "Senha"
+                label: qsTr("Password")
                 password: true
                 max: 64
             }
             InputField {
                 id: confirms
                 width: parent.width
-                label: "Confirme a senha"
+                label: qsTr("Confirm the password")
                 password: true
                 max: 64
-                question: "Insira a senha de novo."
+                question: qsTr("Enter the password again.")
             }
             SettingRow {
                 rowStyle: "subscreen"
-                label: "Administrador"
-                value: page.admin ? "Sim" : "Não"
+                label: qsTr("Administrator")
+                value: page.admin ? qsTr("Yes") : qsTr("No")
                 onConfirmed: page.admin = !page.admin
             }
             Text {
@@ -98,12 +98,12 @@ Column {
             DialogButton {
                 width: 280
                 primary: true
-                caption: Users.busy ? "Criando..." : "Criar usuário"
+                caption: Users.busy ? qsTr("Creating...") : qsTr("Create user")
                 isEnabled: !Users.busy
                 onConfirmed: {
-                    if (!Users.validLogin(login.caption)) page.error = "O login deve começar com letra e ter só letras minúsculas, números, - ou _."
-                    else if (password.caption.length < 4) page.error = "A senha precisa ter pelo menos 4 caracteres."
-                    else if (password.caption !== confirms.caption) page.error = "As senhas não são iguais."
+                    if (!Users.validLogin(login.caption)) page.error = qsTr("The login must start with a letter and use only lowercase letters, numbers, - or _.")
+                    else if (password.caption.length < 4) page.error = qsTr("The password must have at least 4 characters.")
+                    else if (password.caption !== confirms.caption) page.error = qsTr("The passwords do not match.")
                     else { page.error = ""; Users.create(login.caption, name.caption, password.caption, page.admin) }
                 }
             }

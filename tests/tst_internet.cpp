@@ -50,10 +50,10 @@ private slots:
         QCOMPARE(ConnectionTest::speed(25'000'000, 10'000), QStringLiteral("20,0 Mbps"));
         QCOMPARE(ConnectionTest::speed(100'000'000, 4'000), QStringLiteral("200 Mbps"));
         QCOMPARE(ConnectionTest::speed(0, 1000), QStringLiteral("-"));
-        QCOMPARE(ConnectionTest::classifyNat(false, false, false), QStringLiteral("Bloqueado"));
-        QCOMPARE(ConnectionTest::classifyNat(true, true, false), QStringLiteral("Aberto (sem NAT)"));
+        QCOMPARE(ConnectionTest::classifyNat(false, false, false), QStringLiteral("Blocked"));
+        QCOMPARE(ConnectionTest::classifyNat(true, true, false), QStringLiteral("Open (no NAT)"));
         QCOMPARE(ConnectionTest::classifyNat(true, false, true), QStringLiteral("Normal"));
-        QCOMPARE(ConnectionTest::classifyNat(true, false, false), QStringLiteral("Restrito"));
+        QCOMPARE(ConnectionTest::classifyNat(true, false, false), QStringLiteral("Restricted"));
     }
 };
 

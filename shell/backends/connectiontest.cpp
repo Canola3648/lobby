@@ -1,4 +1,5 @@
 #include "connectiontest.h"
+#include "i18n.h"
 #include "internet.h"
 
 #include <QDebug>
@@ -56,10 +57,10 @@ QString ConnectionTest::speed(qint64 bytes, qint64 ms)
 QString ConnectionTest::classifyNat(bool responded, bool localAddress, bool samePort)
 {
     if (!responded)
-        return QStringLiteral("Bloqueado");
+        return trUi("Blocked");
     if (localAddress)
-        return QStringLiteral("Aberto (sem NAT)");
-    return samePort ? QStringLiteral("Normal") : QStringLiteral("Restrito");
+        return trUi("Open (no NAT)");
+    return samePort ? QStringLiteral("Normal") : trUi("Restricted");
 }
 
 void ConnectionTest::launch()
@@ -79,7 +80,7 @@ void ConnectionTest::launch()
     if (qEnvironmentVariableIntValue("LBLAUNCH_FAKE_CONNECTION_TEST")) {
         QTimer::singleShot(300, this, [this, g = m_generation] {
             if (g != m_generation) return;
-            m_connection = QStringLiteral("Estabelecida");
+            m_connection = trUi("Established");
             m_ip = QStringLiteral("203.0.113.7");
             m_nat = classifyNat(true, false, true);
             m_download = speed(25'000'000, 9'756);
@@ -101,7 +102,7 @@ void ConnectionTest::launch()
             finish();
             return;
         }
-        m_connection = QStringLiteral("Estabelecida");
+        m_connection = trUi("Established");
         emit changed();
         stunStep();
     });
@@ -264,7 +265,7 @@ void ConnectionTest::downloadStep()
         if (g != m_generation) return;
         const bool cut = r->error() == QNetworkReply::OperationCanceledError;
         if (r->error() != QNetworkReply::NoError && !cut)
-            qWarning() << "Teste de conexão: download falhou:" << r->errorString() << m_bytes;
+            qWarning() << "Connection test: download failed:" << r->errorString() << m_bytes;
         m_download = (r->error() == QNetworkReply::NoError || cut) ? speed(m_bytes, m_clock.elapsed()) : failed;
         emit changed();
         uploadStep();
@@ -296,7 +297,7 @@ void ConnectionTest::uploadStep()
         if (r->error() == QNetworkReply::NoError)
             m_bytes = uploadSize; // tudo enviado
         else if (!cut)
-            qWarning() << "Teste de conexão: envio falhou:" << r->errorString() << m_bytes;
+            qWarning() << "Connection test: upload failed:" << r->errorString() << m_bytes;
         m_upload = (r->error() == QNetworkReply::NoError || cut) ? speed(m_bytes, m_clock.elapsed()) : failed;
         finish();
     });

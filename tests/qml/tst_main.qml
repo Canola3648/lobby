@@ -15,7 +15,7 @@ TestCase {
 
     function test_sizeAndBackground() {
         const win = createTemporaryObject(mainComponent, null)
-        verify(win, "a janela principal deve ser criada")
+        verify(win, "the main window must be created")
         compare(win.width, 1280)
         compare(win.height, 720)
         compare(win.color, Qt.color("#2B2B2F"))
@@ -31,7 +31,7 @@ TestCase {
         // Energia > Modo repouso volta para o bloqueio.
         const home = findChild(win.contentItem, "homeScreen")
         verify(home)
-        home.openShortcut("power", "Energia")
+        home.openShortcut("power", "Power")
         verify(win.openPower)
         tryVerify(() => FocusEngine.current && FocusEngine.current.objectName === "option_sleep")
         Input.trigger(Input.Confirm)
@@ -55,7 +55,7 @@ TestCase {
         for (let i = 0; i < 4; ++i) Input.trigger(Input.Confirm)
         tryCompare(win, "view", "home")
         const home = findChild(win.contentItem, "homeScreen")
-        home.openShortcut("power", "Energia")
+        home.openShortcut("power", "Power")
         tryVerify(() => FocusEngine.current && FocusEngine.current.objectName === "option_sleep")
         Input.trigger(Input.Down)
         tryVerify(() => FocusEngine.current && FocusEngine.current.objectName.startsWith("option_") && FocusEngine.current.objectName !== "option_sleep")
@@ -65,7 +65,7 @@ TestCase {
         Input.trigger(Input.Confirm)
         compare(SystemState.lastPower(), "PowerOff")
         tryVerify(() => !win.openPower)
-        home.openShortcut("power", "Energia")
+        home.openShortcut("power", "Power")
         tryVerify(() => FocusEngine.current && FocusEngine.current.objectName === "option_sleep")
         Input.trigger(Input.Down)
         Input.trigger(Input.Left)
@@ -90,7 +90,7 @@ TestCase {
     function test_placeholderShortcutAndBack() {
         const win = createTemporaryObject(mainComponent, null)
         win.view = "home"
-        findChild(win.contentItem, "homeScreen").openShortcut("shop", "Loja")
+        findChild(win.contentItem, "homeScreen").openShortcut("shop", "Shop")
         tryCompare(win, "view", "placeholder")
         Input.trigger(Input.Back)
         tryCompare(win, "view", "home")
@@ -209,9 +209,9 @@ TestCase {
         const win = createTemporaryObject(mainComponent, null)
         win.view = "home"
         tryVerify(() => Library.games.length > 0)
-        compare(Library.games[0].name, "Jogo de teste")
+        compare(Library.games[0].name, "Test game")
         tryVerify(() => FocusEngine.current && FocusEngine.current.objectName === "tile0")
-        compare(findChild(win.contentItem, "gameName").text, "Jogo de teste")
+        compare(findChild(win.contentItem, "gameName").text, "Test game")
         openByTile(win)
         verify(Execution.isRunning)
         tryCompare(win, "view", "game")
@@ -248,7 +248,7 @@ TestCase {
         verify(win.dialog !== null)
         const dialog = findChild(win.contentItem, "confirmationDialog")
         verify(dialog)
-        compare(findChild(dialog, "subtitle").text, "Os dados não salvos serão perdidos.")
+        compare(findChild(dialog, "subtitle").text, "Unsaved data will be lost.")
         dialog.ok()
         tryVerify(() => !Execution.isRunning, 3000)
         compare(win.view, "home")
@@ -320,7 +320,7 @@ TestCase {
         verify(win.gameOptions !== null)
         const options = findChild(win.contentItem, "gameOptions")
         verify(options)
-        compare(findChild(options, "optionsName").text, "Jogo de teste")
+        compare(findChild(options, "optionsName").text, "Test game")
         tryVerify(() => FocusEngine.current && FocusEngine.current.objectName === "category_info")
         tryVerify(() => !options.loading, 5000)
         compare(options.details.command, "sleep 60")
@@ -373,7 +373,7 @@ TestCase {
         verify(file.indexOf("/screenshots/Lobby_") >= 0)
         const notice = findChild(win.contentItem, "captureToast")
         verify(notice.visible)
-        compare(findChild(notice, "captureNoticeText").text, "Captura de tela salva em Imagens.")
+        compare(findChild(notice, "captureNoticeText").text, "Screenshot saved to Pictures.")
         verify(findChild(win.contentItem, "brightnessVeil").visible)
         Brightness.set(100)
     }
@@ -401,7 +401,7 @@ TestCase {
         tryCompare(win, "view", "user")
         const page = findChild(win.contentItem, "userScreen")
         verify(page)
-        compare(findChild(page, "screenTitle").text, "Página de " + User.nickname)
+        compare(findChild(page, "screenTitle").text, "Page of " + User.nickname)
         verify(/^LB-\d{4}-\d{4}-\d{4}$/.test(User.userId))
         tryVerify(() => findChild(page, "userId") !== null)
         verify(findChild(page, "userId").text.indexOf(User.userId) >= 0)
@@ -422,11 +422,11 @@ TestCase {
         const nickname = User.nickname
         findChild(page, "row_nickname").confirmed()
         tryVerify(() => findChild(page, "nicknameField") !== null)
-        findChild(page, "nicknameField").caption = "Teste"
+        findChild(page, "nicknameField").caption = "Test"
         findChild(page, "saveNickname").confirmed()
-        compare(User.nickname, "Teste")
+        compare(User.nickname, "Test")
         compare(page.subscreenCount, 0)
-        compare(findChild(page, "screenTitle").text, "Página de Teste")
+        compare(findChild(page, "screenTitle").text, "Page of Test")
         User.nickname = nickname
         // B no menu volta para a Home, no ícone do usuário.
         page.goToMenu()
@@ -438,12 +438,12 @@ TestCase {
         const win = createTemporaryObject(mainComponent, null)
         win.view = "home"
         waitForRendering(win.contentItem)
-        findChild(win.contentItem, "homeScreen").openShortcut("controllers", "Controles")
+        findChild(win.contentItem, "homeScreen").openShortcut("controllers", "Controllers")
         tryCompare(win, "view", "controllers")
         const view = findChild(win.contentItem, "controllersScreen")
         verify(findChild(view, "noControllers").visible)
-        Input.connectController(901, Input.Xbox, "Controle A")
-        Input.connectController(902, Input.PlayStation, "Controle B")
+        Input.connectController(901, Input.Xbox, "Controller A")
+        Input.connectController(902, Input.PlayStation, "Controller B")
         compare(Input.controllers.length, 2)
         compare(Input.controllers[0].player, 1)
         compare(Input.controllers[1].family, "playstation")
@@ -473,7 +473,7 @@ TestCase {
         const win = createTemporaryObject(mainComponent, null)
         win.view = "home"
         waitForRendering(win.contentItem)
-        findChild(win.contentItem, "homeScreen").openShortcut("news", "Novidades")
+        findChild(win.contentItem, "homeScreen").openShortcut("news", "News")
         tryCompare(win, "view", "news")
         const view = findChild(win.contentItem, "newsScreen")
         verify(view.items.length >= 4)   // o canal do Lobby vem junto
@@ -505,7 +505,7 @@ TestCase {
         const win = createTemporaryObject(mainComponent, null)
         win.view = "home"
         waitForRendering(win.contentItem)
-        findChild(win.contentItem, "homeScreen").openShortcut("cartridges", "Cartuchos digitais")
+        findChild(win.contentItem, "homeScreen").openShortcut("cartridges", "Digital cartridges")
         tryCompare(win, "view", "cartridges")
         const view = findChild(win.contentItem, "cartridgesScreen")
         compare(view.cartridges.length, Library.games.length)
@@ -514,7 +514,7 @@ TestCase {
         compare(findChild(view, "cartridgeName").text, Library.games[0].name)
         Input.trigger(Input.ActionY)
         verify(view.byName)
-        verify(findChild(view, "summary").text.startsWith("Nome"))
+        verify(findChild(view, "summary").text.startsWith("Name"))
         // + abre as Opções do software; B fecha e volta ao cartucho.
         Input.trigger(Input.Plus)
         verify(win.gameOptions !== null)
@@ -538,7 +538,7 @@ TestCase {
         Input.trigger(Input.Capture)
         spy.wait(3000)
         const file = spy.signalArguments[0][0]
-        findChild(win.contentItem, "homeScreen").openShortcut("gallery", "Galeria")
+        findChild(win.contentItem, "homeScreen").openShortcut("gallery", "Gallery")
         tryCompare(win, "view", "gallery")
         const gallery = findChild(win.contentItem, "galleryScreen")
         tryVerify(() => gallery.items.some(i => i.path === file))

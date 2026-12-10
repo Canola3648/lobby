@@ -61,7 +61,7 @@ Item {
         }
         Text {
             anchors { left: icon.right; leftMargin: 14; verticalCenter: parent.verticalCenter }
-            text: "Cartuchos digitais"
+            text: qsTr("Digital cartridges")
             color: Theme.text
             font { pixelSize: 22; weight: Font.Medium }
         }
@@ -81,7 +81,7 @@ Item {
         Text {
             objectName: "summary"
             x: 120; y: 72 + 18
-            text: (view.byName ? "Nome (A–Z)" : "Uso (mais recentes)") + "  |  Todos (" + view.cartridges.length + ")"
+            text: (view.byName ? qsTr("Name (A–Z)") : qsTr("Most recently used")) + qsTr("  |  All (") + view.cartridges.length + ")"
             color: Theme.softText
             font.pixelSize: 14
         }
@@ -144,7 +144,7 @@ Item {
                             anchors { left: parent.left; bottom: parent.bottom; margins: 6 }
                             width: inUse.width + 16; height: 22; radius: 11
                             color: Theme.accent
-                            Text { id: inUse; anchors.centerIn: parent; text: "Em uso"; color: Theme.background; font { pixelSize: 12; weight: Font.Bold } }
+                            Text { id: inUse; anchors.centerIn: parent; text: qsTr("In use"); color: Theme.background; font { pixelSize: 12; weight: Font.Bold } }
                         }
                         Rectangle {
                             anchors.fill: parent; anchors.margins: -4
@@ -167,7 +167,7 @@ Item {
             visible: view.cartridges.length === 0
             anchors { horizontalCenter: parent.horizontalCenter }
             y: 260
-            text: "Nenhum jogo ou app instalado."
+            text: qsTr("No games or apps installed.")
             color: Theme.secondaryText
             font.pixelSize: 18
         }
@@ -184,15 +184,15 @@ Item {
                 color: helpButton.selected ? Theme.selected : "transparent"
                 border { color: helpButton.selected ? Theme.accent : Theme.text; width: helpButton.selected ? 3 : 2 }
             }
-            Text { id: helpText; anchors.centerIn: parent; text: "Não consegue encontrar um software?"; color: Theme.text; font.pixelSize: 16 }
+            Text { id: helpText; anchors.centerIn: parent; text: qsTr("Can't find a software?"); color: Theme.text; font.pixelSize: 16 }
         }
     }
 
     Footer {
         hints: FocusEngine.current && FocusEngine.current.cartridge !== undefined
-               ? [{ btn: "+", caption: "Opções" }, { btn: "Y", caption: "Ordenar" }, { btn: "B", caption: "Voltar" },
-                  { btn: "A", caption: view.current && view.current.id === Execution.activeId ? "Continuar" : "Iniciar" }]
-               : [{ btn: "Y", caption: "Ordenar" }, { btn: "B", caption: "Voltar" }, { btn: "A", caption: "OK" }]
+               ? [{ btn: "+", caption: qsTr("Options") }, { btn: "Y", caption: qsTr("Sort") }, { btn: "B", caption: qsTr("Back") },
+                  { btn: "A", caption: view.current && view.current.id === Execution.activeId ? qsTr("Continue") : qsTr("Start") }]
+               : [{ btn: "Y", caption: qsTr("Sort") }, { btn: "B", caption: qsTr("Back") }, { btn: "A", caption: "OK" }]
     }
 
     Loader {
@@ -200,10 +200,10 @@ Item {
         active: view.helpOpen
         z: 7
         sourceComponent: ConfirmationDialog {
-            caption: "Os cartuchos são os jogos e apps instalados no sistema que se apresentam como jogo "
-                   + "(categoria Game ou Emulator do arquivo .desktop).\n\n"
-                   + "Para aparecer aqui, instale o jogo pelo apt, Flatpak ou Steam. Um jogo próprio aparece "
-                   + "ao criar um atalho .desktop em ~/.local/share/applications."
+            caption: qsTr("Cartridges are the games and apps installed on the system that present themselves as a game ")
+                   + qsTr("(category Game or Emulator in the .desktop file).\n\n")
+                   + qsTr("To show up here, install the game with apt, Flatpak or Steam. Your own game shows up ")
+                   + qsTr("when you create a .desktop shortcut in ~/.local/share/applications.")
             okText: ""
             onOk: view.helpOpen = false
             onCancel: view.helpOpen = false

@@ -11,6 +11,7 @@
 #include <QtWebEngineQuick/qtwebenginequickglobal.h>
 
 #include "blocker.h"
+#include "i18n.h"
 #include "controller.h"
 #include "favorites.h"
 
@@ -24,6 +25,7 @@ int main(int argc, char *argv[])
     qputenv("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1");
     QtWebEngineQuick::initialize();
     QGuiApplication app(argc, argv);
+    installUiTranslation(app);
     QGuiApplication::setFont(QFont(QStringLiteral("Inter")));
     QGuiApplication::setDesktopFileName(QStringLiteral("lblaunch-browser"));
 
@@ -54,7 +56,7 @@ int main(int argc, char *argv[])
     if (auto *profile = win->findChild<QQuickWebEngineProfile *>(QStringLiteral("profile")))
         profile->setUrlRequestInterceptor(&blocker);
     else
-        qWarning("lblaunch-browser: perfil não encontrado, sem bloqueio de anúncios");
+        qWarning("lblaunch-browser: profile not found, ad blocking disabled");
     controller.setWindow(win);
     controller.script(qEnvironmentVariable("LBLAUNCH_NAV_SCRIPT"));
     qunsetenv("LBLAUNCH_NAV_SCRIPT"); // não repete ao reabrir (limpar dados)

@@ -1,4 +1,5 @@
 #include "polkitagent.h"
+#include "i18n.h"
 
 #include <QJSEngine>
 #include <QLoggingCategory>
@@ -18,7 +19,7 @@ PolkitAgent::PolkitAgent(QObject *parent)
     PolkitQt1::UnixSessionSubject session(getpid());
     m_registered = registerListener(session, QStringLiteral("/org/lblaunch/PolkitAgent"));
     if (!m_registered)
-        qCWarning(logPolkit) << "não foi possível registrar o agente do polkit (outro agente ativo ou fora de uma sessão de login)";
+        qCWarning(logPolkit) << "could not register the polkit agent (another agent is active or this is not a login session)";
 }
 
 PolkitAgent *PolkitAgent::instance()
@@ -57,7 +58,7 @@ void PolkitAgent::initiateAuthentication(const QString &actionId, const QString 
 {
     qCInfo(logPolkit) << "currentRequest" << actionId;
     if (m_result) { // um pedido por vez
-        result->setError(QStringLiteral("Outro pedido de senha já está aberto."));
+        result->setError(trUi("Another password request is already open."));
         result->setCompleted();
         return;
     }
@@ -74,7 +75,7 @@ void PolkitAgent::initiateAuthentication(const QString &actionId, const QString 
         self = QString::fromLocal8Bit(pw->pw_name);
     const int i = chooseIdentity(users, self);
     if (i < 0) {
-        result->setError(QStringLiteral("Nenhum usuário pode autorizar este pedido."));
+        result->setError(trUi("No user can authorize this request."));
         result->setCompleted();
         return;
     }
@@ -99,7 +100,7 @@ void PolkitAgent::startSession()
             m_pendingPassword.clear();
         }
     });
-    connect(m_session, &PolkitQt1::Agent::Session::showError, this, [](const QString &t) { qCInfo(logPolkit) << "erro:" << t; });
+    connect(m_session, &PolkitQt1::Agent::Session::showError, this, [](const QString &t) { qCInfo(logPolkit) << "error:" << t; });
     connect(m_session, &PolkitQt1::Agent::Session::completed, this, [this](bool authorized) {
         m_checking = false;
         emit checkingChanged();

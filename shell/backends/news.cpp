@@ -1,5 +1,6 @@
 #include "news.h"
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -39,6 +40,11 @@ News::News(const QString &channelsFile, const QString &cacheFolder, QObject *par
     , m_cacheFolder(cacheFolder)
     , m_config(new QSettings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("lblaunch"), QStringLiteral("lblaunch"), this))
 {
+    // Texts of the built-in channels are in English and go through the
+    // interface translation (assets/i18n).
+    const auto localized = [](const QJsonValue &v) {
+        return QCoreApplication::translate("Lobby", v.toString().toUtf8().constData());
+    };
     QFile f(channelsFile);
     if (!f.open(QIODevice::ReadOnly))
         return;
@@ -47,8 +53,8 @@ News::News(const QString &channelsFile, const QString &cacheFolder, QObject *par
         const QJsonObject o = v.toObject();
         Channel c;
         c.id = o.value(QStringLiteral("id")).toString();
-        c.name = o.value(QStringLiteral("name")).toString();
-        c.publisher = o.value(QStringLiteral("publisher")).toString();
+        c.name = localized(o.value(QStringLiteral("name")));
+        c.publisher = localized(o.value(QStringLiteral("publisher")));
         c.initial = o.value(QStringLiteral("initial")).toString(c.name.left(1).toUpper());
         c.colorValue = o.value(QStringLiteral("color")).toString();
         c.tint = o.value(QStringLiteral("tint")).toString(QStringLiteral("#FFFFFF"));
@@ -56,8 +62,8 @@ News::News(const QString &channelsFile, const QString &cacheFolder, QObject *par
         c.followingDefault = o.value(QStringLiteral("following")).toBool();
         for (const QJsonValue &iv : o.value(QStringLiteral("items")).toArray()) {
             const QJsonObject io = iv.toObject();
-            c.items << Item{ io.value(QStringLiteral("title")).toString(), io.value(QStringLiteral("text")).toString(),
-                             io.value(QStringLiteral("link")).toString(), io.value(QStringLiteral("art")).toString(),
+            c.items << Item{ localized(io.value(QStringLiteral("title"))), localized(io.value(QStringLiteral("text"))),
+                             io.value(QStringLiteral("link")).toString(), localized(io.value(QStringLiteral("art"))),
                              io.value(QStringLiteral("color")).toString(), readDate(io.value(QStringLiteral("date")).toString()) };
         }
         // Feed guardado da última vez.

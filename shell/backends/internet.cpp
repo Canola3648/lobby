@@ -1,4 +1,5 @@
 #include "internet.h"
+#include "i18n.h"
 
 #include <QCoreApplication>
 #include <QElapsedTimer>
@@ -173,11 +174,11 @@ void Internet::testConnection()
             emit self->testingChanged();
             self->refresh();
             if (r == 0)
-                emit self->doneTest(true, QStringLiteral("Conexão com a internet bem-sucedida.\nTempo de resposta: %1 ms.").arg(ms));
+                emit self->doneTest(true, trUi("Connected to the internet.\nResponse time: %1 ms.").arg(ms));
             else if (r == 1)
-                emit self->doneTest(false, QStringLiteral("Não foi possível encontrar o servidor de teste.\nConfira o cabo ou a rede Wi-Fi e o DNS."));
+                emit self->doneTest(false, trUi("Could not reach the test server.\nCheck the cable or the Wi-Fi network and the DNS."));
             else
-                emit self->doneTest(false, QStringLiteral("Sem acesso à internet.\nA rede está conectada, mas o servidor de teste não respondeu."));
+                emit self->doneTest(false, trUi("No internet access.\nThe network is connected, but the test server did not respond."));
         });
     });
 }

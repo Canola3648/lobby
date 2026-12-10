@@ -15,6 +15,7 @@
 #include <unistd.h>
 #include <QtQml/QQmlExtensionPlugin>
 
+#include "i18n.h"
 #include "input/sdlcontrollers.h"
 #include "input/input.h"
 #include "backends/remotekeyboard.h"
@@ -40,6 +41,7 @@ int main(int argc, char *argv[])
     QGuiApplication app(argc, argv);
     QGuiApplication::setApplicationName(QStringLiteral("lblaunch"));
     QGuiApplication::setOrganizationName(QStringLiteral("lblaunch"));
+    installUiTranslation(app);
     // Fonte de referência do mockup (pacote fonts-inter); sem ela, a padrão do sistema.
     QGuiApplication::setFont(QFont(QStringLiteral("Inter")));
 
@@ -65,7 +67,7 @@ int main(int argc, char *argv[])
     engine.loadFromModule("Lobby.Shell", "Main");
     // O navegador pede texto ao shell (teclado virtual) pelo D-Bus da sessão.
     if (!RemoteKeyboard::instance()->registerItem())
-        qWarning("teclado remoto: D-Bus da sessão indisponível");
+        qWarning("remote keyboard: session D-Bus unavailable");
 
     // Desenvolvimento: LBLAUNCH_TEST_HOME=<ms> aperta o botão Home sozinho (testa o modo repouso).
     if (const int ms = qEnvironmentVariableIntValue("LBLAUNCH_TEST_HOME"); ms > 0)

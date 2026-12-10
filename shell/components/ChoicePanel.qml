@@ -117,7 +117,7 @@ Rectangle {
             }
         }
 
-        Footer { hints: [{ btn: "B", caption: "Voltar" }, { btn: "A", caption: "OK" }] }
+        Footer { hints: [{ btn: "B", caption: qsTr("Back") }, { btn: "A", caption: "OK" }] }
     }
 
     function ensureItemVisible(item) {

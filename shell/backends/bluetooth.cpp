@@ -1,4 +1,5 @@
 #include "bluetooth.h"
+#include "i18n.h"
 
 #include <functional>
 #include <QDBusAbstractAdaptor>
@@ -55,14 +56,14 @@ void setProp(const QString &path, const QString &iface, const QString &name, con
 QString errorText(const QString &name)
 {
     if (name.endsWith(QLatin1String("AuthenticationFailed")) || name.endsWith(QLatin1String("AuthenticationRejected")))
-        return QStringLiteral("O pareamento foi recusado pelo dispositivo.");
+        return trUi("The device rejected the pairing.");
     if (name.endsWith(QLatin1String("AuthenticationTimeout")) || name.endsWith(QLatin1String("ConnectionAttemptFailed")))
-        return QStringLiteral("O dispositivo não respondeu. Deixe-o no modo de pareamento e tente de novo.");
+        return trUi("The device did not respond. Put it in pairing mode and try again.");
     if (name.endsWith(QLatin1String("NotReady")))
-        return QStringLiteral("O Bluetooth está desligado.");
+        return trUi("Bluetooth is off.");
     if (name.endsWith(QLatin1String("AlreadyExists")))
-        return QStringLiteral("O dispositivo já está pareado.");
-    return QStringLiteral("Não foi possível concluir. Tente de novo.");
+        return trUi("The device is already paired.");
+    return trUi("Could not finish. Try again.");
 }
 
 // Agente de pareamento: aceita tudo (fones e controles não têm tela nem
@@ -285,7 +286,7 @@ void Bluetooth::connectTo(const QString &path)
             paired = d.toMap().value(QStringLiteral("paired")).toBool();
     auto connectLater = [this, path]() {
         setProp(path, deviceIface, QStringLiteral("Trusted"), true);
-        call(path, deviceIface, QStringLiteral("Connect"), QStringLiteral("Dispositivo conectado."));
+        call(path, deviceIface, QStringLiteral("Connect"), trUi("Device connected."));
     };
     if (paired)
         connectLater();
@@ -295,7 +296,7 @@ void Bluetooth::connectTo(const QString &path)
 
 void Bluetooth::disconnectFrom(const QString &path)
 {
-    call(path, deviceIface, QStringLiteral("Disconnect"), QStringLiteral("Dispositivo desconectado."));
+    call(path, deviceIface, QStringLiteral("Disconnect"), trUi("Device disconnected."));
 }
 
 void Bluetooth::forget(const QString &path)

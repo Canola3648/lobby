@@ -86,7 +86,7 @@ bool DisplayPower::setDpms(bool isOn)
                         if (r == 0)
                             some = true;
                         else
-                            qCWarning(lcDisplay) << "DPMS falhou no conector" << c->connector_id << r;
+                            qCWarning(lcDisplay) << "DPMS failed on connector" << c->connector_id << r;
                     }
                     drmModeFreeProperty(prop);
                 }
@@ -95,6 +95,6 @@ bool DisplayPower::setDpms(bool isOn)
         }
         drmModeFreeResources(drmResources);
     }
-    qCInfo(lcDisplay) << (isOn ? "tela ligada" : "tela desligada") << (some ? "(DPMS)" : "(sem DPMS)");
+    qCInfo(lcDisplay) << (isOn ? "display on" : "display off") << (some ? "(DPMS)" : "(no DPMS)");
     return some;
 }

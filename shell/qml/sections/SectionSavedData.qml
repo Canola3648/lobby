@@ -29,20 +29,20 @@ Column {
                     }
                     Item {
                         width: parent.width; height: 24
-                        Text { anchors.bottom: parent.bottom; text: "Espaço disponível"; color: Theme.softText; font.pixelSize: 12 }
+                        Text { anchors.bottom: parent.bottom; text: qsTr("Available space"); color: Theme.softText; font.pixelSize: 12 }
                         Text { anchors { right: parent.right; bottom: parent.bottom } text: disk.modelData.free; color: Theme.text; font.pixelSize: 19 }
                     }
                 }
             }
         }
     }
-    GroupTitle { caption: "Capturas, vídeos e downloads" }
+    GroupTitle { caption: qsTr("Screenshots, videos and downloads") }
     YesNoRow {
         objectName: "row_recordVideo"
         visible: Recording.isAvailable
-        label: "Gravar os últimos 30 segundos"
+        label: qsTr("Record the last 30 seconds")
         key: "capture/recordVideo"
-        note: "Com um software aberto, segure o botão de captura para salvar em Vídeos os últimos 30 segundos. Usa um pouco da GPU (ou do processador) enquanto o software está aberto."
+        note: qsTr("With a software open, hold the capture button to save the last 30 seconds to Videos. Uses a little of the GPU (or the processor) while the software is open.")
     }
     Repeater {
         model: Storage.folders

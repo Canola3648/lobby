@@ -1,4 +1,5 @@
 #include "captures.h"
+#include "i18n.h"
 
 #include <QDateTime>
 #include <QDir>
@@ -50,7 +51,7 @@ bool Captures::capture(QQuickWindow *win, const QString &origin)
     // grabWindow desenha a cena de novo, com as superfícies dos clientes.
     const QImage image = win->grabWindow();
     if (image.isNull()) {
-        emit failed(QStringLiteral("Não foi possível capturar a tela."));
+        emit failed(trUi("Could not capture the screen."));
         return false;
     }
     const QString dir = m_folder.isEmpty() ? folder() : m_folder;
@@ -66,7 +67,7 @@ bool Captures::capture(QQuickWindow *win, const QString &origin)
             if (ok)
                 emit saved(file);
             else
-                emit failed(QStringLiteral("Não foi possível salvar a captura."));
+                emit failed(trUi("Could not save the screenshot."));
         }, Qt::QueuedConnection);
     });
     return true;

@@ -5,11 +5,11 @@ Column {
     property var view
     SliderRow {
         objectName: "row_brightness"
-        label: "Brilho"
+        label: qsTr("Brightness")
         value: Brightness.value
         note: Brightness.bySoftware
-              ? "Este monitor não deixa o sistema mudar a luz dele: o Lobby escurece a imagem. Para mais brilho que isso, use os botões do monitor."
-              : "Use os direcionais para a esquerda e para a direita para ajustar."
+              ? qsTr("This monitor doesn't let the system change its backlight: Lobby darkens the image instead. For more brightness than that, use the monitor's buttons.")
+              : qsTr("Use left and right on the directional buttons to adjust.")
         onChange: (v) => Brightness.set(v)
     }
 }

@@ -1,4 +1,5 @@
 #include "performance.h"
+#include "i18n.h"
 
 #include <QDBusArgument>
 #include <QDBusConnectionInterface>
@@ -57,11 +58,11 @@ Performance *Performance::create(QQmlEngine *, QJSEngine *)
 QString Performance::name(const QString &profile)
 {
     if (profile == QLatin1String("power-saver"))
-        return QStringLiteral("Economia");
+        return trUi("Power saver");
     if (profile == QLatin1String("balanced"))
-        return QStringLiteral("Equilibrado");
+        return trUi("Balanced");
     if (profile == QLatin1String("performance"))
-        return QStringLiteral("Desempenho");
+        return trUi("Performance");
     return profile;
 }
 
@@ -158,7 +159,7 @@ void Performance::set(const QString &profile)
         if (v->isError()) {
             m_profile = before;
             emit changed();
-            emit failed(QStringLiteral("Não foi possível trocar o perfil de desempenho."));
+            emit failed(trUi("Could not change the performance profile."));
             readAll();
         }
     });

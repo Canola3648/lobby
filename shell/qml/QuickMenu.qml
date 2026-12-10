@@ -62,8 +62,8 @@ Item {
             }
             Text {
                 text: SystemState.batteryPresent
-                      ? "Bateria " + SystemState.battery + "%" + (SystemState.loading ? " · carregando" : "")
-                      : "Ligado na tomada"
+                      ? qsTr("Battery ") + SystemState.battery + "%" + (SystemState.loading ? qsTr(" · charging") : "")
+                      : qsTr("Plugged in")
                 color: Theme.softText
                 font.pixelSize: 16
             }
@@ -76,12 +76,12 @@ Item {
             SettingRow {
                 id: sleepRow
                 objectName: "quick_sleep"
-                label: "Modo repouso"
+                label: qsTr("Sleep mode")
                 onConfirmed: menu.sleepMode()
             }
             SliderRow {
                 objectName: "quick_brightness"
-                label: "Brilho da tela"
+                label: qsTr("Screen brightness")
                 trackWidth: 180
                 value: Brightness.value
                 onChange: (v) => Brightness.set(v)
@@ -99,14 +99,14 @@ Item {
                 objectName: "quick_performance"
                 visible: Performance.isAvailable
                 isEnabled: Performance.isAvailable
-                label: "Desempenho"
+                label: qsTr("Performance")
                 value: Performance.profileName
                 onConfirmed: Performance.next()
             }
             SettingRow {
                 objectName: "quick_airplane"
-                label: "Modo avião"
-                value: menu.airplane ? "Sim" : "Não"
+                label: qsTr("Airplane mode")
+                value: menu.airplane ? qsTr("Yes") : qsTr("No")
                 onConfirmed: {
                     const turnOn = !menu.airplane
                     Settings.set("airplane", turnOn)
@@ -117,7 +117,7 @@ Item {
         }
 
         Footer {
-            hints: [{ btn: "B", caption: "Fechar" }, { btn: "A", caption: "OK" }]
+            hints: [{ btn: "B", caption: qsTr("Close") }, { btn: "A", caption: "OK" }]
         }
     }
 }
