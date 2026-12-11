@@ -18,8 +18,14 @@ add_subdirectory(browser)
 
 # TermChat (online service): C core with its own CMake project, built separately
 # in build/termchat. Only with libsodium-dev installed; without it Lobby builds
-# the same and the online service shows as unavailable.
+# the same and the online service shows as unavailable. third_party/termchat is
+# a git submodule (git submodule update --init).
 find_path(LBLAUNCH_SODIUM_H sodium.h)
+if(LBLAUNCH_SODIUM_H AND NOT EXISTS ${CMAKE_SOURCE_DIR}/third_party/termchat/CMakeLists.txt)
+    message(WARNING "third_party/termchat is empty: run 'git submodule update --init' to build the online service")
+    unset(LBLAUNCH_SODIUM_H CACHE)
+    set(LBLAUNCH_SODIUM_H "")
+endif()
 if(LBLAUNCH_SODIUM_H)
     include(ExternalProject)
     ExternalProject_Add(termchat

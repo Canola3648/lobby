@@ -58,6 +58,13 @@ PipeWire, UPower, logind, polkit, AccountsService).
 
 ## Compilar e instalar (Debian 13)
 
+Clone junto com o submódulo do TermChat:
+
+```sh
+git clone --recursive https://github.com/Canola3648/lobby.git
+# já clonou: git submodule update --init
+```
+
 Dependências de compilação:
 
 ```sh
@@ -94,7 +101,7 @@ Para testar sem monitor: `WLR_BACKENDS=headless cage -- build/shell/lblaunch --s
 | `launcher/` | biblioteca de jogos e apps, execução e suspensão |
 | `browser/` | o navegador `lblaunch-browser` |
 | `session/` | sessão do cage e login automático pelo tty1 |
-| `third_party/termchat/` | TermChat, o núcleo do serviço online (`termchatd`) |
+| `third_party/termchat/` | [TermChat](https://github.com/Canola3648/TermChat) (submódulo git), o núcleo do serviço online (`termchatd`) |
 | `assets/` | ícones e desenhos próprios |
 | `tests/` | testes (Qt Test e Qt Quick Test) |
 | `docs/` | especificação da interface e plano de desenvolvimento |

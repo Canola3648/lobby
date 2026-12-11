@@ -29,7 +29,7 @@ class TstSocial : public QObject
         env.insert(QStringLiteral("HOME"), m_dir.filePath(name));
         p->setProcessEnvironment(env);
         p->setProcessChannelMode(QProcess::ForwardedErrorChannel);
-        p->start(QStringLiteral(LBLAUNCH_TERMCHATD), { QStringLiteral("--teste-direto"), QStringLiteral("--socket"), sock });
+        p->start(QStringLiteral(LBLAUNCH_TERMCHATD), { QStringLiteral("--test-direct"), QStringLiteral("--socket"), sock });
         if (!p->waitForStarted())
             return QString();
         m_daemons << p;

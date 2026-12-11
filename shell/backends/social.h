@@ -66,7 +66,7 @@ public:
     int unread() const;
     bool opening() const { return m_opening; }
     QString myKey() const { return m_myKey; }
-    // Tests only: termchatd --teste-direto answers with the port it listens on.
+    // Tests only: termchatd --test-direct answers with the port it listens on.
     int directPort() const { return m_directPort; }
 
     // Opens the vault with the stored key (creates the vault and the key the

@@ -1,0 +1,3 @@
+[submodule "third_party/termchat"]
+	path = third_party/termchat
+	url = https://github.com/Canola3648/TermChat.git
